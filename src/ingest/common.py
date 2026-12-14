@@ -45,7 +45,9 @@ def lire_onglet(path: Path, onglet: str, ligne_entete: int, colonnes: dict[str, 
     colonnes : en-tête attendu -> nom interne. La comparaison ignore casse et accents.
     Ajoute la colonne ligne_source (numéro de ligne Excel).
     """
-    df = pd.read_excel(path, sheet_name=onglet, header=ligne_entete - 1, dtype=object, engine="openpyxl")
+    # keep_default_na=False : « N/A », « NA », « null » restent du texte (pandas les viderait sinon).
+    df = pd.read_excel(path, sheet_name=onglet, header=ligne_entete - 1, dtype=object, engine="openpyxl",
+                       keep_default_na=False, na_values=[""])
     attendues = {cle_texte(k): v for k, v in colonnes.items()}
     renommage = {c: attendues[cle_texte(c)] for c in df.columns if cle_texte(c) in attendues}
     manquantes = set(attendues.values()) - set(renommage.values())

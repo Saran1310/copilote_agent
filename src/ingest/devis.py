@@ -153,6 +153,7 @@ def lire_lignes(path, journal: JournalAnomalies) -> list[dict]:
             "ville": normaliser_espaces(r["ville"]),
             "ville_cle": cle_texte(r["ville"]),
             "objet_cle": cle_texte(", ".join(objets)) if objets else None,
+            "objets": objets,  # interne : sert à produits_alias, pas stocké
             "statut": statut,
             "statut_source": texte_brut(r["statut"]),
             "date_creation": date_creation,

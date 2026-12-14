@@ -154,3 +154,72 @@ def test_rapport_sans_date(sortie):
 def test_ecriture_dans_raw_refusee():
     with pytest.raises(ValueError):
         run_all.executer(RAW_DIR, RAW_DIR / "clean")
+
+
+# --- Étape 3 : CSV du graphe et produits_alias ------------------------------------
+
+import csv  # noqa: E402
+
+
+def _graphe(sortie, nom):
+    with open(sortie["db"].parent / "graphe" / f"{nom}.csv", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_graphe_colonnes_du_contrat(sortie):
+    attendues = {
+        "produits": ["ref", "nom", "categorie", "dimensions_standard", "prix_achat_ht", "coef_marge", "prix_vente_ht",
+                     "temps_pose_h", "taux_horaire_pose_ht", "coef_thermique", "source", "catalogue", "fournisseur_id"],
+        "fournisseurs": ["id", "nom", "catalogue"],
+        "regles": ["id", "type", "libelle", "condition", "seuil", "taux_tva", "majoration_pct", "mention_obligatoire",
+                   "source", "age_min_logement", "travaux_energetiques"],
+        "accords": ["id", "fournisseur_id", "actif", "remise_pct", "date_fin", "note"],
+    }
+    for nom, colonnes in attendues.items():
+        assert list(_graphe(sortie, nom)[0]) == colonnes
+
+
+def test_graphe_produits(sortie):
+    produits = _graphe(sortie, "produits")
+    catalogues = [p["catalogue"] for p in produits]
+    assert len(produits) == 22 and catalogues.count("referentiel") == 14 and catalogues.count("bruno") == 8
+    assert {p["ref"] for p in produits} >= {"PVC-OSCILLO-015", "AGENC-BIBLIO-12", "FEN-PVC-2V"}  # refs telles quelles
+    baie = next(p for p in produits if p["ref"] == "KL-BAIE-ALU-02")
+    assert (baie["prix_vente_ht"], baie["temps_pose_h"], baie["fournisseur_id"]) == ("1470", "4.5", "KLINE")
+    for p in produits:
+        if p["catalogue"] == "bruno":  # seulement ref, nom, prix et fournisseur (contrat §3)
+            assert p["categorie"] == p["coef_marge"] == p["temps_pose_h"] == p["source"] == ""
+            assert p["fournisseur_id"] in {"FENETRALU", "KPRO", "MENUIZOUEST"}
+
+
+def test_graphe_fournisseurs_regles_accords(sortie):
+    fournisseurs = {f["id"]: f for f in _graphe(sortie, "fournisseurs")}
+    assert set(fournisseurs) == {"KLINE", "DECEUNINCK", "BUBENDORFF", "SOMFYBUBENDORFF", "MILLETPORTESFENETRES",
+                                 "ATELIERMICHELFABRICATION", "FENETRALU", "KPRO", "MENUIZOUEST"}
+    assert fournisseurs["KPRO"]["nom"] == "Kpro" and fournisseurs["KPRO"]["catalogue"] == "bruno"
+
+    regles = _graphe(sortie, "regles")
+    types = [r["type"] for r in regles]
+    assert (types.count("RGE"), types.count("TVA"), types.count("MAJORATION")) == (4, 2, 3)
+    rge = next(r for r in regles if r["id"] == "RGE-FEN-01")
+    assert rge["taux_tva"] == "5.5"
+    assert next(r for r in regles if r["id"] == "MAJ-CHNT-DEPOSE-07")["majoration_pct"] == "25"
+    assert next(r for r in regles if r["id"] == "MAJ-CHNT-DEPOSE-07")["seuil"] == "N/A"  # pas vidé par pandas
+
+    accords = {a["id"]: a for a in _graphe(sortie, "accords")}
+    assert set(accords) == {"ACC-KLINE", "ACC-DECEUNINCK", "ACC-BUBENDORFF", "ACC-SOMFYBUBENDORFF",
+                            "ACC-MILLETPORTESFENETRES"}
+    assert accords["ACC-KLINE"]["remise_pct"] == "8" and accords["ACC-KLINE"]["actif"] == "true"
+    assert accords["ACC-MILLETPORTESFENETRES"]["actif"] == "false"
+    assert set(accords[a]["fournisseur_id"] for a in accords) <= set(fournisseurs)
+
+
+def test_produits_alias_toutes_les_ecritures_de_bruno(con, sortie):
+    refs_bruno = {p["ref"] for p in _graphe(sortie, "produits") if p["catalogue"] == "bruno"}
+    assert {r[0] for r in con.execute("SELECT DISTINCT produit_ref FROM produits_alias")} == refs_bruno
+    for ref, nom in [(p["ref"], p["nom"]) for p in _graphe(sortie, "produits") if p["catalogue"] == "bruno"]:
+        assert _un(con, f"SELECT produit_ref FROM produits_alias WHERE alias = '{ref}'") == ref
+        assert _un(con, f"SELECT produit_ref FROM produits_alias WHERE alias = '{nom.replace(chr(39), chr(39) * 2)}'") == ref
+    # chaque ouvrage du suivi et du planning a une écriture connue
+    assert _un(con, "SELECT COUNT(*) FROM poses WHERE ouvrage NOT IN (SELECT alias FROM produits_alias)") == 0
+    assert _un(con, "SELECT prix_vente_ht_source FROM produits_alias WHERE alias = 'PE-ALU'") == "~2150"

@@ -4,12 +4,12 @@
 
 ## 1. Synthèse
 
-- **247** anomalies dans la table `anomalies` : **188** à vérifier, **53** corrigées par hypothèse, **6** lignes écartées.
+- **254** anomalies dans la table `anomalies` : **191** à vérifier, **57** corrigées par hypothèse, **6** lignes écartées.
 - Les simples conversions de format ne sont pas des anomalies : elles sont comptées en section 3.
 
 | Table | Lignes |
 |---|---|
-| anomalies | 247 |
+| anomalies | 254 |
 | chantiers | 64 |
 | clients | 12 |
 | devis | 95 |
@@ -18,13 +18,14 @@
 | lignes_devis | 0 |
 | lignes_facture | 0 |
 | poses | 109 |
-| produits_alias | 0 |
+| produits_alias | 16 |
 
 Anomalies par fichier et par action :
 
 | Fichier | À vérifier à la main | Corrigées par hypothèse | Lignes écartées |
 |---|---|---|---|
-| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | 90 | 53 | 6 |
+| 2-Referentiels-Ateliers-Michel.xlsx | 3 | 0 | 0 |
+| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | 90 | 57 | 6 |
 | export_compta_2026_cabinet.csv | 69 | 0 | 0 |
 | planning poses 2026.xlsx | 29 | 0 | 0 |
 
@@ -61,9 +62,19 @@ Valeurs nettoyées sans hypothèse ; la valeur brute reste dans la colonne `<col
 
 | Fichier | Champ | Conversion | Nb | Exemples |
 |---|---|---|---|---|
+| 2-Referentiels-Ateliers-Michel.xlsx | coef_marge | texte converti en nombre | 14 | `1,45` → `1.45` ; `1,50` → `1.5` ; `1,40` → `1.4` |
+| 2-Referentiels-Ateliers-Michel.xlsx | coef_thermique | texte converti en nombre | 12 | `1,30` → `1.3` ; `1,40` → `1.4` ; `1,10` → `1.1` |
+| 2-Referentiels-Ateliers-Michel.xlsx | majoration_pct | pourcentage texte converti en nombre | 9 | `0,0%` → `0` ; `25,0%` → `25` ; `15,0%` → `15` |
+| 2-Referentiels-Ateliers-Michel.xlsx | prix_achat_ht | texte converti en nombre | 14 | `420,00 €` → `420` ; `980,00 €` → `980` ; `1 450,00 €` → `1450` |
+| 2-Referentiels-Ateliers-Michel.xlsx | prix_vente_ht | texte converti en nombre | 14 | `609,00 €` → `609` ; `1 470,00 €` → `1470` ; `2 030,00 €` → `2030` |
+| 2-Referentiels-Ateliers-Michel.xlsx | remise_pct | pourcentage texte converti en nombre | 5 | `8` → `8` ; `5` → `5` ; `6` → `6` |
+| 2-Referentiels-Ateliers-Michel.xlsx | taux_horaire_pose_ht | texte converti en nombre | 14 | `55,00 €` → `55` ; `60,00 €` → `60` |
+| 2-Referentiels-Ateliers-Michel.xlsx | taux_tva | pourcentage texte converti en nombre | 9 | `5,5%` → `5.5` ; `10,0%` → `10` ; `20,0%` → `20` |
+| 2-Referentiels-Ateliers-Michel.xlsx | temps_pose_h | texte converti en nombre | 14 | `2,5 h` → `2.5` ; `4,5 h` → `4.5` ; `4,0 h` → `4` |
 | SUIVI DEVIS 2026 v3 FINAL (2).xlsx | date_creation | date texte convertie en ISO | 41 | `17-10-26` → `2026-10-17` ; `29-01-26` → `2026-01-29` ; `06-10-26` → `2026-10-06` |
 | SUIVI DEVIS 2026 v3 FINAL (2).xlsx | id | numéro mis au format D2026-XXX | 51 | `D2` → `D2026-002` ; `D4` → `D2026-004` ; `D5` → `D2026-005` |
 | SUIVI DEVIS 2026 v3 FINAL (2).xlsx | nb_relances | « x » / « oui » compté comme 1 relance | 37 | `x` → `1` ; `oui` → `1` |
+| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | prix_vente_ht | texte converti en nombre | 3 | `2380€` → `2380` ; `890€` → `890` ; `780€` → `780` |
 | SUIVI DEVIS 2026 v3 FINAL (2).xlsx | statut | statut ramené à la liste du contrat | 64 | `signé` → `signe` ; `envoyé` → `envoye` ; `SIGNE` → `signe` |
 | SUIVI DEVIS 2026 v3 FINAL (2).xlsx | taux_tva | TVA texte convertie en % | 75 | `5,5 RGE` → `5.5` ; `20` → `20` ; `10%` → `10` |
 | SUIVI DEVIS 2026 v3 FINAL (2).xlsx | total_ht | montant texte converti en nombre | 57 | `2910` → `2910` ; `8 330€` → `8330` ; `16 845€` → `16845` |
@@ -106,6 +117,16 @@ Valeurs nettoyées sans hypothèse ; la valeur brute reste dans la colonne `<col
 | 102 | D2026-094 | même client, objet et montant que D2026-068 |
 
 ## 5. À vérifier à la main
+
+### 2-Referentiels-Ateliers-Michel.xlsx
+
+#### règle de majoration portant un taux de TVA (3)
+
+| Ligne | Table | Id | Champ | Valeur brute |
+|---|---|---|---|---|
+| 8 | regles | MAJ-CHNT-DEPOSE-07 | taux_tva | 5,5% |
+| 9 | regles | MAJ-CHNT-ACCES-08 | taux_tva | 5,5% |
+| 10 | regles | MAJ-CHNT-CENTRE-09 | taux_tva | 5,5% |
 
 ### SUIVI DEVIS 2026 v3 FINAL (2).xlsx
 
@@ -356,6 +377,14 @@ Valeurs nettoyées sans hypothèse ; la valeur brute reste dans la colonne `<col
 
 D2026-002, D2026-003, D2026-006, D2026-011, D2026-017, D2026-018, D2026-021, D2026-024, D2026-032, D2026-035, D2026-040, D2026-041, D2026-042, D2026-045, D2026-046, D2026-048, D2026-053, D2026-056, D2026-060, D2026-064, D2026-065, D2026-068, D2026-069, D2026-070, D2026-072, D2026-074, D2026-075, D2026-077, D2026-081, D2026-082, D2026-090, D2026-094, D2026-095
 
+#### note retirée du nom du fournisseur (1)
+
+FEN-BOIS-2V
+
+#### prix approximatif (« ~ ») pris tel quel (3)
+
+PE-ALU, VR-ELEC, VB-BOIS
+
 #### relances lues dans le statut (colonne relance vide) (2)
 
 D2026-022, D2026-093
@@ -388,7 +417,18 @@ Ce ne sont pas des erreurs de saisie, mais des faits utiles aux alertes et au ta
 - Poses avec heures réelles > prévues : **42**, dont **32** à +25 % ou plus.
 - Écritures de vente (VE) : **85**, total au crédit **408 199,30 €** (HT ou TTC : non précisé). Aucune facture ne cite de n° de devis.
 
-## 9. Fichiers sources
+## 9. Exports pour le graphe (P2)
+
+Produits, fournisseurs, règles et accords ne sont pas dans la base SQL (contrat §1) : ils sont fournis en CSV, colonnes nommées comme au §3. Taux et remises en %.
+
+| Fichier | Lignes |
+|---|---|
+| data/clean/graphe/produits.csv | 22 |
+| data/clean/graphe/fournisseurs.csv | 9 |
+| data/clean/graphe/regles.csv | 9 |
+| data/clean/graphe/accords.csv | 5 |
+
+## 10. Fichiers sources
 
 Lus en lecture seule ; empreintes SHA-256 vérifiées identiques avant et après l'exécution.
 

@@ -139,3 +139,61 @@ def test_doublon_possible_et_remarque_doublon_signales_sans_suppression():
 ])
 def test_nom_fournisseur_bruno(brut, attendu):
     assert referentiel.nom_fournisseur_bruno(brut) == attendu
+
+
+# --- Graphe et produits_alias --------------------------------------------------
+
+from src.ingest import graphe  # noqa: E402
+
+
+@pytest.mark.parametrize("nom, attendu", [
+    ("K-Line", "KLINE"), ("Deceuninck", "DECEUNINCK"), ("Somfy / Bubendorff", "SOMFYBUBENDORFF"),
+    ("Millet Portes & Fenêtres", "MILLETPORTESFENETRES"), ("Atelier Michel (Fabrication)", "ATELIERMICHELFABRICATION"),
+    ("FenêtrAlu", "FENETRALU"), ("Menuiz'Ouest", "MENUIZOUEST"), ("kpro", "KPRO"),
+])
+def test_id_fournisseur(nom, attendu):
+    assert graphe.id_fournisseur(nom) == attendu
+
+
+def test_id_accord_selon_le_contrat():
+    assert graphe.id_accord("K-Line") == "ACC-KLINE"
+    assert graphe.id_accord("Somfy / Bubendorff") == "ACC-SOMFYBUBENDORFF"
+
+
+def test_kpro_et_kline_restent_distincts():
+    assert graphe.id_fournisseur("Kpro") != graphe.id_fournisseur("K-Line")
+
+
+def _produits_bruno():
+    return pd.DataFrame([
+        {"ref": "FEN-PVC-2V", "nom": "Fenêtre PVC 2 vantaux", "catalogue": "bruno", "prix_achat_ht": 379.44,
+         "prix_vente_ht": 612.0, "prix_vente_ht_source": "612"},
+        {"ref": "KL-FEN-ALU-01", "nom": "Fenêtre 2 vantaux ouvrant caché", "catalogue": "referentiel",
+         "prix_achat_ht": 420.0, "prix_vente_ht": 609.0, "prix_vente_ht_source": "609,00 €"},
+    ])
+
+
+def test_produits_alias_ref_et_designation_avec_prix():
+    table = graphe.construire_produits_alias(_produits_bruno(), [], JournalAnomalies())
+    assert set(table["alias"]) == {"FEN-PVC-2V", "Fenêtre PVC 2 vantaux"}  # pas le référentiel
+    assert set(table["produit_ref"]) == {"FEN-PVC-2V"}
+    assert (table["prix_vente_ht"] == 612.0).all()
+
+
+def test_produits_alias_variante_rattachee_ou_signalee():
+    journal = JournalAnomalies()
+    ecritures = [("FENETRE PVC 2 VANTAUX", "suivi", 4, "suivi.xlsx"), ("Fenêtre PVC 2 vantaux", "suivi", 5, "suivi.xlsx"),
+                 ("Baie inconnue", "suivi", 6, "suivi.xlsx")]
+    table = graphe.construire_produits_alias(_produits_bruno(), ecritures, journal).set_index("alias")
+    assert table.loc["FENETRE PVC 2 VANTAUX", "source"] == "suivi"
+    assert table.loc["FENETRE PVC 2 VANTAUX", "produit_ref"] == "FEN-PVC-2V"
+    assert pd.isna(table.loc["FENETRE PVC 2 VANTAUX", "prix_vente_ht"])
+    assert table.loc["Fenêtre PVC 2 vantaux", "source"] == "tarifs_perso"  # la première source garde la ligne
+    assert "Baie inconnue" not in table.index
+    assert journal.dataframe()["valeur_brute"].tolist() == ["Baie inconnue"]
+
+
+@pytest.mark.parametrize("valeur, attendu", [(1470.0, "1470"), (5.5, "5.5"), (379.44, "379.44"), (True, "true"),
+                                             (False, "false"), (None, ""), ("N/A", "N/A")])
+def test_texte_csv_graphe(valeur, attendu):
+    assert graphe._texte_csv(valeur) == attendu

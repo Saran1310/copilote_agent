@@ -154,8 +154,17 @@ def _signaux(con) -> list[str]:
     ]
 
 
+def _graphe(lignes_graphe: dict[str, int]) -> list[str]:
+    table = pd.DataFrame({"Fichier": [f"data/clean/graphe/{n}.csv" for n in lignes_graphe],
+                          "Lignes": list(lignes_graphe.values())})
+    return ["## 9. Exports pour le graphe (P2)\n",
+            "Produits, fournisseurs, règles et accords ne sont pas dans la base SQL (contrat §1) : "
+            "ils sont fournis en CSV, colonnes nommées comme au §3. Taux et remises en %.\n",
+            _tableau(table)]
+
+
 def ecrire(chemin_db: Path, chemin_rapport: Path, fichiers_sources: dict[str, str],
-           conversions: pd.DataFrame) -> None:
+           conversions: pd.DataFrame, lignes_graphe: dict[str, int]) -> None:
     con = sqlite3.connect(chemin_db)
     try:
         anomalies = pd.read_sql_query("SELECT * FROM anomalies ORDER BY id", con, dtype_backend="numpy_nullable")
@@ -172,7 +181,8 @@ def ecrire(chemin_db: Path, chemin_rapport: Path, fichiers_sources: dict[str, st
             *_par_action(anomalies, "corrigee", 6, detail=False),
             *_par_action(anomalies, "ignoree", 7, detail=True),
             *_signaux(con),
-            "## 9. Fichiers sources\n",
+            *_graphe(lignes_graphe),
+            "## 10. Fichiers sources\n",
             "Lus en lecture seule ; empreintes SHA-256 vérifiées identiques avant et après l'exécution.\n",
             _tableau(pd.DataFrame({"Fichier (sous data/raw)": list(fichiers_sources),
                                    "SHA-256": list(fichiers_sources.values())})),

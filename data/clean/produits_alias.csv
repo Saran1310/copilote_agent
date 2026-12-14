@@ -1,1 +1,17 @@
 alias,source,produit_ref,prix_achat_ht,prix_vente_ht,prix_vente_ht_source
+BAIE-ALU-240,tarifs_perso,BAIE-ALU-240,1475.6,2380,2380€
+Baie coulissante alu 240,tarifs_perso,BAIE-ALU-240,1475.6,2380,2380€
+FEN-ALU-1V,tarifs_perso,FEN-ALU-1V,334.8,540,540
+FEN-BOIS-2V,tarifs_perso,FEN-BOIS-2V,483.6,780,780€
+FEN-PVC-2V,tarifs_perso,FEN-PVC-2V,379.44,612,612
+Fenêtre PVC 2 vantaux,tarifs_perso,FEN-PVC-2V,379.44,612,612
+Fenêtre alu 1 vantail,tarifs_perso,FEN-ALU-1V,334.8,540,540
+Fenêtre bois 2 vantaux,tarifs_perso,FEN-BOIS-2V,483.6,780,780€
+PE-ALU,tarifs_perso,PE-ALU,1333.0,2150,~2150
+PF-PVC,tarifs_perso,PF-PVC,551.8,890,890€
+Porte d'entrée alu,tarifs_perso,PE-ALU,1333.0,2150,~2150
+Porte-fenêtre PVC,tarifs_perso,PF-PVC,551.8,890,890€
+VB-BOIS,tarifs_perso,VB-BOIS,235.6,380,~380
+VR-ELEC,tarifs_perso,VR-ELEC,306.9,495,~495
+Volet battant bois,tarifs_perso,VB-BOIS,235.6,380,~380
+Volet roulant électrique,tarifs_perso,VR-ELEC,306.9,495,~495

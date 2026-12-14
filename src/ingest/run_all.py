@@ -3,9 +3,10 @@
 Usage (depuis la racine du dépôt) : python -m src.ingest.run_all
 
 Étapes :
-  1. lecture et normalisation de chaque source (devis, poses, compta) ;
-  2. construction des clients (CLI-001…) et chantiers (CHA-001…) ;
-  3. écriture de la base (db/schema.sql), d'un CSV par table et de rapport_qualite.md ;
+  1. lecture et normalisation de chaque source (référentiel, devis, poses, compta) ;
+  2. construction des clients (CLI-001…), chantiers (CHA-001…) et de produits_alias ;
+  3. écriture de la base (db/schema.sql), d'un CSV par table, des CSV du graphe
+     (data/clean/graphe/) et de rapport_qualite.md ;
   4. vérification que les fichiers de data/raw n'ont pas changé.
 """
 
@@ -16,7 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import compta, devis, poses, rapport
+from . import compta, devis, graphe, poses, rapport, referentiel
 from .common import CLEAN_DIR, DB_NAME, FICHIERS, RAW_DIR, SCHEMA_PATH, JournalAnomalies, empreinte, trouver_fichier
 from .normalize import choisir_forme_canonique, cle_texte, est_vide, identifiant, normaliser_espaces, type_client
 
@@ -153,6 +154,7 @@ def executer(raw_dir: Path = RAW_DIR, clean_dir: Path = CLEAN_DIR) -> Path:
     empreintes_avant = {cle: empreinte(p) for cle, p in chemins.items()}
 
     journal = JournalAnomalies()
+    ref = referentiel.extraire(chemins["referentiel"], chemins["devis"], journal)
     table_devis = devis.extraire(chemins["devis"], journal)
     table_poses = poses.extraire(chemins["planning"], journal)
     ecritures = compta.extraire(chemins["compta"], journal)
@@ -166,10 +168,18 @@ def executer(raw_dir: Path = RAW_DIR, clean_dir: Path = CLEAN_DIR) -> Path:
                                   zip(table_devis["client_cle"], table_devis["ville_cle"])]
     table_poses["client_id"] = table_poses["client_cle"].map(ids_clients)
 
+    # Écritures des produits de Bruno rencontrées dans le suivi et le planning.
+    ecritures_produits = [(o, "suivi", l, chemins["devis"].name)
+                          for l, objets in zip(table_devis["ligne_source"], table_devis["objets"]) for o in objets]
+    ecritures_produits += [(o, "suivi", l, chemins["planning"].name)
+                           for l, o in zip(table_poses["ligne_source"], table_poses["ouvrage"])]
+    produits_alias = graphe.construire_produits_alias(ref["produits"], ecritures_produits, journal)
+
     tables = {
         "clients": clients,
         "chantiers": chantiers,
         "devis": table_devis,
+        "produits_alias": produits_alias,
         "poses": table_poses.drop(columns=["id"]),            # SERIAL : même numérotation, dans l'ordre
         "ecritures_compta": ecritures.drop(columns=["id"]),
         "anomalies": journal.dataframe(),
@@ -178,11 +188,14 @@ def executer(raw_dir: Path = RAW_DIR, clean_dir: Path = CLEAN_DIR) -> Path:
     chemin_db = clean_dir / DB_NAME
     ecrire_base(tables, chemin_db)
     exporter_csv(chemin_db, clean_dir)
+    tables_graphe = graphe.construire(ref)
+    graphe.ecrire(tables_graphe, clean_dir / "graphe")
 
     if {cle: empreinte(p) for cle, p in chemins.items()} != empreintes_avant:
         raise RuntimeError("un fichier de data/raw a été modifié pendant l'exécution")
     fichiers = {chemins[c].relative_to(raw_dir).as_posix(): empreintes_avant[c] for c in FICHIERS}
-    rapport.ecrire(chemin_db, clean_dir / "rapport_qualite.md", fichiers, journal.conversions())
+    rapport.ecrire(chemin_db, clean_dir / "rapport_qualite.md", fichiers, journal.conversions(),
+                   {nom: len(t) for nom, t in tables_graphe.items()})
     return chemin_db
 
 
