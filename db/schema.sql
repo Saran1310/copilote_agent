@@ -1,223 +1,169 @@
 -- =====================================================================
--- Ateliers Michel : schéma relationnel (données fictives, projet HETIC)
+-- Ateliers Michel : modèle SQL (contrat du groupe, section 2, porteur P1)
 --
--- Compatible SQLite et PostgreSQL : SQL standard uniquement.
---   * Les identifiants sont attribués par le pipeline (pas d'auto-incrément,
---     dont la syntaxe diffère entre les deux moteurs) : rechargement reproductible.
---   * Montants en NUMERIC(12,2), taux en fraction (0.055 = 5,5 %).
---   * Dates au format ISO AAAA-MM-JJ (type DATE en PostgreSQL, texte en SQLite).
---   * Clés étrangères : activées côté connexion en SQLite (PRAGMA dans le code
---     Python, pas ici).
---   * Chaque valeur normalisée est accompagnée de sa valeur brute (*_source).
+-- Base cible : PostgreSQL. SQLite accepté en local : le pipeline remplace
+-- seulement « SERIAL PRIMARY KEY » par « INTEGER PRIMARY KEY » (même effet :
+-- identifiant attribué automatiquement).
+--
+-- Conventions :
+--   * ids métier en texte : CLI-001, CHA-001, D2026-001 ;
+--   * taux en pourcentage : 5.5, 10, 20 (NUMERIC(4,2)) ;
+--   * montants en NUMERIC(10,2), dates en DATE (format ISO AAAA-MM-JJ) ;
+--   * toute colonne nettoyée garde sa valeur brute dans <colonne>_source (TEXT).
+--
+-- Produits, fournisseurs, règles et accords vivent dans le graphe (section 1) :
+-- le pipeline les fournit en CSV dans data/clean/graphe/, pas dans cette base.
 -- =====================================================================
 
 
--- ---------------------------------------------------------------------
--- Référentiel
--- ---------------------------------------------------------------------
-
--- Fournisseurs canoniques : ceux du référentiel (onglet Grille_Tarifs_Fournisseurs
--- et Accords_Fournisseurs).
-CREATE TABLE fournisseurs (
-    fournisseur_id  INTEGER      PRIMARY KEY,
-    nom             TEXT         NOT NULL UNIQUE
-);
-
--- Noms de fournisseurs rencontrés ailleurs (compta, tarifs perso) et non reconnus.
--- fournisseur_id est NULL tant que le rattachement n'a pas été fait à la main.
-CREATE TABLE fournisseur_alias (
-    alias           TEXT         PRIMARY KEY,         -- tel que lu : 'KPRO', 'kpro', 'Leroy'
-    fournisseur_id  INTEGER      REFERENCES fournisseurs (fournisseur_id),
-    vu_dans         TEXT         NOT NULL             -- 'compta', 'tarifs_perso', ou les deux
-);
-
-CREATE TABLE produits (
-    produit_id              INTEGER        PRIMARY KEY,
-    ref                     TEXT           NOT NULL UNIQUE,
-    origine                 TEXT           NOT NULL
-                            CHECK (origine IN ('referentiel', 'tarifs_perso')),
-    designation             TEXT           NOT NULL,
-    categorie               TEXT,
-    fournisseur_id          INTEGER        REFERENCES fournisseurs (fournisseur_id),
-    fournisseur_source      TEXT,
-    dimensions              TEXT,
-    prix_achat_ht           NUMERIC(12,2),
-    prix_achat_ht_source    TEXT,
-    coef_marge              NUMERIC(6,3),
-    coef_marge_source       TEXT,
-    prix_vente_ht           NUMERIC(12,2),
-    prix_vente_ht_source    TEXT,             -- ex. '1 470,00 €', '~2150', '2380€'
-    temps_pose_h            NUMERIC(5,2),
-    temps_pose_h_source     TEXT,
-    taux_horaire_ht         NUMERIC(8,2),
-    taux_horaire_ht_source  TEXT,
-    uw                      NUMERIC(4,2),     -- NULL pour l'agencement
-    uw_source               TEXT,
-    maj_tarif_source        TEXT,             -- tarifs perso : 'mars', '?', '01/2026'
-    source_catalogue        TEXT
-);
-
-CREATE TABLE regles (
-    code_regle                   TEXT          PRIMARY KEY,
-    categorie                    TEXT          NOT NULL,
-    condition_declenchement      TEXT,
-    seuil_technique              TEXT,
-    taux_tva                     NUMERIC(5,4),
-    taux_tva_source              TEXT,
-    taux_majoration_pose         NUMERIC(5,4),
-    taux_majoration_pose_source  TEXT,
-    mention_obligatoire          TEXT,
-    source_reglementaire         TEXT
-);
-
-CREATE TABLE accords (
-    accord_id             INTEGER        PRIMARY KEY,
-    fournisseur_id        INTEGER        NOT NULL REFERENCES fournisseurs (fournisseur_id),
-    actif                 BOOLEAN        NOT NULL,
-    actif_source          TEXT,
-    taux_remise           NUMERIC(5,4),
-    taux_remise_source    TEXT,
-    date_fin              DATE,
-    date_fin_source       TEXT,
-    note                  TEXT
-);
-
-
--- ---------------------------------------------------------------------
--- Activité
--- ---------------------------------------------------------------------
-
 CREATE TABLE clients (
-    client_id    INTEGER   PRIMARY KEY,
-    nom          TEXT      NOT NULL UNIQUE,      -- casse normalisée : 'Mme Pasquier'
-    type_client  TEXT
-                 CHECK (type_client IN ('particulier', 'copropriete', 'collectivite', 'sci'))
+    id           TEXT PRIMARY KEY,                -- CLI-001
+    nom          TEXT NOT NULL UNIQUE,            -- 'Mme Pasquier'
+    nom_source   TEXT,                            -- variantes lues, séparées par ' | '
+    type         TEXT CHECK (type IN ('particulier', 'copropriete', 'sci', 'collectivite')),
+    ville        TEXT,
+    adresse      TEXT,                            -- absents des données
+    code_postal  TEXT,
+    telephone    TEXT,
+    email        TEXT
 );
 
--- Aucune adresse dans les sources : un chantier = un client dans une ville.
 CREATE TABLE chantiers (
-    chantier_id  INTEGER   PRIMARY KEY,
-    client_id    INTEGER   NOT NULL REFERENCES clients (client_id),
-    ville        TEXT      NOT NULL,
-    UNIQUE (client_id, ville)
+    id                    TEXT PRIMARY KEY,       -- CHA-001
+    client_id             TEXT NOT NULL REFERENCES clients (id),
+    ville                 TEXT,
+    type_logement         TEXT CHECK (type_logement IN ('maison', 'appartement', 'immeuble', 'local_commercial')),
+    annee_construction    INTEGER,
+    logement_plus_2_ans   BOOLEAN,
+    depose_totale         BOOLEAN,                -- règle MAJ-CHNT-DEPOSE-07
+    etage_sans_ascenseur  BOOLEAN,                -- règle MAJ-CHNT-ACCES-08
+    hyper_centre_abf      BOOLEAN,                -- règle MAJ-CHNT-CENTRE-09
+    notes_brutes          TEXT,
+    date_visite           DATE
 );
 
 CREATE TABLE devis (
-    devis_id          INTEGER        PRIMARY KEY,
-    ligne_source      INTEGER        NOT NULL,   -- n° de ligne Excel
-    numero            TEXT           NOT NULL,   -- 'D2026-007' (non unique : doublons conservés)
-    numero_source     TEXT           NOT NULL,   -- '2026/7'
-    date_devis        DATE,
-    date_source       TEXT,                      -- '11/10', '17-10-26', '2026-11-28 00:00:00'
-    client_id         INTEGER        REFERENCES clients (client_id),
-    client_source     TEXT,
-    chantier_id       INTEGER        REFERENCES chantiers (chantier_id),
-    ville_source      TEXT,
-    objet_source      TEXT,
-    montant_ht        NUMERIC(12,2),
-    montant_source    TEXT,                      -- '8 330€'
-    taux_tva          NUMERIC(5,4),              -- NULL si '?' ou vide
-    mention_rge       BOOLEAN,                   -- NULL si TVA inconnue
-    tva_source        TEXT,                      -- '5,5 RGE', '10%', '?'
-    statut            TEXT           NOT NULL
-                      CHECK (statut IN ('envoye', 'en_attente', 'signe', 'perdu',
-                                        'a_refaire', 'inconnu')),
-    statut_source     TEXT,                      -- 'SIGNE', 'relancé 2x', 'ok'
-    nb_relances       INTEGER        CHECK (nb_relances >= 0),
-    relance_source    TEXT,                      -- 'x', 'oui', '2'
-    remarque          TEXT,
-    doublon_de        INTEGER        REFERENCES devis (devis_id)  -- NULL = ligne de référence
+    id                     TEXT PRIMARY KEY,      -- D2026-001
+    numero_origine         TEXT NOT NULL,         -- tel qu'écrit par Bruno : 'D2', '2026/7'
+    chantier_id            TEXT REFERENCES chantiers (id),
+    client_source          TEXT,                  -- nom du client tel qu'écrit sur la ligne
+    statut                 TEXT NOT NULL
+                           CHECK (statut IN ('brouillon', 'a_valider', 'envoye', 'signe', 'refuse', 'inconnu')),
+    statut_source          TEXT,
+    date_creation          DATE,
+    date_creation_source   TEXT,
+    date_envoi             DATE,
+    date_reponse           DATE,
+    nb_relances            INTEGER,
+    nb_relances_source     TEXT,
+    taux_tva               NUMERIC(4,2),          -- 5.5, 10, 20 ; NULL si inconnu
+    taux_tva_source        TEXT,
+    total_ht               NUMERIC(10,2),         -- montant du suivi, pris comme HT hors pose
+    total_ht_source        TEXT,
+    total_tva              NUMERIC(10,2),         -- calculés par le code
+    total_ttc              NUMERIC(10,2),
+    remarque               TEXT,
+    genere_par_ia          BOOLEAN NOT NULL DEFAULT FALSE,
+    valide_par             TEXT,
+    duree_preparation_min  INTEGER
 );
 
--- Colonne « objet » éclatée : un ouvrage par élément de la liste (sans quantité).
-CREATE TABLE devis_ouvrages (
-    devis_id        INTEGER   NOT NULL REFERENCES devis (devis_id),
-    position        INTEGER   NOT NULL,          -- rang dans la liste « objet »
-    ouvrage_source  TEXT      NOT NULL,          -- 'Fenêtre PVC 2 vantaux'
-    produit_id      INTEGER   REFERENCES produits (produit_id),
-    PRIMARY KEY (devis_id, position)
+CREATE TABLE lignes_devis (
+    id                       SERIAL PRIMARY KEY,
+    devis_id                 TEXT NOT NULL REFERENCES devis (id),
+    type_ligne               TEXT NOT NULL CHECK (type_ligne IN ('produit', 'pose')),
+    produit_ref              TEXT,                -- = Produit.ref du graphe ; NULL pour la pose
+    designation              TEXT NOT NULL,
+    quantite                 NUMERIC(10,2),
+    quantite_source          TEXT,
+    unite                    TEXT CHECK (unite IN ('u', 'h')),
+    prix_unitaire_ht         NUMERIC(10,2),
+    prix_unitaire_ht_source  TEXT,
+    remise_pct               NUMERIC(5,2) NOT NULL DEFAULT 0,
+    accord_id                TEXT,                -- = Accord.id du graphe
+    taux_tva                 NUMERIC(4,2),        -- pas de CHECK : les PDF ont des TVA incohérentes, signalées
+    taux_tva_source          TEXT,
+    total_ht                 NUMERIC(10,2),
+    total_ht_source          TEXT
 );
 
-CREATE TABLE poseurs (
-    poseur_id  INTEGER  PRIMARY KEY,
-    nom        TEXT     NOT NULL UNIQUE          -- 'Bruno', 'Kevin', 'Théo', 'intérim'
+CREATE TABLE produits_alias (
+    alias                 TEXT PRIMARY KEY,       -- 'FEN-PVC-2V', 'FENPVC2V', 'Fenêtre PVC 2 vantaux'
+    source                TEXT NOT NULL CHECK (source IN ('tarifs_perso', 'facture', 'suivi', 'devis_pdf')),
+    produit_ref           TEXT NOT NULL,          -- = Produit.ref du graphe (réf de Bruno)
+    prix_achat_ht         NUMERIC(10,2),
+    prix_vente_ht         NUMERIC(10,2),
+    prix_vente_ht_source  TEXT                    -- '~2150', '2380€'
 );
 
 CREATE TABLE poses (
-    pose_id                INTEGER        PRIMARY KEY,
-    ligne_source           INTEGER        NOT NULL,
-    semaine_iso            INTEGER        NOT NULL CHECK (semaine_iso BETWEEN 1 AND 53),
-    semaine_source         TEXT           NOT NULL,   -- 'S12'
-    jour_semaine           INTEGER        CHECK (jour_semaine BETWEEN 1 AND 7),
-    jour_source            TEXT,                      -- 'mar', 'Mardi', 'lundi'
-    date_pose              DATE,                      -- reconstruite : 2026 + semaine + jour
-    equipe_source          TEXT,                      -- 'Kevin + Théo'
-    client_id              INTEGER        REFERENCES clients (client_id),
+    id                     SERIAL PRIMARY KEY,
+    semaine                INTEGER,               -- 'S2' -> 2
+    semaine_source         TEXT,
+    jour                   TEXT CHECK (jour IN ('lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche')),
+    jour_source            TEXT,
+    equipe                 TEXT,                  -- 'Kevin + Théo', 'intérim'
+    client_id              TEXT REFERENCES clients (id),
     client_source          TEXT,
-    chantier_id            INTEGER        REFERENCES chantiers (chantier_id),
-    ville_source           TEXT,                      -- colonne « adresse » du planning
-    produit_id             INTEGER        REFERENCES produits (produit_id),
-    ouvrage_source         TEXT,
+    ville                  TEXT,                  -- colonne « adresse » du planning
+    ouvrage                TEXT,                  -- à relier par produits_alias
     heures_prevues         NUMERIC(5,2),
-    heures_prevues_source  TEXT,
-    heures_reelles         NUMERIC(5,2),              -- NULL si non saisi
-    heures_reelles_source  TEXT,
+    heures_reelles         NUMERIC(5,2),
     note                   TEXT
 );
 
-CREATE TABLE pose_poseurs (
-    pose_id    INTEGER  NOT NULL REFERENCES poses (pose_id),
-    poseur_id  INTEGER  NOT NULL REFERENCES poseurs (poseur_id),
-    PRIMARY KEY (pose_id, poseur_id)
+CREATE TABLE factures (
+    id                   TEXT PRIMARY KEY,        -- n° lu sur la facture ; = ecritures_compta.piece_ref
+    fournisseur          TEXT,                    -- tel que lu
+    date_facture         DATE,
+    date_facture_source  TEXT,
+    montant_ht           NUMERIC(10,2),
+    montant_ht_source    TEXT,
+    montant_tva          NUMERIC(10,2),
+    montant_tva_source   TEXT,
+    montant_ttc          NUMERIC(10,2),
+    montant_ttc_source   TEXT,
+    taux_tva             NUMERIC(4,2),
+    taux_tva_source      TEXT,
+    fichier_source       TEXT NOT NULL,           -- nom du JPG
+    confiance_ocr        NUMERIC(3,2) CHECK (confiance_ocr BETWEEN 0 AND 1)
+);
+
+CREATE TABLE lignes_facture (
+    id                       SERIAL PRIMARY KEY,
+    facture_id               TEXT NOT NULL REFERENCES factures (id),
+    ref_fournisseur          TEXT,                -- telle que lue : 'FENPVC2V'
+    designation              TEXT,
+    quantite                 NUMERIC(10,2),
+    quantite_source          TEXT,
+    prix_unitaire_ht         NUMERIC(10,2),
+    prix_unitaire_ht_source  TEXT
 );
 
 CREATE TABLE ecritures_compta (
-    ecriture_id         INTEGER        PRIMARY KEY,
-    ligne_source        INTEGER        NOT NULL,
-    journal             TEXT           NOT NULL CHECK (journal IN ('VE', 'AC', 'BQ')),
-    date_ecriture       DATE           NOT NULL,
-    date_source         TEXT           NOT NULL,   -- '20261022'
-    compte_num          TEXT           NOT NULL,
-    compte_lib          TEXT,
-    piece_ref           TEXT           NOT NULL UNIQUE,
-    libelle             TEXT,                      -- EcritureLib brut
-    debit               NUMERIC(12,2),             -- valeurs telles quelles, sens non corrigé
-    debit_source        TEXT,                      -- '3503,91'
-    credit              NUMERIC(12,2),
-    credit_source       TEXT,
-    est_avoir           BOOLEAN        NOT NULL DEFAULT FALSE,
-    client_id           INTEGER        REFERENCES clients (client_id),         -- via 'Fact <client>'
-    fournisseur_alias   TEXT           REFERENCES fournisseur_alias (alias)    -- 'KPRO', 'Leroy'
+    id                    SERIAL PRIMARY KEY,
+    journal               TEXT NOT NULL CHECK (journal IN ('VE', 'AC', 'BQ')),
+    date_ecriture         DATE,
+    date_ecriture_source  TEXT,
+    compte                TEXT NOT NULL,
+    compte_lib            TEXT,
+    piece_ref             TEXT NOT NULL,
+    libelle               TEXT,
+    debit                 NUMERIC(10,2),          -- tels quels : aucun sens inversé
+    debit_source          TEXT,
+    credit                NUMERIC(10,2),
+    credit_source         TEXT,
+    devis_id              TEXT REFERENCES devis (id)  -- rapprochement client + montant, sinon NULL
 );
 
-
--- ---------------------------------------------------------------------
--- Qualité des données
--- ---------------------------------------------------------------------
-
--- Une ligne par correction, doublon ou cas ambigu ; sert à générer rapport_qualite.md.
 CREATE TABLE anomalies (
-    anomalie_id     INTEGER  PRIMARY KEY,
-    source          TEXT     NOT NULL
-                    CHECK (source IN ('devis', 'poses', 'compta', 'referentiel', 'tarifs_perso')),
+    id              SERIAL PRIMARY KEY,
+    fichier_source  TEXT NOT NULL,                -- 'SUIVI DEVIS 2026 v3 FINAL (2).xlsx'
     ligne_source    INTEGER,
-    champ           TEXT,
+    table_cible     TEXT,                         -- 'devis'
+    id_cible        TEXT,                         -- 'D2026-034'
+    champ           TEXT,                         -- 'taux_tva'
     valeur_brute    TEXT,
-    valeur_retenue  TEXT,
-    type_anomalie   TEXT     NOT NULL
-                    CHECK (type_anomalie IN ('correction', 'doublon', 'valeur_manquante',
-                                             'ambigu', 'incoherence')),
-    description     TEXT     NOT NULL,
-    a_trancher      BOOLEAN  NOT NULL DEFAULT FALSE
+    probleme        TEXT NOT NULL,                -- 'TVA inconnue (?)', 'doublon', 'date sans année'
+    action          TEXT NOT NULL CHECK (action IN ('ignoree', 'corrigee', 'a_verifier'))
 );
-
-
--- ---------------------------------------------------------------------
--- Vues
--- ---------------------------------------------------------------------
-
--- Devis sans les doublons (à utiliser par défaut dans le tableau de bord).
-CREATE VIEW v_devis AS
-SELECT *
-FROM devis
-WHERE doublon_de IS NULL;
