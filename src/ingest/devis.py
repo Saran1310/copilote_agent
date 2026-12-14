@@ -1,20 +1,20 @@
-"""Ingestion du suivi des devis (onglet « suivi devis 2026 (vrai) »).
+"""Ingestion du suivi des devis (onglet « suivi devis 2026 (vrai) »), selon le contrat §2.
 
-Produit deux tables au niveau « source » (les identifiants client, chantier et
-produit sont résolus ensuite par run_all) :
-  * devis : une ligne par ligne Excel non vide, doublons compris (doublon_de) ;
-  * ouvrages : la colonne « objet » éclatée, un ouvrage par ligne.
+  * statuts et TVA : correspondances du contrat ;
+  * lignes marquées « DOUBLON » : supprimées, tracées dans anomalies (action ignoree) ;
+  * lignes marquées « doublon ? » : gardées et signalées (a_verifier) ;
+  * pas de lignes de devis : le suivi ne donne pas les quantités, seulement le total.
+
+Les identifiants client et chantier sont résolus ensuite par run_all.
 
 Usage seul : python -m src.ingest.devis
 """
 
 from __future__ import annotations
 
-import re
-
 import pandas as pd
 
-from .common import JournalAnomalies, lire_onglet, trouver_fichier
+from .common import JournalAnomalies, NotesLigne, lire_onglet, trouver_fichier
 from .normalize import (
     TAUX_TVA_VALIDES,
     cle_texte,
@@ -32,253 +32,223 @@ from .normalize import (
     texte_brut,
 )
 
-SOURCE = "devis"
+TABLE = "devis"
 ONGLET = "suivi devis 2026 (vrai)"
 LIGNE_ENTETE = 2
 COLONNES = {
     "N°": "numero", "date": "date", "client": "client", "ville": "ville", "objet": "objet",
     "montant": "montant", "TVA?": "tva", "statut": "statut", "relance": "relance", "remarque": "remarque",
 }
+STATUTS_ENVOYES = ("envoye", "signe", "refuse")  # date_envoi = date du devis pour l'historique
 
-# Colonnes qui doivent être identiques pour parler de doublon exact.
-CLE_DOUBLON = ["numero", "date_devis", "client_cle", "ville_cle", "objet_cle", "montant_ht", "taux_tva", "statut"]
+# Colonnes qui doivent être identiques pour qu'une ligne « DOUBLON » ait une jumelle.
+CLE_DOUBLON = ["id", "date_creation", "client_cle", "ville_cle", "objet_cle", "total_ht", "taux_tva", "statut"]
 
 
-def _normaliser_date(brute, ligne: int, log: JournalAnomalies):
+def _date(brute, notes: NotesLigne, fichier: str) -> str | None:
     jour = parse_date(brute)
     if jour is None:
-        if est_vide(brute):
-            log.ajouter(SOURCE, "valeur_manquante", "Date absente", ligne=ligne, champ="date", a_trancher=True)
-        else:
-            log.ajouter(SOURCE, "ambigu", "Date illisible", ligne=ligne, champ="date", brute=brute, a_trancher=True)
+        probleme = "date absente" if est_vide(brute) else "date illisible"
+        notes.ajouter(fichier, probleme, "a_verifier", champ="date_creation", brute=brute)
         return None
     forme = format_date(brute)
-    iso = jour.isoformat()
     if forme == "excel":
         if date_inversion_possible(jour):
-            log.ajouter(SOURCE, "ambigu", "Date Excel : jour et mois peut-être inversés", ligne=ligne,
-                        champ="date", brute=brute, retenue=iso, a_trancher=True)
+            notes.ajouter(fichier, "date Excel, jour et mois peut-être inversés", "a_verifier",
+                          champ="date_creation", brute=brute)
     elif forme == "nn/nn":
-        log.ajouter(SOURCE, "correction", "Date sans année : 2026 ajoutée (ordre jour/mois)", ligne=ligne,
-                    champ="date", brute=brute, retenue=iso)
-    elif forme == "nn-nn-nn":
-        log.ajouter(SOURCE, "correction", "Date jj-mm-aa convertie en ISO", ligne=ligne,
-                    champ="date", brute=brute, retenue=iso)
+        notes.ajouter(fichier, "date sans année : 2026 ajoutée", "corrigee", champ="date_creation", brute=brute)
     else:
-        log.ajouter(SOURCE, "correction", "Date texte convertie en ISO", ligne=ligne,
-                    champ="date", brute=brute, retenue=iso)
-    return iso
+        notes.compter(fichier, "date_creation", "date texte convertie en ISO", brute, jour.isoformat())
+    return jour.isoformat()
 
 
-def _normaliser_tva(brute, ligne: int, log: JournalAnomalies):
+def _tva(brute, notes: NotesLigne, fichier: str) -> float | None:
     taux, rge = parse_tva(brute)
     if taux is None:
-        if est_vide(brute):
-            log.ajouter(SOURCE, "valeur_manquante", "TVA non renseignée (laissée à NULL)", ligne=ligne,
-                        champ="tva", a_trancher=True)
-        else:
-            log.ajouter(SOURCE, "valeur_manquante", "TVA illisible ou « ? » (laissée à NULL)", ligne=ligne,
-                        champ="tva", brute=brute, a_trancher=True)
-        return None, None
+        probleme = "TVA absente" if est_vide(brute) else "TVA inconnue (?)"
+        notes.ajouter(fichier, probleme, "a_verifier", champ="taux_tva", brute=brute)
+        return None
     if taux not in TAUX_TVA_VALIDES:
-        log.ajouter(SOURCE, "incoherence", "Taux de TVA hors 5,5 / 10 / 20 %", ligne=ligne, champ="tva",
-                    brute=brute, retenue=taux, a_trancher=True)
-    if taux == 0.055 and not rge:
-        log.ajouter(SOURCE, "ambigu", "TVA 5,5 % sans mention RGE", ligne=ligne, champ="tva",
-                    brute=brute, retenue=taux, a_trancher=True)
+        notes.ajouter(fichier, "taux de TVA hors 5,5 / 10 / 20 %", "a_verifier", champ="taux_tva", brute=brute)
+    if taux == 5.5 and not rge:
+        notes.ajouter(fichier, "TVA 5,5 % sans mention RGE", "a_verifier", champ="taux_tva", brute=brute)
     if isinstance(brute, str):
-        log.ajouter(SOURCE, "correction", "TVA texte convertie en taux (fraction)", ligne=ligne, champ="tva",
-                    brute=brute, retenue=taux)
-    return taux, rge
+        notes.compter(fichier, "taux_tva", "TVA texte convertie en %", brute, taux)
+    return taux
 
 
-def _normaliser_statut_et_relances(statut_brut, relance_brute, ligne: int, log: JournalAnomalies):
+def _statut_et_relances(statut_brut, relance_brute, notes: NotesLigne, fichier: str) -> tuple[str, int | None]:
     statut, relances_statut = normaliser_statut(statut_brut)
     if est_vide(statut_brut):
-        log.ajouter(SOURCE, "valeur_manquante", "Statut vide (inconnu)", ligne=ligne, champ="statut",
-                    retenue=statut, a_trancher=True)
+        notes.ajouter(fichier, "statut vide (inconnu)", "a_verifier", champ="statut")
     elif cle_texte(statut_brut) == "ok":
-        log.ajouter(SOURCE, "ambigu", "Statut « ok » interprété comme signé", ligne=ligne, champ="statut",
-                    brute=statut_brut, retenue=statut, a_trancher=True)
+        notes.ajouter(fichier, "statut « ok » pris pour signé (à confirmer)", "corrigee",
+                      champ="statut", brute=statut_brut)
     elif statut == "inconnu":
-        log.ajouter(SOURCE, "ambigu", "Statut non reconnu (inconnu)", ligne=ligne, champ="statut",
-                    brute=statut_brut, retenue=statut, a_trancher=True)
+        notes.ajouter(fichier, "statut non reconnu", "a_verifier", champ="statut", brute=statut_brut)
     elif statut_brut != statut:
-        log.ajouter(SOURCE, "correction", "Statut normalisé", ligne=ligne, champ="statut",
-                    brute=statut_brut, retenue=statut)
+        notes.compter(fichier, "statut", "statut ramené à la liste du contrat", statut_brut, statut)
 
-    relances_colonne = parse_relances(relance_brute)
-    if relances_colonne is None:
-        log.ajouter(SOURCE, "ambigu", "Valeur de relance non reconnue", ligne=ligne, champ="relance",
-                    brute=relance_brute, a_trancher=True)
+    relances = parse_relances(relance_brute)
+    if relances is None and not est_vide(relance_brute):
+        notes.ajouter(fichier, "relance illisible", "a_verifier", champ="nb_relances", brute=relance_brute)
     elif cle_texte(relance_brute) in ("x", "oui"):
-        log.ajouter(SOURCE, "correction", "Relance « x » / « oui » comptée comme 1", ligne=ligne,
-                    champ="relance", brute=relance_brute, retenue=relances_colonne)
+        notes.compter(fichier, "nb_relances", "« x » / « oui » compté comme 1 relance", relance_brute, 1)
 
-    if relances_statut is None:
-        return statut, relances_colonne
-    if not est_vide(relance_brute) and relances_colonne != relances_statut:
-        log.ajouter(SOURCE, "incoherence", "Nombre de relances différent entre statut et colonne relance",
-                    ligne=ligne, champ="relance", brute=f"statut={statut_brut} ; relance={relance_brute}",
-                    retenue=relances_statut, a_trancher=True)
-    return statut, relances_statut
-
-
-def marquer_doublons(devis: pd.DataFrame, log: JournalAnomalies | None = None) -> pd.DataFrame:
-    """Renseigne doublon_de : chaque doublon exact pointe vers la première ligne du groupe.
-
-    Aucune ligne n'est supprimée. Les colonnes de CLE_DOUBLON doivent exister.
-    """
-    devis = devis.copy()
-    devis["doublon_de"] = pd.NA
-    cle = devis[CLE_DOUBLON].astype(str)  # NaN -> 'nan' : deux valeurs absentes sont égales
-    groupes: dict[tuple, list[int]] = {}
-    for idx, valeurs in zip(devis.index, cle.itertuples(index=False, name=None)):
-        groupes.setdefault(valeurs, []).append(idx)
-    for indices in groupes.values():
-        if len(indices) < 2:
-            continue
-        reference = devis.loc[indices[0]]
-        for idx in indices[1:]:
-            devis.loc[idx, "doublon_de"] = reference["devis_id"]
-            if log is not None:
-                differences = [c for c in ("relance_source", "remarque")
-                               if texte_brut(devis.loc[idx, c]) != texte_brut(reference[c])]
-                detail = f" (diffère seulement par : {', '.join(differences)})" if differences else ""
-                log.ajouter(SOURCE, "doublon", "Doublon exact conservé et marqué" + detail,
-                            ligne=devis.loc[idx, "ligne_source"], champ="numero",
-                            brute=devis.loc[idx, "numero_source"],
-                            retenue=f"doublon de la ligne {reference['ligne_source']}")
-    return devis
+    if relances_statut is not None:
+        if est_vide(relance_brute):
+            notes.ajouter(fichier, "relances lues dans le statut (colonne relance vide)", "corrigee",
+                          champ="nb_relances", brute=statut_brut)
+            relances = relances_statut
+        elif relances != relances_statut:
+            notes.ajouter(fichier, "relances différentes entre la colonne et le statut (la colonne fait foi)",
+                          "a_verifier",
+                          champ="nb_relances", brute=f"relance={relance_brute} ; statut={statut_brut}")
+    return statut, relances
 
 
-def signaler_doublons_possibles(devis: pd.DataFrame, log: JournalAnomalies) -> None:
-    """Même client, même objet, même montant mais numéros différents : à vérifier à la main."""
-    references = devis[devis["doublon_de"].isna()]
-    couvertes: set[int] = set()  # lignes déjà rattachées à un doublon exact ou possible
-    for _, groupe in references.groupby(["client_cle", "objet_cle", "montant_ht"], dropna=True):
-        if groupe["numero"].nunique() < 2:
-            continue
-        lignes = groupe["ligne_source"].tolist()
-        couvertes.update(lignes)
-        for _, ligne in groupe.iterrows():
-            autres = ", ".join(str(x) for x in lignes if x != ligne["ligne_source"])
-            log.ajouter(SOURCE, "doublon", "Doublon possible : même client, objet et montant",
-                        ligne=ligne["ligne_source"], champ="numero", brute=ligne["numero_source"],
-                        retenue=f"à comparer avec la ligne {autres}", a_trancher=True)
-
-    est_doublon = devis["doublon_de"].notna()
-    est_reference = devis["devis_id"].isin(devis.loc[est_doublon, "doublon_de"])
-    couvertes.update(devis.loc[est_doublon | est_reference, "ligne_source"])
-    for _, ligne in devis.iterrows():
-        if cle_texte(ligne["remarque"]) != "doublon ?" or ligne["ligne_source"] in couvertes:
-            continue
-        log.ajouter(SOURCE, "ambigu", "Remarque « doublon ? » sans ligne semblable trouvée",
-                    ligne=ligne["ligne_source"], champ="remarque", brute=ligne["remarque"], a_trancher=True)
-
-
-def verifier_numerotation(devis: pd.DataFrame, log: JournalAnomalies) -> None:
-    """Trous dans la séquence et numéros réutilisés pour des contenus différents."""
-    references = devis[devis["doublon_de"].isna()]
-    numeros = references["numero"].str.extract(r"^D(\d{4})-(\d+)$").dropna()
-    for annee, groupe in numeros.groupby(0):
-        valeurs = sorted(set(int(n) for n in groupe[1]))
-        manquants = sorted(set(range(1, valeurs[-1] + 1)) - set(valeurs))
-        for n in manquants:
-            log.ajouter(SOURCE, "incoherence", "Numéro absent de la séquence", champ="numero",
-                        retenue=f"D{annee}-{n:03d}", a_trancher=True)
-    for numero, groupe in references.groupby("numero"):
-        if len(groupe) > 1:
-            for _, ligne in groupe.iterrows():
-                log.ajouter(SOURCE, "incoherence", "Même numéro pour des devis différents", ligne=ligne["ligne_source"],
-                            champ="numero", brute=ligne["numero_source"], retenue=numero, a_trancher=True)
-
-
-def extraire(path, log: JournalAnomalies) -> tuple[pd.DataFrame, pd.DataFrame]:
+def lire_lignes(path, journal: JournalAnomalies) -> list[dict]:
+    """Normalise chaque ligne non vide ; les anomalies restent en attente dans row['_notes']."""
+    fichier = path.name
     brut = lire_onglet(path, ONGLET, LIGNE_ENTETE, COLONNES)
-    lignes, ouvrages = [], []
+    lignes = []
     for _, r in brut.iterrows():
         ligne = int(r["ligne_source"])
         if all(est_vide(r[c]) for c in COLONNES.values()):
-            log.ajouter(SOURCE, "valeur_manquante", "Ligne vide ignorée", ligne=ligne)
+            journal.ajouter(fichier, "ligne vide", "ignoree", ligne=ligne, table=TABLE)
             continue
+        notes = NotesLigne()
 
         numero = normaliser_numero(r["numero"])
         if numero is None:
             numero = normaliser_espaces(r["numero"]) or f"SANS-NUMERO-L{ligne}"
-            log.ajouter(SOURCE, "ambigu", "Numéro de devis non reconnu", ligne=ligne, champ="numero",
-                        brute=r["numero"], retenue=numero, a_trancher=True)
+            notes.ajouter(fichier, "numéro de devis non reconnu", "a_verifier", champ="id", brute=r["numero"])
         elif numero != texte_brut(r["numero"]):
-            log.ajouter(SOURCE, "correction", "Numéro mis au format D2026-XXX", ligne=ligne, champ="numero",
-                        brute=r["numero"], retenue=numero)
+            notes.compter(fichier, "id", "numéro mis au format D2026-XXX", r["numero"], numero)
 
-        if est_vide(r["client"]):
-            log.ajouter(SOURCE, "valeur_manquante", "Client absent", ligne=ligne, champ="client", a_trancher=True)
-        if est_vide(r["ville"]):
-            log.ajouter(SOURCE, "valeur_manquante", "Ville absente", ligne=ligne, champ="ville", a_trancher=True)
+        for champ, colonne in (("client_source", "client"), ("chantier_id", "ville")):
+            if est_vide(r[colonne]):
+                notes.ajouter(fichier, f"{colonne} absent(e)", "a_verifier", champ=champ)
 
         montant = parse_montant(r["montant"])
         if montant is None:
-            if est_vide(r["montant"]):
-                log.ajouter(SOURCE, "valeur_manquante", "Montant absent", ligne=ligne, champ="montant", a_trancher=True)
-            else:
-                log.ajouter(SOURCE, "ambigu", "Montant illisible", ligne=ligne, champ="montant",
-                            brute=r["montant"], a_trancher=True)
+            probleme = "montant absent" if est_vide(r["montant"]) else "montant illisible"
+            notes.ajouter(fichier, probleme, "a_verifier", champ="total_ht", brute=r["montant"])
         elif isinstance(r["montant"], str):
-            log.ajouter(SOURCE, "correction", "Montant texte converti en nombre", ligne=ligne, champ="montant",
-                        brute=r["montant"], retenue=montant)
+            notes.compter(fichier, "total_ht", "montant texte converti en nombre", r["montant"], montant)
 
-        taux, rge = _normaliser_tva(r["tva"], ligne, log)
-        statut, relances = _normaliser_statut_et_relances(r["statut"], r["relance"], ligne, log)
-
+        taux = _tva(r["tva"], notes, fichier)
+        statut, relances = _statut_et_relances(r["statut"], r["relance"], notes, fichier)
+        date_creation = _date(r["date"], notes, fichier)
         objets = decouper_liste(r["objet"])
-        if not objets:
-            log.ajouter(SOURCE, "valeur_manquante", "Objet du devis vide", ligne=ligne, champ="objet", a_trancher=True)
-        for position, ouvrage in enumerate(objets, start=1):
-            ouvrages.append({"ligne_source": ligne, "position": position, "ouvrage_source": ouvrage})
 
+        total_tva = None if montant is None or taux is None else round(montant * taux / 100, 2)
         lignes.append({
             "ligne_source": ligne,
-            "numero": numero,
-            "numero_source": texte_brut(r["numero"]),
-            "date_devis": _normaliser_date(r["date"], ligne, log),
-            "date_source": texte_brut(r["date"]),
+            "id": numero,
+            "numero_origine": texte_brut(r["numero"]),
             "client_source": texte_brut(r["client"]),
             "client_cle": cle_texte(r["client"]),
             "ville": normaliser_espaces(r["ville"]),
             "ville_cle": cle_texte(r["ville"]),
-            "ville_source": texte_brut(r["ville"]),
-            "objet_source": texte_brut(r["objet"]),
             "objet_cle": cle_texte(", ".join(objets)) if objets else None,
-            "montant_ht": montant,
-            "montant_source": texte_brut(r["montant"]),
-            "taux_tva": taux,
-            "mention_rge": rge,
-            "tva_source": texte_brut(r["tva"]),
             "statut": statut,
             "statut_source": texte_brut(r["statut"]),
+            "date_creation": date_creation,
+            "date_creation_source": texte_brut(r["date"]),
+            "date_envoi": date_creation if statut in STATUTS_ENVOYES else None,
+            "date_reponse": None,
             "nb_relances": relances,
-            "relance_source": texte_brut(r["relance"]),
+            "nb_relances_source": texte_brut(r["relance"]),
+            "taux_tva": taux,
+            "taux_tva_source": texte_brut(r["tva"]),
+            "total_ht": montant,
+            "total_ht_source": texte_brut(r["montant"]),
+            "total_tva": total_tva,
+            "total_ttc": None if total_tva is None else round(montant + total_tva, 2),
             "remarque": normaliser_espaces(r["remarque"]),
+            "genere_par_ia": False,
+            "valide_par": None,
+            "duree_preparation_min": None,
+            "_notes": notes,
         })
+    return lignes
 
+
+def _cle(ligne: dict) -> tuple:
+    return tuple(str(ligne[c]) for c in CLE_DOUBLON)
+
+
+def supprimer_doublons(lignes: list[dict], journal: JournalAnomalies, fichier: str) -> tuple[list[dict], dict]:
+    """Retire les lignes dont la remarque est « DOUBLON » (contrat §2) et les trace.
+
+    Renvoie (lignes gardées, {ligne_source gardée: ligne_source supprimée jumelle}).
+    """
+    gardees = [l for l in lignes if cle_texte(l["remarque"]) != "doublon"]
+    supprimees = [l for l in lignes if cle_texte(l["remarque"]) == "doublon"]
+    jumelles = {}
+    for doublon in supprimees:
+        jumelle = next((l for l in gardees if _cle(l) == _cle(doublon)), None)
+        if jumelle is None:
+            probleme = "doublon : ligne marquée DOUBLON supprimée (aucune ligne identique trouvée)"
+        else:
+            jumelles[jumelle["ligne_source"]] = doublon["ligne_source"]
+            probleme = f"doublon : ligne marquée DOUBLON supprimée, identique à la ligne {jumelle['ligne_source']}"
+        journal.ajouter(fichier, probleme, "ignoree", ligne=doublon["ligne_source"], table=TABLE,
+                        id_cible=doublon["id"], champ="remarque", brute=doublon["numero_origine"])
+
+    vus: dict[str, int] = {}
+    for l in gardees:
+        if l["id"] in vus:
+            raise ValueError(f"{fichier} : identifiant {l['id']} en double (lignes {vus[l['id']]} et "
+                             f"{l['ligne_source']}) sans marque DOUBLON")
+        vus[l["id"]] = l["ligne_source"]
+    return gardees, jumelles
+
+
+def signaler_doublons_possibles(devis: pd.DataFrame, jumelles: dict, journal: JournalAnomalies, fichier: str) -> None:
+    """Même client, objet et montant sous deux numéros ; et toutes les remarques « doublon ? »."""
+    semblables: dict[int, list[str]] = {}
+    for _, groupe in devis.groupby(["client_cle", "objet_cle", "total_ht"], dropna=True):
+        if len(groupe) > 1:
+            for ligne, id_devis in zip(groupe["ligne_source"], groupe["id"]):
+                semblables[ligne] = [i for i in groupe["id"] if i != id_devis]
+
+    for _, d in devis.iterrows():
+        marque = cle_texte(d["remarque"]) == "doublon ?"
+        ligne = d["ligne_source"]
+        if ligne in semblables:
+            probleme = f"doublon possible : même client, objet et montant que {', '.join(semblables[ligne])}"
+            if marque:
+                probleme += " (remarque « doublon ? » de Bruno)"
+        elif marque and ligne in jumelles:
+            probleme = (f"doublon ? signalé par Bruno : sa jumelle (ligne {jumelles[ligne]}, "
+                        "marquée DOUBLON) a été supprimée")
+        elif marque:
+            probleme = "doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant"
+        else:
+            continue
+        journal.ajouter(fichier, probleme, "a_verifier", ligne=ligne, table=TABLE, id_cible=d["id"],
+                        champ="remarque", brute=d["remarque"])
+
+
+def extraire(path, journal: JournalAnomalies) -> pd.DataFrame:
+    fichier = path.name
+    lignes = lire_lignes(path, journal)
+    lignes, jumelles = supprimer_doublons(lignes, journal, fichier)
+    for l in lignes:
+        l.pop("_notes").reporter(journal, ligne=l["ligne_source"], table=TABLE, id_cible=l["id"])
     devis = pd.DataFrame(lignes)
-    devis.insert(0, "devis_id", range(1, len(devis) + 1))
-    devis = marquer_doublons(devis, log)
-    signaler_doublons_possibles(devis, log)
-    verifier_numerotation(devis, log)
-
-    ouvrages = pd.DataFrame(ouvrages, columns=["ligne_source", "position", "ouvrage_source"])
-    ouvrages = ouvrages.merge(devis[["ligne_source", "devis_id"]], on="ligne_source")
-    return devis, ouvrages
+    signaler_doublons_possibles(devis, jumelles, journal, fichier)
+    return devis
 
 
 def main() -> None:
-    log = JournalAnomalies()
-    devis, ouvrages = extraire(trouver_fichier("devis"), log)
-    print(f"devis : {len(devis)} lignes, dont {devis['doublon_de'].notna().sum()} doublons exacts ; "
-          f"{len(ouvrages)} ouvrages")
-    print(log.dataframe().groupby(["type_anomalie", "a_trancher"]).size().to_string())
+    journal = JournalAnomalies()
+    devis = extraire(trouver_fichier("devis"), journal)
+    print(f"devis : {len(devis)} lignes ; statuts {devis['statut'].value_counts().to_dict()}")
+    print(journal.dataframe().groupby(["action", "probleme"]).size().to_string())
 
 
 if __name__ == "__main__":

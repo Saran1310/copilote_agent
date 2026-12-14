@@ -17,7 +17,7 @@ import pandas as pd
 from .common import JournalAnomalies, trouver_fichier
 from .normalize import cle_texte, est_vide, normaliser_espaces, parse_date, parse_montant
 
-SOURCE = "compta"
+TABLE = "ecritures_compta"
 ENCODAGE = "latin-1"
 SEPARATEUR = ";"
 COLONNES = ["JournalCode", "EcritureDate", "CompteNum", "CompteLib", "PieceRef", "EcritureLib", "Debit", "Credit"]
@@ -73,102 +73,108 @@ def lire(path) -> pd.DataFrame:
     return df
 
 
-def _controler_sens(journal, libelle, debit, credit, est_avoir, ligne, log: JournalAnomalies) -> None:
-    def signaler(type_anomalie, description, brute=None):
-        log.ajouter(SOURCE, type_anomalie, description, ligne=ligne, champ="debit/credit",
-                    brute=brute if brute is not None else f"debit={debit} ; credit={credit}", a_trancher=True)
-
+def _controler_sens(journal_code, libelle, debit, credit, est_avoir, signaler) -> None:
+    """Contrôle le sens débit / crédit ; ne corrige rien, signale seulement."""
     if debit is not None and credit is not None:
-        signaler("incoherence", "Débit et crédit remplis sur la même écriture")
+        meme = " (même montant)" if debit == credit else ""
+        signaler("débit et crédit remplis sur la même écriture" + meme, "debit")
         return
     if debit is None and credit is None:
-        signaler("valeur_manquante", "Écriture sans montant")
+        signaler("écriture sans montant", "debit")
         return
     sens = "debit" if debit is not None else "credit"
-    if journal == "AC":
+    mots = {"debit": "débit", "credit": "crédit"}
+    if journal_code == "AC":
         if est_avoir and sens == "debit":
-            signaler("incoherence", "Avoir fournisseur au débit (attendu au crédit)")
+            signaler("avoir fournisseur passé au débit comme un achat", "debit")
         elif not est_avoir and sens == "credit":
-            signaler("incoherence", "Facture d'achat au crédit (attendue au débit)")
-    elif journal == "VE" and sens == "debit":
-        signaler("incoherence", "Facture de vente au débit (attendue au crédit)")
-    elif journal == "BQ":
+            signaler("facture d'achat au crédit", "credit")
+    elif journal_code == "VE" and sens == "debit":
+        signaler("facture de vente au débit", "debit")
+    elif journal_code == "BQ":
         attendu = sens_banque_attendu(libelle)
         if attendu and attendu != sens:
-            mots = {"debit": "débit", "credit": "crédit"}
-            signaler("incoherence",
-                     f"Banque : {libelle.rstrip(' ?')} au {mots[sens]} (attendu au {mots[attendu]})")
+            detail = f"{libelle.rstrip(' ?')} au {mots[sens]}, attendu au {mots[attendu]}"
+            signaler(f"banque, sens inhabituel : {detail}", sens)
 
 
-def extraire(path, log: JournalAnomalies) -> pd.DataFrame:
+def extraire(path, journal: JournalAnomalies) -> pd.DataFrame:
+    """Une ligne par écriture ; « id » = rang d'insertion (le SERIAL attribuera la même valeur)."""
+    fichier = path.name
     brut = lire(path)
     lignes = []
     for _, r in brut.iterrows():
         ligne = int(r["ligne_source"])
-        journal = (r["JournalCode"] or "").strip().upper()
-        if journal not in JOURNAUX:
-            log.ajouter(SOURCE, "incoherence", "Journal inconnu", ligne=ligne, champ="JournalCode",
-                        brute=r["JournalCode"], a_trancher=True)
+        piece = (r["PieceRef"] or "").strip()
+
+        def signaler(probleme, champ, brute=None, action="a_verifier"):
+            journal.ajouter(fichier, probleme, action, ligne=ligne, table=TABLE, id_cible=piece, champ=champ,
+                            brute=brute if brute is not None else f"Debit={r['Debit']} ; Credit={r['Credit']}")
+
+        code = (r["JournalCode"] or "").strip().upper()
+        if code not in JOURNAUX:
+            signaler("journal inconnu", "journal", r["JournalCode"])
 
         jour = parse_date(r["EcritureDate"])
         if jour is None:
-            log.ajouter(SOURCE, "ambigu", "Date d'écriture illisible", ligne=ligne, champ="EcritureDate",
-                        brute=r["EcritureDate"], a_trancher=True)
+            signaler("date d'écriture illisible", "date_ecriture", r["EcritureDate"])
+        else:
+            journal.compter(fichier, "date_ecriture", "date AAAAMMJJ convertie en ISO", r["EcritureDate"],
+                            jour.isoformat())
 
         debit, credit = parse_montant(r["Debit"]), parse_montant(r["Credit"])
-        for champ, valeur, brute in (("Debit", debit, r["Debit"]), ("Credit", credit, r["Credit"])):
+        for champ, valeur, brute in (("debit", debit, r["Debit"]), ("credit", credit, r["Credit"])):
             if valeur is None and not est_vide(brute):
-                log.ajouter(SOURCE, "ambigu", "Montant illisible", ligne=ligne, champ=champ, brute=brute, a_trancher=True)
+                signaler("montant illisible", champ, brute)
+            elif valeur is not None:
+                journal.compter(fichier, champ, "montant à virgule décimale converti", brute, valeur)
 
         libelle = normaliser_espaces(r["EcritureLib"])
-        alias, est_avoir, client = None, False, None
-        if journal == "AC":
-            alias, est_avoir = parse_libelle_achat(libelle)
-        elif journal == "VE":
+        est_avoir, client = False, None
+        if code == "AC":
+            _, est_avoir = parse_libelle_achat(libelle)
+        elif code == "VE":
             client = parse_libelle_vente(libelle)
             if client is None:
-                log.ajouter(SOURCE, "ambigu", "Client non lisible dans le libellé de vente", ligne=ligne,
-                            champ="EcritureLib", brute=r["EcritureLib"], a_trancher=True)
-        elif journal == "BQ" and libelle and libelle.endswith("?"):
-            log.ajouter(SOURCE, "ambigu", "Libellé bancaire incertain (« ? »)", ligne=ligne, champ="EcritureLib",
-                        brute=r["EcritureLib"], a_trancher=True)
+                signaler("client illisible dans le libellé de vente", "libelle", r["EcritureLib"])
+        elif code == "BQ" and libelle and libelle.endswith("?"):
+            signaler("virement sans client identifié (« ? »)", "libelle", r["EcritureLib"])
 
-        _controler_sens(journal, libelle or "", debit, credit, est_avoir, ligne, log)
+        _controler_sens(code, libelle or "", debit, credit, est_avoir, signaler)
 
         lignes.append({
+            "id": len(lignes) + 1,
             "ligne_source": ligne,
-            "journal": journal,
+            "journal": code,
             "date_ecriture": None if jour is None else jour.isoformat(),
-            "date_source": r["EcritureDate"],
-            "compte_num": (r["CompteNum"] or "").strip(),
+            "date_ecriture_source": r["EcritureDate"] or None,
+            "compte": (r["CompteNum"] or "").strip(),
             "compte_lib": normaliser_espaces(r["CompteLib"]),
-            "piece_ref": (r["PieceRef"] or "").strip(),
+            "piece_ref": piece,
             "libelle": r["EcritureLib"] or None,
             "debit": debit,
             "debit_source": r["Debit"] or None,
             "credit": credit,
             "credit_source": r["Credit"] or None,
-            "est_avoir": est_avoir,
+            "devis_id": None,  # aucun rapprochement par déduction (contrat §2)
             "client_source": client,
             "client_cle": cle_texte(client),
-            "fournisseur_alias": alias,
         })
 
     ecritures = pd.DataFrame(lignes)
-    ecritures.insert(0, "ecriture_id", range(1, len(ecritures) + 1))
     for piece, groupe in ecritures.groupby("piece_ref"):
         if len(groupe) > 1:
             for ligne in groupe["ligne_source"]:
-                log.ajouter(SOURCE, "incoherence", "Référence de pièce en double", ligne=ligne, champ="PieceRef",
-                            brute=piece, a_trancher=True)
+                journal.ajouter(fichier, "référence de pièce en double", "a_verifier", ligne=ligne,
+                                table=TABLE, id_cible=piece, champ="piece_ref", brute=piece)
     return ecritures
 
 
 def main() -> None:
-    log = JournalAnomalies()
-    ecritures = extraire(trouver_fichier("compta"), log)
+    journal = JournalAnomalies()
+    ecritures = extraire(trouver_fichier("compta"), journal)
     print(f"compta : {len(ecritures)} écritures ({ecritures['journal'].value_counts().to_dict()})")
-    print(log.dataframe().groupby("description").size().to_string())
+    print(journal.dataframe().groupby("probleme").size().to_string())
 
 
 if __name__ == "__main__":

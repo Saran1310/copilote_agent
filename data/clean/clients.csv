@@ -1,13 +1,13 @@
-client_id,nom,type_client
-1,Copro. Résidence du Lac,copropriete
-2,M. Drouet,particulier
-3,M. et Mme Gaudin,particulier
-4,M. Hamon,particulier
-5,M. Le Goff,particulier
-6,M. Rouxel,particulier
-7,Mairie de Saint-Sylvain,collectivite
-8,Mme Bertrand-Lemoine,particulier
-9,Mme Chauvin,particulier
-10,Mme Nguyen,particulier
-11,Mme Pasquier,particulier
-12,SCI Les Tilleuls,sci
+id,nom,nom_source,type,ville,adresse,code_postal,telephone,email
+CLI-001,Copro. Résidence du Lac,Copro. Résidence du Lac,copropriete,,,,,
+CLI-002,M. Drouet,M. DROUET | M. Drouet,particulier,,,,,
+CLI-003,M. et Mme Gaudin,M. et Mme Gaudin,particulier,,,,,
+CLI-004,M. Hamon,M. Hamon,particulier,,,,,
+CLI-005,M. Le Goff,M. Le Goff,particulier,,,,,
+CLI-006,M. Rouxel,M. ROUXEL | M. Rouxel,particulier,,,,,
+CLI-007,Mairie de Saint-Sylvain,Mairie de Saint-Sylvain,collectivite,,,,,
+CLI-008,Mme Bertrand-Lemoine,MME BERTRAND-LEMOINE | Mme Bertrand-Lemoine,particulier,,,,,
+CLI-009,Mme Chauvin,Mme Chauvin,particulier,,,,,
+CLI-010,Mme Nguyen,MME NGUYEN | Mme Nguyen,particulier,,,,,
+CLI-011,Mme Pasquier,MME PASQUIER | Mme Pasquier,particulier,,,,,
+CLI-012,SCI Les Tilleuls,SCI Les Tilleuls,sci,,,,,

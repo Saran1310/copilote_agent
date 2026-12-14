@@ -1,87 +1,65 @@
-chantier_id,client_id,ville
-1,1,Angers
-2,1,Avrillé
-3,1,Beaucouzé
-4,1,Brissac
-5,1,Les Ponts-de-Cé
-6,1,Montreuil-Juigné
-7,1,Saint-Barthélemy-d'Anjou
-8,1,Trélazé
-9,2,Angers
-10,2,Avrillé
-11,2,Beaucouzé
-12,2,Brissac
-13,2,Les Ponts-de-Cé
-14,2,Montreuil-Juigné
-15,2,Saint-Barthélemy-d'Anjou
-16,2,Trélazé
-17,3,Angers
-18,3,Beaucouzé
-19,3,Brissac
-20,3,Les Ponts-de-Cé
-21,3,Montreuil-Juigné
-22,3,Saint-Barthélemy-d'Anjou
-23,4,Angers
-24,4,Avrillé
-25,4,Beaucouzé
-26,4,Brissac
-27,4,Les Ponts-de-Cé
-28,4,Montreuil-Juigné
-29,4,Saint-Barthélemy-d'Anjou
-30,4,Trélazé
-31,5,Angers
-32,5,Avrillé
-33,5,Beaucouzé
-34,5,Brissac
-35,5,Montreuil-Juigné
-36,5,Saint-Barthélemy-d'Anjou
-37,6,Avrillé
-38,6,Beaucouzé
-39,6,Brissac
-40,6,Les Ponts-de-Cé
-41,6,Montreuil-Juigné
-42,6,Saint-Barthélemy-d'Anjou
-43,6,Trélazé
-44,7,Angers
-45,7,Beaucouzé
-46,7,Brissac
-47,7,Les Ponts-de-Cé
-48,7,Montreuil-Juigné
-49,7,Trélazé
-50,8,Angers
-51,8,Avrillé
-52,8,Beaucouzé
-53,8,Brissac
-54,8,Les Ponts-de-Cé
-55,8,Montreuil-Juigné
-56,8,Saint-Barthélemy-d'Anjou
-57,8,Trélazé
-58,9,Angers
-59,9,Avrillé
-60,9,Beaucouzé
-61,9,Brissac
-62,9,Les Ponts-de-Cé
-63,9,Saint-Barthélemy-d'Anjou
-64,9,Trélazé
-65,10,Angers
-66,10,Avrillé
-67,10,Beaucouzé
-68,10,Brissac
-69,10,Les Ponts-de-Cé
-70,10,Montreuil-Juigné
-71,10,Saint-Barthélemy-d'Anjou
-72,10,Trélazé
-73,11,Angers
-74,11,Avrillé
-75,11,Beaucouzé
-76,11,Brissac
-77,11,Les Ponts-de-Cé
-78,11,Montreuil-Juigné
-79,11,Saint-Barthélemy-d'Anjou
-80,11,Trélazé
-81,12,Avrillé
-82,12,Beaucouzé
-83,12,Brissac
-84,12,Les Ponts-de-Cé
-85,12,Saint-Barthélemy-d'Anjou
-86,12,Trélazé
+id,client_id,ville,type_logement,annee_construction,logement_plus_2_ans,depose_totale,etage_sans_ascenseur,hyper_centre_abf,notes_brutes,date_visite
+CHA-001,CLI-001,Angers,,,,,,,,
+CHA-002,CLI-001,Beaucouzé,,,,,,,,
+CHA-003,CLI-001,Brissac,,,,,1,,,
+CHA-004,CLI-001,Les Ponts-de-Cé,,,,,1,,,
+CHA-005,CLI-001,Montreuil-Juigné,,,,,,,,
+CHA-006,CLI-001,Saint-Barthélemy-d'Anjou,,,,,,,,
+CHA-007,CLI-001,Trélazé,,,,,,,,
+CHA-008,CLI-002,Beaucouzé,,,,,1,,,
+CHA-009,CLI-002,Brissac,,,,,,,,
+CHA-010,CLI-002,Montreuil-Juigné,,,,,,,,
+CHA-011,CLI-002,Saint-Barthélemy-d'Anjou,,,,,,,,
+CHA-012,CLI-003,Angers,,,,,1,,,
+CHA-013,CLI-003,Beaucouzé,,,,,,,,
+CHA-014,CLI-003,Brissac,,,,,,,,
+CHA-015,CLI-003,Les Ponts-de-Cé,,,,,,,,
+CHA-016,CLI-003,Montreuil-Juigné,,,,,,,,
+CHA-017,CLI-004,Angers,,,,,1,,,
+CHA-018,CLI-004,Avrillé,,,,,,,,
+CHA-019,CLI-004,Brissac,,,,,1,,,
+CHA-020,CLI-004,Montreuil-Juigné,,,,,,,,
+CHA-021,CLI-004,Saint-Barthélemy-d'Anjou,,,,,,,,
+CHA-022,CLI-004,Trélazé,,,,,,,,
+CHA-023,CLI-005,Angers,,,,,,,,
+CHA-024,CLI-005,Avrillé,,,,,,,,
+CHA-025,CLI-005,Beaucouzé,,,,,,,,
+CHA-026,CLI-005,Montreuil-Juigné,,,,,,,,
+CHA-027,CLI-006,Avrillé,,,,,,,,
+CHA-028,CLI-006,Beaucouzé,,,,,,,,
+CHA-029,CLI-006,Les Ponts-de-Cé,,,,,,,,
+CHA-030,CLI-006,Montreuil-Juigné,,,,,1,,,
+CHA-031,CLI-006,Saint-Barthélemy-d'Anjou,,,,,,,,
+CHA-032,CLI-006,Trélazé,,,,,,,,
+CHA-033,CLI-007,Angers,,,,,,,,
+CHA-034,CLI-007,Beaucouzé,,,,,,,,
+CHA-035,CLI-007,Brissac,,,,,,,,
+CHA-036,CLI-007,Les Ponts-de-Cé,,,,,,,,
+CHA-037,CLI-007,Trélazé,,,,,,,,
+CHA-038,CLI-008,Angers,,,,,,,,
+CHA-039,CLI-008,Avrillé,,,,,,,,
+CHA-040,CLI-008,Beaucouzé,,,,,,,,
+CHA-041,CLI-008,Brissac,,,,,,,,
+CHA-042,CLI-008,Les Ponts-de-Cé,,,,,,,,
+CHA-043,CLI-008,Montreuil-Juigné,,,,,,,,
+CHA-044,CLI-008,Trélazé,,,,,,,,
+CHA-045,CLI-009,Angers,,,,,,,,
+CHA-046,CLI-009,Brissac,,,,,,,,
+CHA-047,CLI-009,Les Ponts-de-Cé,,,,,,,,
+CHA-048,CLI-009,Trélazé,,,,,,,,
+CHA-049,CLI-010,Angers,,,,,,,,
+CHA-050,CLI-010,Avrillé,,,,,,,,
+CHA-051,CLI-010,Beaucouzé,,,,,,,,
+CHA-052,CLI-010,Brissac,,,,,,,,
+CHA-053,CLI-010,Montreuil-Juigné,,,,,,,,
+CHA-054,CLI-010,Trélazé,,,,,1,,,
+CHA-055,CLI-011,Angers,,,,,,,,
+CHA-056,CLI-011,Avrillé,,,,,,,,
+CHA-057,CLI-011,Beaucouzé,,,,,,,,
+CHA-058,CLI-011,Brissac,,,,,,,,
+CHA-059,CLI-011,Les Ponts-de-Cé,,,,,,,,
+CHA-060,CLI-011,Montreuil-Juigné,,,,,,,,
+CHA-061,CLI-011,Trélazé,,,,,,,,
+CHA-062,CLI-012,Beaucouzé,,,,,,,,
+CHA-063,CLI-012,Brissac,,,,,,,,
+CHA-064,CLI-012,Saint-Barthélemy-d'Anjou,,,,,1,,,

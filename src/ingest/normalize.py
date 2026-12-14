@@ -18,20 +18,22 @@ import pandas as pd
 
 ANNEE = 2026
 
-TAUX_TVA_VALIDES = (0.055, 0.10, 0.20)
+TAUX_TVA_VALIDES = (5.5, 10.0, 20.0)  # en pourcentage (contrat, section 2)
 
-STATUTS = ("envoye", "en_attente", "signe", "perdu", "a_refaire", "inconnu")
+STATUTS = ("brouillon", "a_valider", "envoye", "signe", "refuse", "inconnu")
 
+# Correspondance du contrat (section 2, reprise du suivi des devis).
 _STATUTS_BRUTS = {
     "signe": "signe",
-    "ok": "signe",  # choix validé : « ok » = signé, mais toujours signalé
+    "ok": "signe",  # « à confirmer, ambigu » : toujours tracé dans anomalies
     "envoye": "envoye",
-    "en attente": "en_attente",
-    "perdu": "perdu",
-    "a refaire": "a_refaire",
+    "en attente": "envoye",
+    "perdu": "refuse",
+    "a refaire": "brouillon",
 }
 
 _JOURS = {"lun": 1, "mar": 2, "mer": 3, "jeu": 4, "ven": 5, "sam": 6, "dim": 7}
+NOMS_JOURS = {1: "lundi", 2: "mardi", 3: "mercredi", 4: "jeudi", 5: "vendredi", 6: "samedi", 7: "dimanche"}
 
 
 # ---------------------------------------------------------------------------
@@ -170,14 +172,14 @@ def parse_montant(valeur) -> float | None:
     return None if nombre is None else round(nombre, 2)
 
 
-def parse_taux_pct(valeur) -> float | None:
-    """Valeur exprimée en pourcentage ('5,5%', '25,0%', '8') -> fraction (0.055)."""
+def parse_pourcentage(valeur) -> float | None:
+    """Valeur exprimée en pourcentage ('5,5%', '25,0%', '8') -> nombre en % (5.5, 25.0, 8.0)."""
     nombre = parse_nombre_fr(valeur)
-    return None if nombre is None else round(nombre / 100, 4)
+    return None if nombre is None else round(nombre, 2)
 
 
 def parse_tva(valeur) -> tuple[float | None, bool | None]:
-    """'5,5 RGE' -> (0.055, True) ; '10%' -> (0.10, False) ; '?' ou vide -> (None, None)."""
+    """Taux en % : '5,5 RGE' -> (5.5, True) ; '10%' -> (10.0, False) ; '?' ou vide -> (None, None)."""
     if est_vide(valeur):
         return None, None
     texte = str(valeur).strip()
@@ -185,8 +187,8 @@ def parse_tva(valeur) -> tuple[float | None, bool | None]:
     nombre = parse_nombre_fr(re.sub(r"(?i)\bRGE\b", "", texte))
     if nombre is None:
         return None, None
-    taux = round(nombre / 100, 4) if nombre >= 1 else round(nombre, 4)
-    return taux, rge
+    taux = nombre * 100 if 0 < nombre < 1 else nombre  # une fraction (0.2) est ramenée en %
+    return round(taux, 2), rge
 
 
 def parse_oui_non(valeur) -> bool | None:
@@ -216,10 +218,11 @@ def normaliser_numero(valeur, annee: int = ANNEE) -> str | None:
 
 
 def normaliser_statut(valeur) -> tuple[str, int | None]:
-    """Renvoie (statut normalisé, nombre de relances lu dans le statut ou None).
+    """Renvoie (statut du contrat, nombre de relances lu dans le statut ou None).
 
-    'relancé 2x' -> ('envoye', 2) : la relance n'est pas un statut.
-    Vide ou inconnu -> 'inconnu'.
+    'signé'/'SIGNE'/'ok' -> signe ; 'envoyé'/'en attente'/'relancé 2x' -> envoye ;
+    'perdu' -> refuse ; 'à refaire' -> brouillon ; vide ou inconnu -> inconnu.
+    'relancé 2x' renvoie aussi 2 (la relance n'est pas un statut).
     """
     if est_vide(valeur):
         return "inconnu", None
@@ -231,9 +234,9 @@ def normaliser_statut(valeur) -> tuple[str, int | None]:
 
 
 def parse_relances(valeur) -> int | None:
-    """Colonne « relance » : vide -> 0, 'x' / 'oui' -> 1, '2' -> 2, autre -> None."""
+    """Colonne « relance » : '2' -> 2, 'x' / 'oui' -> 1, vide ou illisible -> None."""
     if est_vide(valeur):
-        return 0
+        return None
     cle = cle_texte(valeur)
     if cle in ("x", "oui"):
         return 1
@@ -316,6 +319,17 @@ def parse_jour(valeur) -> int | None:
     if not cle or len(cle) < 3:
         return None
     return _JOURS.get(cle[:3])
+
+
+def nom_jour(valeur) -> str | None:
+    """'lun', 'lundi', 'Mardi' -> 'lundi', 'mardi'."""
+    numero = parse_jour(valeur)
+    return None if numero is None else NOMS_JOURS[numero]
+
+
+def identifiant(prefixe: str, numero: int) -> str:
+    """('CLI', 7) -> 'CLI-007'."""
+    return f"{prefixe}-{numero:03d}"
 
 
 def date_iso_semaine(annee: int, semaine: int | None, jour: int | None) -> date | None:

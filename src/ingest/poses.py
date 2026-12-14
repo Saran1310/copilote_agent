@@ -1,11 +1,7 @@
-"""Ingestion du planning des poses (planning poses 2026.xlsx).
+"""Ingestion du planning des poses (planning poses 2026.xlsx), selon le contrat §2.
 
-La date de pose n'existe pas dans le fichier : elle est reconstruite à partir de
-l'année 2026, du numéro de semaine ISO (« S12 ») et du jour (« mar », « Mardi »…).
-
-Produit :
-  * poses : une ligne par ligne Excel non vide ;
-  * equipes : (ligne_source, poseur), une ligne par membre de l'équipe.
+La table poses garde semaine et jour (pas de date). Pour repérer un poseur placé sur
+deux chantiers le même jour, la date est reconstruite en interne (2026, semaine ISO, jour).
 
 Usage seul : python -m src.ingest.poses
 """
@@ -21,6 +17,7 @@ from .normalize import (
     date_iso_semaine,
     decouper_equipe,
     est_vide,
+    nom_jour,
     normaliser_espaces,
     parse_jour,
     parse_nombre_fr,
@@ -28,7 +25,7 @@ from .normalize import (
     texte_brut,
 )
 
-SOURCE = "poses"
+TABLE = "poses"
 ONGLET = "planning poses"
 LIGNE_ENTETE = 2
 COLONNES = {
@@ -38,106 +35,98 @@ COLONNES = {
 POSEUR_ANONYME = "intérim"
 
 
-def _heures(brute, champ: str, ligne: int, log: JournalAnomalies, obligatoire: bool) -> float | None:
+def _heures(brute, champ, ligne, id_pose, fichier, journal: JournalAnomalies) -> float | None:
     heures = parse_nombre_fr(brute)
     if heures is None:
-        if est_vide(brute):
-            libelle = "Heures prévues absentes" if obligatoire else "Heures réelles non saisies"
-            log.ajouter(SOURCE, "valeur_manquante", libelle, ligne=ligne, champ=champ, a_trancher=True)
-        else:
-            log.ajouter(SOURCE, "ambigu", "Nombre d'heures illisible", ligne=ligne, champ=champ,
-                        brute=brute, a_trancher=True)
+        libelles = {"heures_prevues": "heures prévues absentes", "heures_reelles": "heures réelles absentes"}
+        probleme = libelles[champ] if est_vide(brute) else "nombre d'heures illisible"
+        journal.ajouter(fichier, probleme, "a_verifier", ligne=ligne, table=TABLE, id_cible=id_pose,
+                        champ=champ, brute=brute)
         return None
-    if heures < 0 or heures > 80:
-        log.ajouter(SOURCE, "incoherence", "Nombre d'heures improbable", ligne=ligne, champ=champ,
-                    brute=brute, retenue=heures, a_trancher=True)
+    if not 0 <= heures <= 80:
+        journal.ajouter(fichier, "nombre d'heures improbable", "a_verifier", ligne=ligne, table=TABLE,
+                        id_cible=id_pose, champ=champ, brute=brute)
     elif isinstance(brute, str):
-        log.ajouter(SOURCE, "correction", "Heures texte converties en nombre", ligne=ligne, champ=champ,
-                    brute=brute, retenue=heures)
+        journal.compter(fichier, champ, "heures texte converties en nombre", brute, heures)
     return round(heures, 2)
 
 
-def signaler_conflits(poses: pd.DataFrame, equipes: pd.DataFrame, log: JournalAnomalies) -> None:
+def signaler_conflits(poses: pd.DataFrame, journal: JournalAnomalies, fichier: str) -> None:
     """Même poseur nommé sur deux lignes le même jour (l'intérim, anonyme, est exclu)."""
-    affectations = equipes[equipes["poseur"] != POSEUR_ANONYME].merge(
-        poses[["ligne_source", "date_pose", "heures_prevues"]], on="ligne_source")
-    affectations = affectations.dropna(subset=["date_pose"])
-    for (jour, poseur), groupe in affectations.groupby(["date_pose", "poseur"]):
+    affectations = []
+    for _, p in poses.dropna(subset=["_date"]).iterrows():
+        for membre in decouper_equipe(p["equipe"]):
+            if cle_texte(membre) != cle_texte(POSEUR_ANONYME):
+                affectations.append((p["_date"], cle_texte(membre), membre, p["id"], p["ligne_source"]))
+    table = pd.DataFrame(affectations, columns=["date", "cle", "poseur", "id", "ligne"])
+    for (jour, _), groupe in table.groupby(["date", "cle"]):
         if len(groupe) < 2:
             continue
-        lignes = groupe["ligne_source"].tolist()
-        total = groupe["heures_prevues"].sum()
-        for ligne in lignes:
-            autres = ", ".join(str(x) for x in lignes if x != ligne)
-            log.ajouter(SOURCE, "ambigu", "Poseur affecté à plusieurs chantiers le même jour", ligne=ligne,
-                        champ="equipe", brute=poseur,
-                        retenue=f"{jour} : aussi ligne {autres} ({total:g} h prévues au total)", a_trancher=True)
+        for _, a in groupe.iterrows():
+            autres = ", ".join(f"pose {i}" for i in groupe["id"] if i != a["id"])
+            journal.ajouter(fichier, f"poseur sur deux chantiers le même jour : {a['poseur']} le {jour}, "
+                                     f"aussi {autres}", "a_verifier", ligne=a["ligne"], table=TABLE,
+                            id_cible=a["id"], champ="equipe", brute=a["poseur"])
 
 
-def extraire(path, log: JournalAnomalies) -> tuple[pd.DataFrame, pd.DataFrame]:
+def extraire(path, journal: JournalAnomalies) -> pd.DataFrame:
+    """Renvoie les poses ; « id » = rang d'insertion (le SERIAL attribuera la même valeur)."""
+    fichier = path.name
     brut = lire_onglet(path, ONGLET, LIGNE_ENTETE, COLONNES)
-    lignes, equipes = [], []
-    formes_poseurs: dict[str, str] = {}
+    lignes = []
     for _, r in brut.iterrows():
         ligne = int(r["ligne_source"])
         if all(est_vide(r[c]) for c in COLONNES.values()):
-            log.ajouter(SOURCE, "valeur_manquante", "Ligne vide ignorée", ligne=ligne)
+            journal.ajouter(fichier, "ligne vide", "ignoree", ligne=ligne, table=TABLE)
             continue
+        id_pose = len(lignes) + 1
 
         semaine = parse_semaine(r["semaine"])
         if semaine is None:
-            log.ajouter(SOURCE, "ambigu", "Semaine illisible", ligne=ligne, champ="semaine",
-                        brute=r["semaine"], a_trancher=True)
-        jour = parse_jour(r["jour"])
+            journal.ajouter(fichier, "semaine illisible", "a_verifier", ligne=ligne, table=TABLE,
+                            id_cible=id_pose, champ="semaine", brute=r["semaine"])
+        jour = nom_jour(r["jour"])
         if jour is None:
-            log.ajouter(SOURCE, "ambigu", "Jour illisible", ligne=ligne, champ="jour", brute=r["jour"], a_trancher=True)
-        date_pose = date_iso_semaine(ANNEE, semaine, jour)
+            journal.ajouter(fichier, "jour illisible", "a_verifier", ligne=ligne, table=TABLE,
+                            id_cible=id_pose, champ="jour", brute=r["jour"])
+        elif jour != r["jour"]:
+            journal.compter(fichier, "jour", "jour écrit en toutes lettres", r["jour"], jour)
 
-        membres = decouper_equipe(r["equipe"])
-        if not membres:
-            log.ajouter(SOURCE, "valeur_manquante", "Équipe absente", ligne=ligne, champ="equipe", a_trancher=True)
-        for membre in membres:
-            forme = formes_poseurs.setdefault(cle_texte(membre), membre)
-            equipes.append({"ligne_source": ligne, "poseur": forme})
-
-        for champ, colonne in (("client", "client"), ("adresse", "adresse"), ("ouvrage", "ouvrage")):
+        for champ, colonne in (("equipe", "equipe"), ("client_id", "client"), ("ville", "adresse"),
+                               ("ouvrage", "ouvrage")):
             if est_vide(r[colonne]):
-                log.ajouter(SOURCE, "valeur_manquante", f"Colonne {champ} vide", ligne=ligne, champ=champ,
-                            a_trancher=True)
+                journal.ajouter(fichier, f"colonne {colonne} vide", "a_verifier", ligne=ligne, table=TABLE,
+                                id_cible=id_pose, champ=champ)
 
+        date_pose = date_iso_semaine(ANNEE, semaine, parse_jour(r["jour"]))
         lignes.append({
+            "id": id_pose,
             "ligne_source": ligne,
-            "semaine_iso": semaine,
+            "semaine": semaine,
             "semaine_source": texte_brut(r["semaine"]),
-            "jour_semaine": jour,
+            "jour": jour,
             "jour_source": texte_brut(r["jour"]),
-            "date_pose": None if date_pose is None else date_pose.isoformat(),
-            "equipe_source": texte_brut(r["equipe"]),
+            "equipe": " + ".join(decouper_equipe(r["equipe"])) or None,
             "client_source": texte_brut(r["client"]),
             "client_cle": cle_texte(r["client"]),
             "ville": normaliser_espaces(r["adresse"]),
-            "ville_cle": cle_texte(r["adresse"]),
-            "ville_source": texte_brut(r["adresse"]),
-            "ouvrage_source": texte_brut(r["ouvrage"]),
-            "heures_prevues": _heures(r["heures_prevues"], "heures_prevues", ligne, log, obligatoire=True),
-            "heures_prevues_source": texte_brut(r["heures_prevues"]),
-            "heures_reelles": _heures(r["heures_reelles"], "heures_reelles", ligne, log, obligatoire=False),
-            "heures_reelles_source": texte_brut(r["heures_reelles"]),
+            "ouvrage": normaliser_espaces(r["ouvrage"]),
+            "heures_prevues": _heures(r["heures_prevues"], "heures_prevues", ligne, id_pose, fichier, journal),
+            "heures_reelles": _heures(r["heures_reelles"], "heures_reelles", ligne, id_pose, fichier, journal),
             "note": normaliser_espaces(r["note"]),
+            "_date": None if date_pose is None else date_pose.isoformat(),
         })
-
     poses = pd.DataFrame(lignes)
-    poses.insert(0, "pose_id", range(1, len(poses) + 1))
-    equipes = pd.DataFrame(equipes, columns=["ligne_source", "poseur"]).drop_duplicates()
-    signaler_conflits(poses, equipes, log)
-    return poses, equipes
+    signaler_conflits(poses, journal, fichier)
+    return poses
 
 
 def main() -> None:
-    log = JournalAnomalies()
-    poses, equipes = extraire(trouver_fichier("planning"), log)
-    print(f"poses : {len(poses)} lignes, {equipes['poseur'].nunique()} poseurs")
-    print(log.dataframe().groupby(["description"]).size().to_string())
+    journal = JournalAnomalies()
+    poses = extraire(trouver_fichier("planning"), journal)
+    print(f"poses : {len(poses)} lignes ; jours {poses['jour'].value_counts().to_dict()}")
+    a = journal.dataframe()
+    print(a.assign(cat=a["probleme"].str.split(" : ").str[0]).groupby(["action", "cat"]).size().to_string())
 
 
 if __name__ == "__main__":

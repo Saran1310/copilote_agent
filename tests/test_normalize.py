@@ -15,6 +15,8 @@ from src.ingest.normalize import (
     decouper_liste,
     est_vide,
     format_date,
+    identifiant,
+    nom_jour,
     normaliser_numero,
     normaliser_statut,
     parse_date,
@@ -24,8 +26,9 @@ from src.ingest.normalize import (
     parse_oui_non,
     parse_relances,
     parse_semaine,
-    parse_taux_pct,
+    parse_pourcentage,
     parse_tva,
+    STATUTS,
     texte_brut,
     titre_fr,
     type_client,
@@ -85,21 +88,21 @@ def test_parse_montant_arrondit_au_centime():
     assert parse_montant(None) is None
 
 
-@pytest.mark.parametrize("brute, attendu", [("5,5%", 0.055), ("25,0%", 0.25), ("8", 0.08), ("0,0%", 0.0), ("?", None)])
-def test_parse_taux_pct(brute, attendu):
-    assert parse_taux_pct(brute) == attendu
+@pytest.mark.parametrize("brute, attendu", [("5,5%", 5.5), ("25,0%", 25.0), ("8", 8.0), ("0,0%", 0.0), ("?", None)])
+def test_parse_pourcentage(brute, attendu):
+    assert parse_pourcentage(brute) == attendu
 
 
 @pytest.mark.parametrize("brute, attendu", [
-    ("5,5 RGE", (0.055, True)),
-    ("5,5", (0.055, False)),
-    ("5.5%", (0.055, False)),
-    ("10%", (0.10, False)),
-    ("10", (0.10, False)),
-    ("20", (0.20, False)),
-    (20, (0.20, False)),
-    (0.2, (0.20, False)),
-    ("rge 5,5", (0.055, True)),
+    ("5,5 RGE", (5.5, True)),
+    ("5,5", (5.5, False)),
+    ("5.5%", (5.5, False)),
+    ("10%", (10.0, False)),
+    ("10", (10.0, False)),
+    ("20", (20.0, False)),
+    (20, (20.0, False)),
+    (0.2, (20.0, False)),
+    ("rge 5,5", (5.5, True)),
     ("?", (None, None)),
     ("", (None, None)),
     (None, (None, None)),
@@ -138,9 +141,9 @@ def test_normaliser_numero_non_reconnu(brute):
     ("SIGNE", ("signe", None)),
     ("ok", ("signe", None)),
     ("envoyé", ("envoye", None)),
-    ("en attente", ("en_attente", None)),
-    ("perdu", ("perdu", None)),
-    ("à refaire", ("a_refaire", None)),
+    ("en attente", ("envoye", None)),
+    ("perdu", ("refuse", None)),
+    ("à refaire", ("brouillon", None)),
     ("relancé 2x", ("envoye", 2)),
     ("Relancé 3 x", ("envoye", 3)),
     ("relancé", ("envoye", None)),
@@ -152,12 +155,12 @@ def test_normaliser_statut(brute, attendu):
     assert normaliser_statut(brute) == attendu
 
 
-def test_relance_n_est_jamais_un_statut():
-    statut, _ = normaliser_statut("relancé 2x")
-    assert statut != "relance"
+def test_statuts_toujours_dans_la_liste_du_contrat():
+    for brut in ("signé", "ok", "relancé 2x", "perdu", "à refaire", "", "bizarre", "en attente"):
+        assert normaliser_statut(brut)[0] in STATUTS
 
 
-@pytest.mark.parametrize("brute, attendu", [(None, 0), ("", 0), ("x", 1), ("X", 1), ("oui", 1), ("2", 2), (2, 2), ("?", None), ("-1", None)])
+@pytest.mark.parametrize("brute, attendu", [(None, None), ("", None), ("x", 1), ("X", 1), ("oui", 1), ("2", 2), (2, 2), ("?", None), ("-1", None)])
 def test_parse_relances(brute, attendu):
     assert parse_relances(brute) == attendu
 
@@ -275,3 +278,16 @@ def test_decouper_liste():
 ])
 def test_decouper_equipe(brute, attendu):
     assert decouper_equipe(brute) == attendu
+
+
+@pytest.mark.parametrize("brute, attendu", [
+    ("lun", "lundi"), ("lundi", "lundi"), ("Mardi", "mardi"), ("mar", "mardi"), ("mer", "mercredi"),
+    ("jeu", "jeudi"), ("ven", "vendredi"), ("xx", None), (None, None),
+])
+def test_nom_jour(brute, attendu):
+    assert nom_jour(brute) == attendu
+
+
+def test_identifiant():
+    assert identifiant("CLI", 7) == "CLI-007"
+    assert identifiant("CHA", 123) == "CHA-123"

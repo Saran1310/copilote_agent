@@ -1,473 +1,394 @@
 # Rapport qualité des données : Ateliers Michel
 
-> Généré par `python -m src.ingest.run_all` : ne pas modifier à la main, il est réécrit à chaque exécution. Données fictives (exercice pédagogique HETIC).
+> Généré par `python -m src.ingest.run_all` : ne pas modifier à la main, il est réécrit à chaque exécution. Données fictives (exercice pédagogique HETIC). Modèle : contrat du groupe, section 2.
 
 ## 1. Synthèse
 
-- **739** anomalies enregistrées (table `anomalies`), dont **219** à trancher à la main.
-- **3** doublons exacts de devis conservés et marqués ; la vue `v_devis` les exclut.
+- **247** anomalies dans la table `anomalies` : **188** à vérifier, **53** corrigées par hypothèse, **6** lignes écartées.
+- Les simples conversions de format ne sont pas des anomalies : elles sont comptées en section 3.
 
 | Table | Lignes |
 |---|---|
-| accords | 5 |
-| anomalies | 739 |
-| chantiers | 86 |
+| anomalies | 247 |
+| chantiers | 64 |
 | clients | 12 |
-| devis | 98 |
-| devis_ouvrages | 182 |
+| devis | 95 |
 | ecritures_compta | 219 |
-| fournisseur_alias | 9 |
-| fournisseurs | 6 |
-| pose_poseurs | 122 |
+| factures | 0 |
+| lignes_devis | 0 |
+| lignes_facture | 0 |
 | poses | 109 |
-| poseurs | 4 |
-| produits | 22 |
-| regles | 9 |
+| produits_alias | 0 |
 
-Anomalies par source et par type :
+Anomalies par fichier et par action :
 
-| Source | ambigu | correction | doublon | incoherence | valeur_manquante | À trancher |
-|---|---|---|---|---|---|---|
-| compta | 8 | 0 | 0 | 52 | 9 | 69 |
-| devis | 48 | 365 | 7 | 4 | 48 | 101 |
-| poses | 49 | 0 | 0 | 0 | 17 | 29 |
-| referentiel | 8 | 105 | 0 | 0 | 11 | 17 |
-| tarifs_perso | 3 | 3 | 0 | 0 | 2 | 3 |
+| Fichier | À vérifier à la main | Corrigées par hypothèse | Lignes écartées |
+|---|---|---|---|
+| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | 90 | 53 | 6 |
+| export_compta_2026_cabinet.csv | 69 | 0 | 0 |
+| planning poses 2026.xlsx | 29 | 0 | 0 |
 
-## 2. Règles de normalisation appliquées
+## 2. Règles de nettoyage
 
-- **Numéros de devis** : `D2`, `D26`, `2026/7`, `D2026-7` deviennent `D2026-002`, `D2026-026`, `D2026-007`.
-- **Dates** : ordre jour/mois (convention française). Sans année (`11/10`), l'année 2026 est ajoutée ;
-  `17-10-26` est lu comme le 17/10/2026. Les dates saisies comme vraies dates Excel sont gardées
-  telles quelles, mais signalées quand jour et mois ont pu être inversés (jour ≤ 12).
-- **Montants** : `8 330€`, `8600 €`, `1 470,00 €` deviennent des nombres. Les montants des devis sont HT
-  (ce sont des multiples exacts des prix de vente de l'onglet « tarifs perso »).
-- **TVA** : stockée en fraction (`0.055`, `0.10`, `0.20`). `RGE` dans la cellule donne `mention_rge = 1`.
-  `?` ou vide : taux **NULL**, rien n'est déduit.
-- **Statuts** : liste fermée `envoye`, `en_attente`, `signe`, `perdu`, `a_refaire`, `inconnu`.
-  `signé`, `SIGNE` et `ok` donnent `signe` (`ok` est toujours signalé) ; `relancé 2x` donne `envoye`
-  avec `nb_relances = 2` ; vide donne `inconnu`.
-- **Relances** : vide = 0, `x` ou `oui` = 1, un chiffre = ce chiffre. Si le statut indique un nombre
-  de relances, il prime et l'écart éventuel est signalé.
-- **Clients** : même nom à la casse ou aux accents près = même client (`MME PASQUIER` = `Mme Pasquier`).
-  Un chantier = un client dans une ville (les sources n'ont pas d'adresse).
-- **Poses** : date reconstruite à partir de 2026, de la semaine ISO (`S12`) et du jour (`mar`, `Mardi`…).
-  `Kevin + Théo` donne deux poseurs. L'intérim est anonyme : il est exclu du contrôle des conflits.
-- **Compta** : montants chargés tels quels, **aucun sens débit/crédit n'est inversé** ; les écritures
-  suspectes sont signalées.
-- **Fournisseurs** : aucun rattachement automatique entre les noms de la compta ou des tarifs perso et
-  ceux du référentiel. Le rattachement se fait dans `data/manual/fournisseur_alias.csv`.
-- **Doublons** : jamais supprimés. Un doublon exact a `doublon_de` renseigné ; la vue `v_devis` les exclut.
-- **Valeurs brutes** : chaque valeur normalisée est accompagnée de sa valeur d'origine (colonnes `*_source`).
+Règles du contrat (section 2), appliquées sans exception :
 
-## 3. Corrections appliquées
+- **Numéros** : `D2`, `D26`, `2026/7` deviennent `D2026-002`, `D2026-026`, `D2026-007` (colonne `id`) ;
+  le numéro d'origine reste dans `numero_origine`.
+- **Statuts** : `signé`, `SIGNE`, `ok` → `signe` (`ok` est tracé, à confirmer) ; `envoyé`, `relancé 2x`,
+  `en attente` → `envoye` ; `perdu` → `refuse` ; `à refaire` → `brouillon` ; vide → `inconnu`.
+- **TVA** (en %) : `5,5 RGE`, `5,5`, `5.5%` → 5.5 ; `10`, `10%` → 10 ; `20` → 20 ; `?` et vide → NULL.
+- **Relances** : `2` → 2 ; `oui`, `x` → 1 ; vide → NULL. Si la colonne est vide et que le statut dit
+  « relancé Nx », on prend N (tracé) ; si les deux se contredisent, la colonne fait foi (tracé).
+- **Dates** : ordre jour/mois ; sans année, 2026 (tracé). `date_envoi` = date du devis pour les statuts
+  `envoye`, `signe` et `refuse` (le suivi n'a pas de date d'envoi).
+- **Montants** : pris comme HT hors pose (hypothèse du contrat). `total_tva` et `total_ttc` sont calculés
+  quand le taux est connu, NULL sinon.
+- **Doublons** : les 3 lignes marquées `DOUBLON` sont supprimées (tracées, action `ignoree`) ; les lignes
+  marquées `doublon ?` sont gardées et signalées.
+- **Lignes de devis** : aucune pour le suivi, qui ne donne pas les quantités.
+- **Clients** : même nom à la casse, aux accents et aux espaces près = même client ; `nom_source` garde les
+  variantes. `ville` reste NULL : le suivi donne la ville du chantier, pas celle du client.
+- **Chantiers** : un client dans une ville. `etage_sans_ascenseur` est vrai quand un devis du chantier porte
+  la remarque « 3e étage sans asc. » (tracé), NULL sinon.
+- **Poses** : `jour` en toutes lettres (`lun` → `lundi`) ; semaine `S12` → 12.
+- **Compta** : montants chargés tels quels, aucun sens débit / crédit n'est inversé ; `devis_id` reste NULL
+  (pas de rapprochement par déduction).
+- **Valeurs brutes** : chaque colonne nettoyée a sa colonne `<colonne>_source`.
 
-Détail ligne par ligne : table `anomalies` (type `correction`).
+## 3. Conversions de format
 
-| Source | Champ | Correction | Nb | Exemples |
+Valeurs nettoyées sans hypothèse ; la valeur brute reste dans la colonne `<colonne>_source`.
+
+| Fichier | Champ | Conversion | Nb | Exemples |
 |---|---|---|---|---|
-| devis | client | Nom de client normalisé | 5 | `MME PASQUIER` → `Mme Pasquier` ; `M. DROUET` → `M. Drouet` ; `M. ROUXEL` → `M. Rouxel` |
-| devis | date | Date jj-mm-aa convertie en ISO | 21 | `17-10-26` → `2026-10-17` ; `29-01-26` → `2026-01-29` ; `06-10-26` → `2026-10-06` |
-| devis | date | Date sans année : 2026 ajoutée (ordre jour/mois) | 33 | `11/10` → `2026-10-11` ; `10/11` → `2026-11-10` ; `30/11` → `2026-11-30` |
-| devis | date | Date texte convertie en ISO | 22 | `17/02/2026` → `2026-02-17` ; `08/02/2026` → `2026-02-08` ; `27/02/2026` → `2026-02-27` |
-| devis | montant | Montant texte converti en nombre | 59 | `2910` → `2910` ; `8 330€` → `8330` ; `16 845€` → `16845` |
-| devis | numero | Numéro mis au format D2026-XXX | 53 | `D2` → `D2026-002` ; `D4` → `D2026-004` ; `D5` → `D2026-005` |
-| devis | relance | Relance « x » / « oui » comptée comme 1 | 37 | `x` → `1` ; `oui` → `1` |
-| devis | statut | Statut normalisé | 59 | `signé` → `signe` ; `envoyé` → `envoye` ; `SIGNE` → `signe` |
-| devis | tva | TVA texte convertie en taux (fraction) | 76 | `5,5 RGE` → `0.055` ; `20` → `0.2` ; `10%` → `0.1` |
-| referentiel | coef_marge | Texte converti en nombre | 14 | `1,45` → `1.45` ; `1,50` → `1.5` ; `1,40` → `1.4` |
-| referentiel | prix_achat_ht | Texte converti en nombre | 14 | `420,00 €` → `420` ; `980,00 €` → `980` ; `1 450,00 €` → `1450` |
-| referentiel | prix_vente_ht | Texte converti en nombre | 14 | `609,00 €` → `609` ; `1 470,00 €` → `1470` ; `2 030,00 €` → `2030` |
-| referentiel | taux_horaire_ht | Texte converti en nombre | 14 | `55,00 €` → `55` ; `60,00 €` → `60` |
-| referentiel | taux_majoration_pose | Pourcentage converti en fraction | 9 | `0,0%` → `0` ; `25,0%` → `0.25` ; `15,0%` → `0.15` |
-| referentiel | taux_remise | Pourcentage converti en fraction | 5 | `8` → `0.08` ; `5` → `0.05` ; `6` → `0.06` |
-| referentiel | taux_tva | Pourcentage converti en fraction | 9 | `5,5%` → `0.055` ; `10,0%` → `0.1` ; `20,0%` → `0.2` |
-| referentiel | temps_pose_h | Texte converti en nombre | 14 | `2,5 h` → `2.5` ; `4,5 h` → `4.5` ; `4,0 h` → `4` |
-| referentiel | uw | Texte converti en nombre | 12 | `1,30` → `1.3` ; `1,40` → `1.4` ; `1,10` → `1.1` |
-| tarifs_perso | prix_vente_ht | Texte converti en nombre | 3 | `2380€` → `2380` ; `890€` → `890` ; `780€` → `780` |
+| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | date_creation | date texte convertie en ISO | 41 | `17-10-26` → `2026-10-17` ; `29-01-26` → `2026-01-29` ; `06-10-26` → `2026-10-06` |
+| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | id | numéro mis au format D2026-XXX | 51 | `D2` → `D2026-002` ; `D4` → `D2026-004` ; `D5` → `D2026-005` |
+| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | nb_relances | « x » / « oui » compté comme 1 relance | 37 | `x` → `1` ; `oui` → `1` |
+| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | statut | statut ramené à la liste du contrat | 64 | `signé` → `signe` ; `envoyé` → `envoye` ; `SIGNE` → `signe` |
+| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | taux_tva | TVA texte convertie en % | 75 | `5,5 RGE` → `5.5` ; `20` → `20` ; `10%` → `10` |
+| SUIVI DEVIS 2026 v3 FINAL (2).xlsx | total_ht | montant texte converti en nombre | 57 | `2910` → `2910` ; `8 330€` → `8330` ; `16 845€` → `16845` |
+| export_compta_2026_cabinet.csv | credit | montant à virgule décimale converti | 106 | `7525,08` → `7525.08` ; `558,97` → `558.97` ; `896,36` → `896.36` |
+| export_compta_2026_cabinet.csv | date_ecriture | date AAAAMMJJ convertie en ISO | 219 | `20261022` → `2026-10-22` ; `20260623` → `2026-06-23` ; `20260701` → `2026-07-01` |
+| export_compta_2026_cabinet.csv | debit | montant à virgule décimale converti | 114 | `3503,91` → `3503.91` ; `5478,11` → `5478.11` ; `2518,08` → `2518.08` |
+| planning poses 2026.xlsx | jour | jour écrit en toutes lettres | 93 | `mer` → `mercredi` ; `ven` → `vendredi` ; `lun` → `lundi` |
 
 ## 4. Doublons
 
-### Doublons exacts (conservés, `doublon_de` renseigné)
+### Lignes `DOUBLON` supprimées
 
-Même numéro, date, client, ville, objet, montant, TVA et statut.
+| Ligne | Devis | Constat |
+|---|---|---|
+| 30 | D2026-026 | ligne marquée DOUBLON supprimée, identique à la ligne 29 |
+| 39 | D2026-034 | ligne marquée DOUBLON supprimée, identique à la ligne 38 |
+| 45 | D2026-039 | ligne marquée DOUBLON supprimée, identique à la ligne 44 |
 
-| Ligne | N° brut | N° | Doublon de la ligne | Client | Montant HT | Différences |
-|---|---|---|---|---|---|---|
-| 30 | D26 | D2026-026 | 29 | M. Drouet | 3615 | diffère seulement par : relance_source, remarque |
-| 39 | D2026-034 | D2026-034 | 38 | M. Hamon | 9900 | diffère seulement par : relance_source, remarque |
-| 45 | D39 | D2026-039 | 44 | M. Hamon | 12922 | diffère seulement par : relance_source, remarque |
+### Doublons possibles et remarques « doublon ? » (gardés, à vérifier)
 
-### Doublons possibles (à trancher)
+| Ligne | Devis | Constat |
+|---|---|---|
+| 10 | D2026-008 | même client, objet et montant que D2026-089 |
+| 16 | D2026-014 | aucune ligne avec même client, objet et montant |
+| 19 | D2026-017 | aucune ligne avec même client, objet et montant |
+| 32 | D2026-028 | aucune ligne avec même client, objet et montant |
+| 36 | D2026-032 | aucune ligne avec même client, objet et montant |
+| 37 | D2026-033 | aucune ligne avec même client, objet et montant |
+| 43 | D2026-038 | aucune ligne avec même client, objet et montant |
+| 44 | D2026-039 | sa jumelle (ligne 45, marquée DOUBLON) a été supprimée |
+| 60 | D2026-053 | aucune ligne avec même client, objet et montant |
+| 73 | D2026-065 | aucune ligne avec même client, objet et montant |
+| 76 | D2026-068 | même client, objet et montant que D2026-094 |
+| 77 | D2026-069 | aucune ligne avec même client, objet et montant |
+| 78 | D2026-070 | aucune ligne avec même client, objet et montant |
+| 90 | D2026-082 | aucune ligne avec même client, objet et montant |
+| 91 | D2026-083 | aucune ligne avec même client, objet et montant |
+| 96 | D2026-088 | aucune ligne avec même client, objet et montant |
+| 97 | D2026-089 | même client, objet et montant que D2026-008 (remarque « doublon ? » de Bruno) |
+| 102 | D2026-094 | même client, objet et montant que D2026-068 |
 
-Même client, même objet et même montant, mais numéros (et villes ou dates) différents.
+## 5. À vérifier à la main
 
-| Ligne | Devis | N° brut | À comparer |
-|---|---|---|---|
-| 10 | D2026-008 · Mme Bertrand-Lemoine | D8 | à comparer avec la ligne 97 |
-| 97 | D2026-089 · Mme Bertrand-Lemoine | D89 | à comparer avec la ligne 10 |
-| 76 | D2026-068 · Mme Pasquier | 2026/68 | à comparer avec la ligne 102 |
-| 102 | D2026-094 · Mme Pasquier | D2026-094 | à comparer avec la ligne 76 |
-
-### Remarques « doublon ? » de Bruno sans ligne semblable (à trancher)
-
-Aucune autre ligne n'a le même client, le même objet et le même montant.
-
-| Ligne | Devis |
-|---|---|
-| 16 | D2026-014 · M. Rouxel |
-| 19 | D2026-017 · Mairie de Saint-Sylvain |
-| 32 | D2026-028 · M. Drouet |
-| 36 | D2026-032 · Copro. Résidence du Lac |
-| 37 | D2026-033 · Mme Chauvin |
-| 43 | D2026-038 · Mme Nguyen |
-| 60 | D2026-053 · Mairie de Saint-Sylvain |
-| 73 | D2026-065 · Copro. Résidence du Lac |
-| 77 | D2026-069 · Mme Nguyen |
-| 78 | D2026-070 · Mme Pasquier |
-| 90 | D2026-082 · M. Le Goff |
-| 91 | D2026-083 · M. Hamon |
-| 96 | D2026-088 · Mme Nguyen |
-
-## 5. Cas à trancher à la main
-
-Regroupés par source et par type de problème. La colonne « Ligne » renvoie au fichier brut (numéro de ligne Excel, ou du CSV pour la compta).
-
-### Suivi des devis
-
-#### Date Excel : jour et mois peut-être inversés (6)
-
-| Ligne | Repère | Champ | Valeur brute | Valeur retenue |
-|---|---|---|---|---|
-| 25 | D2026-022 · Mairie de Saint-Sylvain | date | 2026-08-01 00:00:00 | 2026-08-01 |
-| 51 | D2026-044 · Mairie de Saint-Sylvain | date | 2026-11-06 00:00:00 | 2026-11-06 |
-| 58 | D2026-051 · M. Le Goff | date | 2026-01-12 00:00:00 | 2026-01-12 |
-| 59 | D2026-052 · Mme Nguyen | date | 2026-05-09 00:00:00 | 2026-05-09 |
-| 74 | D2026-066 · M. Le Goff | date | 2026-07-12 00:00:00 | 2026-07-12 |
-| 87 | D2026-079 · Copro. Résidence du Lac | date | 2026-03-04 00:00:00 | 2026-03-04 |
-
-#### Nombre de relances différent entre statut et colonne relance (4)
-
-| Ligne | Repère | Champ | Valeur brute | Valeur retenue |
-|---|---|---|---|---|
-| 15 | D2026-013 · M. Hamon | relance | statut=relancé 2x ; relance=x | 2 |
-| 43 | D2026-038 · Mme Nguyen | relance | statut=relancé 2x ; relance=oui | 2 |
-| 73 | D2026-065 · Copro. Résidence du Lac | relance | statut=relancé 2x ; relance=oui | 2 |
-| 98 | D2026-090 · M. Rouxel | relance | statut=relancé 2x ; relance=x | 2 |
-
-#### Statut vide (inconnu) (23)
-
-| Ligne | Repère | Champ | Valeur retenue |
-|---|---|---|---|
-| 6 | D2026-004 · Mme Bertrand-Lemoine | statut | inconnu |
-| 8 | D2026-006 · Mme Nguyen | statut | inconnu |
-| 9 | D2026-007 · Mme Pasquier | statut | inconnu |
-| 12 | D2026-010 · Mme Chauvin | statut | inconnu |
-| 13 | D2026-011 · Mme Nguyen | statut | inconnu |
-| 14 | D2026-012 · M. et Mme Gaudin | statut | inconnu |
-| 23 | D2026-020 · Mme Pasquier | statut | inconnu |
-| 33 | D2026-029 · M. Rouxel | statut | inconnu |
-| 40 | D2026-035 · M. Rouxel | statut | inconnu |
-| 41 | D2026-036 · M. Drouet | statut | inconnu |
-| 44 | D2026-039 · M. Hamon | statut | inconnu |
-| 45 | D2026-039 · M. Hamon | statut | inconnu |
-| 46 | D2026-040 · M. Rouxel | statut | inconnu |
-| 50 | D2026-043 · Mme Pasquier | statut | inconnu |
-| 56 | D2026-049 · M. et Mme Gaudin | statut | inconnu |
-| 60 | D2026-053 · Mairie de Saint-Sylvain | statut | inconnu |
-| 66 | D2026-059 · Mme Bertrand-Lemoine | statut | inconnu |
-| 70 | D2026-062 · Mme Bertrand-Lemoine | statut | inconnu |
-| 71 | D2026-063 · M. Drouet | statut | inconnu |
-| 78 | D2026-070 · Mme Pasquier | statut | inconnu |
-| 80 | D2026-072 · Mme Pasquier | statut | inconnu |
-| 83 | D2026-075 · Mme Pasquier | statut | inconnu |
-| 103 | D2026-095 · Mme Bertrand-Lemoine | statut | inconnu |
-
-#### Statut « ok » interprété comme signé (9)
-
-| Ligne | Repère | Champ | Valeur brute | Valeur retenue |
-|---|---|---|---|---|
-| 32 | D2026-028 · M. Drouet | statut | ok | signe |
-| 42 | D2026-037 · M. Le Goff | statut | ok | signe |
-| 49 | D2026-042 · M. et Mme Gaudin | statut | ok | signe |
-| 57 | D2026-050 · M. Drouet | statut | ok | signe |
-| 58 | D2026-051 · M. Le Goff | statut | ok | signe |
-| 81 | D2026-073 · Mme Chauvin | statut | ok | signe |
-| 86 | D2026-078 · M. Drouet | statut | ok | signe |
-| 95 | D2026-087 · Mme Chauvin | statut | ok | signe |
-| 102 | D2026-094 · Mme Pasquier | statut | ok | signe |
+### SUIVI DEVIS 2026 v3 FINAL (2).xlsx
 
 #### TVA 5,5 % sans mention RGE (20)
 
-| Ligne | Repère | Champ | Valeur brute | Valeur retenue |
+| Ligne | Table | Id | Champ | Valeur brute |
 |---|---|---|---|---|
-| 10 | D2026-008 · Mme Bertrand-Lemoine | tva | 5,5 | 0.055 |
-| 11 | D2026-009 · SCI Les Tilleuls | tva | 5,5 | 0.055 |
-| 13 | D2026-011 · Mme Nguyen | tva | 5,5 | 0.055 |
-| 24 | D2026-021 · M. Le Goff | tva | 5,5 | 0.055 |
-| 27 | D2026-024 · M. Hamon | tva | 5,5 | 0.055 |
-| 33 | D2026-029 · M. Rouxel | tva | 5,5 | 0.055 |
-| 37 | D2026-033 · Mme Chauvin | tva | 5.5% | 0.055 |
-| 47 | D2026-041 · M. Hamon | tva | 5.5% | 0.055 |
-| 51 | D2026-044 · Mairie de Saint-Sylvain | tva | 5.5% | 0.055 |
-| 54 | D2026-047 · Mairie de Saint-Sylvain | tva | 5,5 | 0.055 |
-| 71 | D2026-063 · M. Drouet | tva | 5,5 | 0.055 |
-| 73 | D2026-065 · Copro. Résidence du Lac | tva | 5,5 | 0.055 |
-| 76 | D2026-068 · Mme Pasquier | tva | 5,5 | 0.055 |
-| 82 | D2026-074 · Copro. Résidence du Lac | tva | 5,5 | 0.055 |
-| 84 | D2026-076 · Mme Nguyen | tva | 5.5% | 0.055 |
-| 85 | D2026-077 · M. et Mme Gaudin | tva | 5.5% | 0.055 |
-| 86 | D2026-078 · M. Drouet | tva | 5,5 | 0.055 |
-| 90 | D2026-082 · M. Le Goff | tva | 5.5% | 0.055 |
-| 91 | D2026-083 · M. Hamon | tva | 5,5 | 0.055 |
-| 98 | D2026-090 · M. Rouxel | tva | 5.5% | 0.055 |
+| 10 | devis | D2026-008 | taux_tva | 5,5 |
+| 11 | devis | D2026-009 | taux_tva | 5,5 |
+| 13 | devis | D2026-011 | taux_tva | 5,5 |
+| 24 | devis | D2026-021 | taux_tva | 5,5 |
+| 27 | devis | D2026-024 | taux_tva | 5,5 |
+| 33 | devis | D2026-029 | taux_tva | 5,5 |
+| 37 | devis | D2026-033 | taux_tva | 5.5% |
+| 47 | devis | D2026-041 | taux_tva | 5.5% |
+| 51 | devis | D2026-044 | taux_tva | 5.5% |
+| 54 | devis | D2026-047 | taux_tva | 5,5 |
+| 71 | devis | D2026-063 | taux_tva | 5,5 |
+| 73 | devis | D2026-065 | taux_tva | 5,5 |
+| 76 | devis | D2026-068 | taux_tva | 5,5 |
+| 82 | devis | D2026-074 | taux_tva | 5,5 |
+| 84 | devis | D2026-076 | taux_tva | 5.5% |
+| 85 | devis | D2026-077 | taux_tva | 5.5% |
+| 86 | devis | D2026-078 | taux_tva | 5,5 |
+| 90 | devis | D2026-082 | taux_tva | 5.5% |
+| 91 | devis | D2026-083 | taux_tva | 5,5 |
+| 98 | devis | D2026-090 | taux_tva | 5.5% |
 
-#### TVA illisible ou « ? » (laissée à NULL) (11)
+#### TVA absente (10)
 
-| Ligne | Repère | Champ | Valeur brute |
+| Ligne | Table | Id | Champ |
 |---|---|---|---|
-| 28 | D2026-025 · Copro. Résidence du Lac | tva | ? |
-| 38 | D2026-034 · M. Hamon | tva | ? |
-| 39 | D2026-034 · M. Hamon | tva | ? |
-| 42 | D2026-037 · M. Le Goff | tva | ? |
-| 55 | D2026-048 · Copro. Résidence du Lac | tva | ? |
-| 60 | D2026-053 · Mairie de Saint-Sylvain | tva | ? |
-| 75 | D2026-067 · Mairie de Saint-Sylvain | tva | ? |
-| 83 | D2026-075 · Mme Pasquier | tva | ? |
-| 88 | D2026-080 · M. Rouxel | tva | ? |
-| 89 | D2026-081 · SCI Les Tilleuls | tva | ? |
-| 93 | D2026-085 · Mme Bertrand-Lemoine | tva | ? |
+| 9 | devis | D2026-007 | taux_tva |
+| 23 | devis | D2026-020 | taux_tva |
+| 44 | devis | D2026-039 | taux_tva |
+| 49 | devis | D2026-042 | taux_tva |
+| 52 | devis | D2026-045 | taux_tva |
+| 53 | devis | D2026-046 | taux_tva |
+| 62 | devis | D2026-055 | taux_tva |
+| 72 | devis | D2026-064 | taux_tva |
+| 74 | devis | D2026-066 | taux_tva |
+| 77 | devis | D2026-069 | taux_tva |
 
-#### TVA non renseignée (laissée à NULL) (11)
+#### TVA inconnue (?) (10)
 
-| Ligne | Repère | Champ |
-|---|---|---|
-| 9 | D2026-007 · Mme Pasquier | tva |
-| 23 | D2026-020 · Mme Pasquier | tva |
-| 44 | D2026-039 · M. Hamon | tva |
-| 45 | D2026-039 · M. Hamon | tva |
-| 49 | D2026-042 · M. et Mme Gaudin | tva |
-| 52 | D2026-045 · M. et Mme Gaudin | tva |
-| 53 | D2026-046 · Mme Bertrand-Lemoine | tva |
-| 62 | D2026-055 · Mme Pasquier | tva |
-| 72 | D2026-064 · M. Drouet | tva |
-| 74 | D2026-066 · M. Le Goff | tva |
-| 77 | D2026-069 · Mme Nguyen | tva |
-
-### Planning des poses
-
-#### Heures réelles non saisies (17)
-
-| Ligne | Repère | Champ |
-|---|---|---|
-| 4 | 2026-01-05 · SCI Les Tilleuls | heures_reelles |
-| 5 | 2026-01-09 · Mme Bertrand-Lemoine | heures_reelles |
-| 10 | 2026-01-22 · Mme Pasquier | heures_reelles |
-| 23 | 2026-02-25 · Mairie de Saint-Sylvain | heures_reelles |
-| 25 | 2026-03-02 · SCI Les Tilleuls | heures_reelles |
-| 27 | 2026-03-13 · Mme Pasquier | heures_reelles |
-| 28 | 2026-03-17 · Mme Pasquier | heures_reelles |
-| 30 | 2026-03-26 · Mme Nguyen | heures_reelles |
-| 32 | 2026-03-27 · Mme Bertrand-Lemoine | heures_reelles |
-| 34 | 2026-03-31 · M. Le Goff | heures_reelles |
-| 58 | 2026-06-05 · Mme Pasquier | heures_reelles |
-| 65 | 2026-06-22 · Mme Nguyen | heures_reelles |
-| 67 | 2026-06-30 · SCI Les Tilleuls | heures_reelles |
-| 78 | 2026-08-06 · Copro. Résidence du Lac | heures_reelles |
-| 79 | 2026-08-05 · Mme Chauvin | heures_reelles |
-| 88 | 2026-09-08 · M. Rouxel | heures_reelles |
-| 97 | 2026-10-23 · Mme Nguyen | heures_reelles |
-
-#### Poseur affecté à plusieurs chantiers le même jour (12)
-
-| Ligne | Repère | Champ | Valeur brute | Valeur retenue |
+| Ligne | Table | Id | Champ | Valeur brute |
 |---|---|---|---|---|
-| 11 | 2026-01-26 · M. Rouxel | equipe | Bruno | 2026-01-26 : aussi ligne 12 (14 h prévues au total) |
-| 12 | 2026-01-26 · Mme Pasquier | equipe | Bruno | 2026-01-26 : aussi ligne 11 (14 h prévues au total) |
-| 18 | 2026-02-17 · Copro. Résidence du Lac | equipe | Kevin | 2026-02-17 : aussi ligne 19 (14 h prévues au total) |
-| 19 | 2026-02-17 · M. Hamon | equipe | Kevin | 2026-02-17 : aussi ligne 18 (14 h prévues au total) |
-| 24 | 2026-03-02 · Mme Nguyen | equipe | Théo | 2026-03-02 : aussi ligne 25 (12 h prévues au total) |
-| 25 | 2026-03-02 · SCI Les Tilleuls | equipe | Théo | 2026-03-02 : aussi ligne 24 (12 h prévues au total) |
-| 28 | 2026-03-17 · Mme Pasquier | equipe | Kevin | 2026-03-17 : aussi ligne 29 (24 h prévues au total) |
-| 29 | 2026-03-17 · M. Hamon | equipe | Kevin | 2026-03-17 : aussi ligne 28 (24 h prévues au total) |
-| 47 | 2026-05-15 · M. Drouet | equipe | Théo | 2026-05-15 : aussi ligne 48 (16 h prévues au total) |
-| 48 | 2026-05-15 · M. Rouxel | equipe | Théo | 2026-05-15 : aussi ligne 47 (16 h prévues au total) |
-| 81 | 2026-08-18 · Copro. Résidence du Lac | equipe | Théo | 2026-08-18 : aussi ligne 83 (12 h prévues au total) |
-| 83 | 2026-08-18 · SCI Les Tilleuls | equipe | Théo | 2026-08-18 : aussi ligne 81 (12 h prévues au total) |
+| 28 | devis | D2026-025 | taux_tva | ? |
+| 38 | devis | D2026-034 | taux_tva | ? |
+| 42 | devis | D2026-037 | taux_tva | ? |
+| 55 | devis | D2026-048 | taux_tva | ? |
+| 60 | devis | D2026-053 | taux_tva | ? |
+| 75 | devis | D2026-067 | taux_tva | ? |
+| 83 | devis | D2026-075 | taux_tva | ? |
+| 88 | devis | D2026-080 | taux_tva | ? |
+| 89 | devis | D2026-081 | taux_tva | ? |
+| 93 | devis | D2026-085 | taux_tva | ? |
 
-### Export comptable
+#### date Excel, jour et mois peut-être inversés (6)
 
-#### Avoir fournisseur au débit (attendu au crédit) (28)
+| Ligne | Table | Id | Champ | Valeur brute |
+|---|---|---|---|---|
+| 25 | devis | D2026-022 | date_creation | 2026-08-01 00:00:00 |
+| 51 | devis | D2026-044 | date_creation | 2026-11-06 00:00:00 |
+| 58 | devis | D2026-051 | date_creation | 2026-01-12 00:00:00 |
+| 59 | devis | D2026-052 | date_creation | 2026-05-09 00:00:00 |
+| 74 | devis | D2026-066 | date_creation | 2026-07-12 00:00:00 |
+| 87 | devis | D2026-079 | date_creation | 2026-03-04 00:00:00 |
 
-| Ligne | Repère | Champ | Valeur brute |
+#### relances différentes entre la colonne et le statut (la colonne fait foi) (4)
+
+| Ligne | Table | Id | Champ | Valeur brute |
+|---|---|---|---|---|
+| 15 | devis | D2026-013 | nb_relances | relance=x ; statut=relancé 2x |
+| 43 | devis | D2026-038 | nb_relances | relance=oui ; statut=relancé 2x |
+| 73 | devis | D2026-065 | nb_relances | relance=oui ; statut=relancé 2x |
+| 98 | devis | D2026-090 | nb_relances | relance=x ; statut=relancé 2x |
+
+#### statut vide (inconnu) (22)
+
+| Ligne | Table | Id | Champ |
 |---|---|---|---|
-| 4 | FA2284 · Point P avoir | debit/credit | debit=3503.91 ; credit=None |
-| 8 | FA7227 · KPRO avoir | debit/credit | debit=3932.08 ; credit=None |
-| 15 | FA4977 · Point P avoir | debit/credit | debit=3771.19 ; credit=None |
-| 27 | FA1440 · Leroy avoir | debit/credit | debit=5362.67 ; credit=None |
-| 37 | FA9499 · Point P avoir | debit/credit | debit=2387.95 ; credit=None |
-| 45 | FA9454 · MENUIZ OUEST avoir | debit/credit | debit=8374.91 ; credit=None |
-| 53 | FA5873 · Point P avoir | debit/credit | debit=1618.95 ; credit=None |
-| 63 | FA9115 · Point P avoir | debit/credit | debit=1580.42 ; credit=None |
-| 68 | FA6744 · Point P avoir | debit/credit | debit=1952.11 ; credit=None |
-| 70 | FA9720 · FENETRALU avoir | debit/credit | debit=7264.53 ; credit=None |
-| 77 | FA1040 · KPRO avoir | debit/credit | debit=4135.89 ; credit=None |
-| 81 | FA1752 · KPRO avoir | debit/credit | debit=8055.86 ; credit=None |
-| 85 | FA1848 · Leroy avoir | debit/credit | debit=6007.42 ; credit=None |
-| 86 | FA8032 · KPRO avoir | debit/credit | debit=6555.82 ; credit=None |
-| 93 | FA8210 · FENETRALU avoir | debit/credit | debit=155.59 ; credit=None |
-| 98 | FA5668 · KPRO avoir | debit/credit | debit=2293.65 ; credit=None |
-| 109 | FA2083 · FENETRALU avoir | debit/credit | debit=2994.61 ; credit=None |
-| 122 | FA5444 · KPRO avoir | debit/credit | debit=3793.01 ; credit=None |
-| 127 | FA9083 · MENUIZ OUEST avoir | debit/credit | debit=4218.23 ; credit=None |
-| 130 | FA2703 · MENUIZ OUEST avoir | debit/credit | debit=7653.13 ; credit=None |
-| 132 | FA7102 · Leroy avoir | debit/credit | debit=8083.8 ; credit=None |
-| 133 | FA7461 · KPRO avoir | debit/credit | debit=5260.47 ; credit=None |
-| 156 | FA9614 · MENUIZ OUEST avoir | debit/credit | debit=3819.57 ; credit=None |
-| 165 | FA4084 · Leroy avoir | debit/credit | debit=8532.22 ; credit=None |
-| 168 | FA3137 · FENETRALU avoir | debit/credit | debit=3039.07 ; credit=None |
-| 172 | FA8157 · Leroy avoir | debit/credit | debit=8784.68 ; credit=None |
-| 207 | FA6343 · FENETRALU avoir | debit/credit | debit=856.28 ; credit=None |
-| 210 | FA2641 · KPRO avoir | debit/credit | debit=5134.02 ; credit=None |
+| 6 | devis | D2026-004 | statut |
+| 8 | devis | D2026-006 | statut |
+| 9 | devis | D2026-007 | statut |
+| 12 | devis | D2026-010 | statut |
+| 13 | devis | D2026-011 | statut |
+| 14 | devis | D2026-012 | statut |
+| 23 | devis | D2026-020 | statut |
+| 33 | devis | D2026-029 | statut |
+| 40 | devis | D2026-035 | statut |
+| 41 | devis | D2026-036 | statut |
+| 44 | devis | D2026-039 | statut |
+| 46 | devis | D2026-040 | statut |
+| 50 | devis | D2026-043 | statut |
+| 56 | devis | D2026-049 | statut |
+| 60 | devis | D2026-053 | statut |
+| 66 | devis | D2026-059 | statut |
+| 70 | devis | D2026-062 | statut |
+| 71 | devis | D2026-063 | statut |
+| 78 | devis | D2026-070 | statut |
+| 80 | devis | D2026-072 | statut |
+| 83 | devis | D2026-075 | statut |
+| 103 | devis | D2026-095 | statut |
 
-#### Banque : CB CARBURANT au débit (attendu au crédit) (5)
+### export_compta_2026_cabinet.csv
 
-| Ligne | Repère | Champ | Valeur brute |
+#### avoir fournisseur passé au débit comme un achat (28)
+
+| Ligne | Table | Id | Champ | Valeur brute |
+|---|---|---|---|---|
+| 4 | ecritures_compta | FA2284 | debit | Debit=3503,91 ; Credit= |
+| 8 | ecritures_compta | FA7227 | debit | Debit=3932,08 ; Credit= |
+| 15 | ecritures_compta | FA4977 | debit | Debit=3771,19 ; Credit= |
+| 27 | ecritures_compta | FA1440 | debit | Debit=5362,67 ; Credit= |
+| 37 | ecritures_compta | FA9499 | debit | Debit=2387,95 ; Credit= |
+| 45 | ecritures_compta | FA9454 | debit | Debit=8374,91 ; Credit= |
+| 53 | ecritures_compta | FA5873 | debit | Debit=1618,95 ; Credit= |
+| 63 | ecritures_compta | FA9115 | debit | Debit=1580,42 ; Credit= |
+| 68 | ecritures_compta | FA6744 | debit | Debit=1952,11 ; Credit= |
+| 70 | ecritures_compta | FA9720 | debit | Debit=7264,53 ; Credit= |
+| 77 | ecritures_compta | FA1040 | debit | Debit=4135,89 ; Credit= |
+| 81 | ecritures_compta | FA1752 | debit | Debit=8055,86 ; Credit= |
+| 85 | ecritures_compta | FA1848 | debit | Debit=6007,42 ; Credit= |
+| 86 | ecritures_compta | FA8032 | debit | Debit=6555,82 ; Credit= |
+| 93 | ecritures_compta | FA8210 | debit | Debit=155,59 ; Credit= |
+| 98 | ecritures_compta | FA5668 | debit | Debit=2293,65 ; Credit= |
+| 109 | ecritures_compta | FA2083 | debit | Debit=2994,61 ; Credit= |
+| 122 | ecritures_compta | FA5444 | debit | Debit=3793,01 ; Credit= |
+| 127 | ecritures_compta | FA9083 | debit | Debit=4218,23 ; Credit= |
+| 130 | ecritures_compta | FA2703 | debit | Debit=7653,13 ; Credit= |
+| 132 | ecritures_compta | FA7102 | debit | Debit=8083,80 ; Credit= |
+| 133 | ecritures_compta | FA7461 | debit | Debit=5260,47 ; Credit= |
+| 156 | ecritures_compta | FA9614 | debit | Debit=3819,57 ; Credit= |
+| 165 | ecritures_compta | FA4084 | debit | Debit=8532,22 ; Credit= |
+| 168 | ecritures_compta | FA3137 | debit | Debit=3039,07 ; Credit= |
+| 172 | ecritures_compta | FA8157 | debit | Debit=8784,68 ; Credit= |
+| 207 | ecritures_compta | FA6343 | debit | Debit=856,28 ; Credit= |
+| 210 | ecritures_compta | FA2641 | debit | Debit=5134,02 ; Credit= |
+
+#### banque, sens inhabituel (14)
+
+| Ligne | Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|---|
+| 33 | ecritures_compta | REL31 | credit | Debit= ; Credit=6338,58 | VIR CLIENT au crédit, attendu au débit |
+| 51 | ecritures_compta | REL49 | credit | Debit= ; Credit=2420,19 | VIR CLIENT au crédit, attendu au débit |
+| 66 | ecritures_compta | REL64 | debit | Debit=993,55 ; Credit= | LOYER ATELIER au débit, attendu au crédit |
+| 67 | ecritures_compta | REL65 | debit | Debit=2424,31 ; Credit= | CB CARBURANT au débit, attendu au crédit |
+| 76 | ecritures_compta | REL74 | debit | Debit=5731,96 ; Credit= | CB CARBURANT au débit, attendu au crédit |
+| 110 | ecritures_compta | REL108 | debit | Debit=6591,23 ; Credit= | CB CARBURANT au débit, attendu au crédit |
+| 119 | ecritures_compta | REL117 | debit | Debit=102,91 ; Credit= | CB CARBURANT au débit, attendu au crédit |
+| 146 | ecritures_compta | REL144 | debit | Debit=7486,92 ; Credit= | LOYER ATELIER au débit, attendu au crédit |
+| 150 | ecritures_compta | REL148 | debit | Debit=8153,30 ; Credit= | URSSAF au débit, attendu au crédit |
+| 157 | ecritures_compta | REL155 | debit | Debit=7170,03 ; Credit= | FRAIS BANCAIRES au débit, attendu au crédit |
+| 163 | ecritures_compta | REL161 | debit | Debit=8422,04 ; Credit= | LOYER ATELIER au débit, attendu au crédit |
+| 186 | ecritures_compta | REL184 | debit | Debit=8481,16 ; Credit= | URSSAF au débit, attendu au crédit |
+| 203 | ecritures_compta | REL201 | debit | Debit=3601,65 ; Credit= | CB CARBURANT au débit, attendu au crédit |
+| 220 | ecritures_compta | REL218 | credit | Debit= ; Credit=7815,33 | VIR CLIENT au crédit, attendu au débit |
+
+#### débit et crédit remplis sur la même écriture (même montant) (10)
+
+| Ligne | Table | Id | Champ | Valeur brute |
+|---|---|---|---|---|
+| 11 | ecritures_compta | REL9 | debit | Debit=896,36 ; Credit=896,36 |
+| 48 | ecritures_compta | REL46 | debit | Debit=6657,50 ; Credit=6657,50 |
+| 71 | ecritures_compta | REL69 | debit | Debit=1581,93 ; Credit=1581,93 |
+| 74 | ecritures_compta | REL72 | debit | Debit=6425,64 ; Credit=6425,64 |
+| 82 | ecritures_compta | REL80 | debit | Debit=225,23 ; Credit=225,23 |
+| 100 | ecritures_compta | REL98 | debit | Debit=566,76 ; Credit=566,76 |
+| 113 | ecritures_compta | REL111 | debit | Debit=4693,63 ; Credit=4693,63 |
+| 169 | ecritures_compta | REL167 | debit | Debit=8275,52 ; Credit=8275,52 |
+| 181 | ecritures_compta | REL179 | debit | Debit=6614,65 ; Credit=6614,65 |
+| 205 | ecritures_compta | REL203 | debit | Debit=8751,71 ; Credit=8751,71 |
+
+#### virement sans client identifié (« ? ») (8)
+
+| Ligne | Table | Id | Champ | Valeur brute |
+|---|---|---|---|---|
+| 33 | ecritures_compta | REL31 | libelle | VIR CLIENT ? |
+| 51 | ecritures_compta | REL49 | libelle | VIR CLIENT ? |
+| 60 | ecritures_compta | REL58 | libelle | VIR CLIENT ? |
+| 162 | ecritures_compta | REL160 | libelle | VIR CLIENT ? |
+| 176 | ecritures_compta | REL174 | libelle | VIR CLIENT ? |
+| 182 | ecritures_compta | REL180 | libelle | VIR CLIENT ? |
+| 201 | ecritures_compta | REL199 | libelle | VIR CLIENT ? |
+| 220 | ecritures_compta | REL218 | libelle | VIR CLIENT ? |
+
+#### écriture sans montant (9)
+
+| Ligne | Table | Id | Champ | Valeur brute |
+|---|---|---|---|---|
+| 35 | ecritures_compta | REL33 | debit | Debit= ; Credit= |
+| 89 | ecritures_compta | REL87 | debit | Debit= ; Credit= |
+| 124 | ecritures_compta | REL122 | debit | Debit= ; Credit= |
+| 135 | ecritures_compta | REL133 | debit | Debit= ; Credit= |
+| 162 | ecritures_compta | REL160 | debit | Debit= ; Credit= |
+| 173 | ecritures_compta | REL171 | debit | Debit= ; Credit= |
+| 178 | ecritures_compta | REL176 | debit | Debit= ; Credit= |
+| 182 | ecritures_compta | REL180 | debit | Debit= ; Credit= |
+| 189 | ecritures_compta | REL187 | debit | Debit= ; Credit= |
+
+### planning poses 2026.xlsx
+
+#### heures réelles absentes (17)
+
+| Ligne | Table | Id | Champ |
 |---|---|---|---|
-| 67 | REL65 · CB CARBURANT | debit/credit | debit=2424.31 ; credit=None |
-| 76 | REL74 · CB CARBURANT | debit/credit | debit=5731.96 ; credit=None |
-| 110 | REL108 · CB CARBURANT | debit/credit | debit=6591.23 ; credit=None |
-| 119 | REL117 · CB CARBURANT | debit/credit | debit=102.91 ; credit=None |
-| 203 | REL201 · CB CARBURANT | debit/credit | debit=3601.65 ; credit=None |
+| 4 | poses | 2 | heures_reelles |
+| 5 | poses | 3 | heures_reelles |
+| 10 | poses | 8 | heures_reelles |
+| 23 | poses | 21 | heures_reelles |
+| 25 | poses | 23 | heures_reelles |
+| 27 | poses | 25 | heures_reelles |
+| 28 | poses | 26 | heures_reelles |
+| 30 | poses | 28 | heures_reelles |
+| 32 | poses | 30 | heures_reelles |
+| 34 | poses | 32 | heures_reelles |
+| 58 | poses | 56 | heures_reelles |
+| 65 | poses | 63 | heures_reelles |
+| 67 | poses | 65 | heures_reelles |
+| 78 | poses | 76 | heures_reelles |
+| 79 | poses | 77 | heures_reelles |
+| 88 | poses | 86 | heures_reelles |
+| 97 | poses | 95 | heures_reelles |
 
-#### Banque : FRAIS BANCAIRES au débit (attendu au crédit) (1)
+#### poseur sur deux chantiers le même jour (12)
 
-| Ligne | Repère | Champ | Valeur brute |
-|---|---|---|---|
-| 157 | REL155 · FRAIS BANCAIRES | debit/credit | debit=7170.03 ; credit=None |
+| Ligne | Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|---|
+| 11 | poses | 9 | equipe | Bruno | Bruno le 2026-01-26, aussi pose 10 |
+| 12 | poses | 10 | equipe | Bruno | Bruno le 2026-01-26, aussi pose 9 |
+| 18 | poses | 16 | equipe | Kevin | Kevin le 2026-02-17, aussi pose 17 |
+| 19 | poses | 17 | equipe | Kevin | Kevin le 2026-02-17, aussi pose 16 |
+| 24 | poses | 22 | equipe | Théo | Théo le 2026-03-02, aussi pose 23 |
+| 25 | poses | 23 | equipe | Théo | Théo le 2026-03-02, aussi pose 22 |
+| 28 | poses | 26 | equipe | Kevin | Kevin le 2026-03-17, aussi pose 27 |
+| 29 | poses | 27 | equipe | Kevin | Kevin le 2026-03-17, aussi pose 26 |
+| 47 | poses | 45 | equipe | Théo | Théo le 2026-05-15, aussi pose 46 |
+| 48 | poses | 46 | equipe | Théo | Théo le 2026-05-15, aussi pose 45 |
+| 81 | poses | 79 | equipe | Théo | Théo le 2026-08-18, aussi pose 81 |
+| 83 | poses | 81 | equipe | Théo | Théo le 2026-08-18, aussi pose 79 |
 
-#### Banque : LOYER ATELIER au débit (attendu au crédit) (3)
+## 6. Corrigées par hypothèse
 
-| Ligne | Repère | Champ | Valeur brute |
-|---|---|---|---|
-| 66 | REL64 · LOYER ATELIER | debit/credit | debit=993.55 ; credit=None |
-| 146 | REL144 · LOYER ATELIER | debit/credit | debit=7486.92 ; credit=None |
-| 163 | REL161 · LOYER ATELIER | debit/credit | debit=8422.04 ; credit=None |
+### SUIVI DEVIS 2026 v3 FINAL (2).xlsx
 
-#### Banque : URSSAF au débit (attendu au crédit) (2)
+#### date sans année (33)
 
-| Ligne | Repère | Champ | Valeur brute |
-|---|---|---|---|
-| 150 | REL148 · URSSAF | debit/credit | debit=8153.3 ; credit=None |
-| 186 | REL184 · URSSAF | debit/credit | debit=8481.16 ; credit=None |
+D2026-002, D2026-003, D2026-006, D2026-011, D2026-017, D2026-018, D2026-021, D2026-024, D2026-032, D2026-035, D2026-040, D2026-041, D2026-042, D2026-045, D2026-046, D2026-048, D2026-053, D2026-056, D2026-060, D2026-064, D2026-065, D2026-068, D2026-069, D2026-070, D2026-072, D2026-074, D2026-075, D2026-077, D2026-081, D2026-082, D2026-090, D2026-094, D2026-095
 
-#### Banque : VIR CLIENT au crédit (attendu au débit) (3)
+#### relances lues dans le statut (colonne relance vide) (2)
 
-| Ligne | Repère | Champ | Valeur brute |
-|---|---|---|---|
-| 33 | REL31 · VIR CLIENT ? | debit/credit | debit=None ; credit=6338.58 |
-| 51 | REL49 · VIR CLIENT ? | debit/credit | debit=None ; credit=2420.19 |
-| 220 | REL218 · VIR CLIENT ? | debit/credit | debit=None ; credit=7815.33 |
+D2026-022, D2026-093
 
-#### Débit et crédit remplis sur la même écriture (10)
+#### statut « ok » pris pour signé (à confirmer) (9)
 
-| Ligne | Repère | Champ | Valeur brute |
-|---|---|---|---|
-| 11 | REL9 · VIR CLIENT | debit/credit | debit=896.36 ; credit=896.36 |
-| 48 | REL46 · VIR CLIENT | debit/credit | debit=6657.5 ; credit=6657.5 |
-| 71 | REL69 · URSSAF | debit/credit | debit=1581.93 ; credit=1581.93 |
-| 74 | REL72 · FRAIS BANCAIRES | debit/credit | debit=6425.64 ; credit=6425.64 |
-| 82 | REL80 · LOYER ATELIER | debit/credit | debit=225.23 ; credit=225.23 |
-| 100 | REL98 · LOYER ATELIER | debit/credit | debit=566.76 ; credit=566.76 |
-| 113 | REL111 · URSSAF | debit/credit | debit=4693.63 ; credit=4693.63 |
-| 169 | REL167 · URSSAF | debit/credit | debit=8275.52 ; credit=8275.52 |
-| 181 | REL179 · VIR CLIENT | debit/credit | debit=6614.65 ; credit=6614.65 |
-| 205 | REL203 · LOYER ATELIER | debit/credit | debit=8751.71 ; credit=8751.71 |
+D2026-028, D2026-037, D2026-042, D2026-050, D2026-051, D2026-073, D2026-078, D2026-087, D2026-094
 
-#### Libellé bancaire incertain (« ? ») (8)
+#### étage sans ascenseur déduit de la remarque du devis (9)
 
-| Ligne | Repère | Champ | Valeur brute |
-|---|---|---|---|
-| 33 | REL31 · VIR CLIENT ? | EcritureLib | VIR CLIENT ? |
-| 51 | REL49 · VIR CLIENT ? | EcritureLib | VIR CLIENT ? |
-| 60 | REL58 · VIR CLIENT ? | EcritureLib | VIR CLIENT ? |
-| 162 | REL160 · VIR CLIENT ? | EcritureLib | VIR CLIENT ? |
-| 176 | REL174 · VIR CLIENT ? | EcritureLib | VIR CLIENT ? |
-| 182 | REL180 · VIR CLIENT ? | EcritureLib | VIR CLIENT ? |
-| 201 | REL199 · VIR CLIENT ? | EcritureLib | VIR CLIENT ? |
-| 220 | REL218 · VIR CLIENT ? | EcritureLib | VIR CLIENT ? |
+CHA-004, CHA-054, CHA-064, CHA-017, CHA-030, CHA-012, CHA-003, CHA-008, CHA-019
 
-#### Écriture sans montant (9)
+## 7. Lignes écartées
 
-| Ligne | Repère | Champ | Valeur brute |
-|---|---|---|---|
-| 35 | REL33 · FRAIS BANCAIRES | debit/credit | debit=None ; credit=None |
-| 89 | REL87 · VIR CLIENT | debit/credit | debit=None ; credit=None |
-| 124 | REL122 · CB CARBURANT | debit/credit | debit=None ; credit=None |
-| 135 | REL133 · VIR CLIENT | debit/credit | debit=None ; credit=None |
-| 162 | REL160 · VIR CLIENT ? | debit/credit | debit=None ; credit=None |
-| 173 | REL171 · FRAIS BANCAIRES | debit/credit | debit=None ; credit=None |
-| 178 | REL176 · FRAIS BANCAIRES | debit/credit | debit=None ; credit=None |
-| 182 | REL180 · VIR CLIENT ? | debit/credit | debit=None ; credit=None |
-| 189 | REL187 · VIR CLIENT | debit/credit | debit=None ; credit=None |
+### SUIVI DEVIS 2026 v3 FINAL (2).xlsx
 
-### Référentiel
+#### ligne vide (3)
 
-#### Accord marqué « données de démo » à remplacer (5)
+| Ligne | Table |
+|---|---|
+| 20 | devis |
+| 48 | devis |
+| 67 | devis |
 
-| Ligne | Champ | Valeur brute | Valeur retenue |
-|---|---|---|---|
-| 2 | note | DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno | K-Line |
-| 3 | note | DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno | Deceuninck |
-| 4 | note | DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno | Bubendorff |
-| 5 | note | DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno | Somfy / Bubendorff |
-| 6 | note | DONNÉES DE DÉMO — accord expiré, sert à montrer l'alerte hors accord | Millet Portes & Fenêtres |
+## 8. Signaux métier (pour les autres axes)
 
-#### Règle de majoration portant un taux de TVA (3)
+Ce ne sont pas des erreurs de saisie, mais des faits utiles aux alertes et au tableau de bord.
 
-| Ligne | Champ | Valeur brute | Valeur retenue |
-|---|---|---|---|
-| 8 | taux_tva | 5,5% | MAJ-CHNT-DEPOSE-07 |
-| 9 | taux_tva | 5,5% | MAJ-CHNT-ACCES-08 |
-| 10 | taux_tva | 5,5% | MAJ-CHNT-CENTRE-09 |
-
-### Onglet « tarifs perso »
-
-#### Prix approximatif (« ~ ») (3)
-
-| Ligne | Champ | Valeur brute | Valeur retenue |
-|---|---|---|---|
-| 7 | prix_vente_ht | ~2150 | 2150 |
-| 8 | prix_vente_ht | ~495 | 495 |
-| 9 | prix_vente_ht | ~380 | 380 |
-
-## 6. Alias fournisseurs à rattacher
-
-9 alias sur 9 ne sont rattachés à aucun fournisseur du référentiel. Pour les rattacher, remplir la colonne `fournisseur` de `data/manual/fournisseur_alias.csv` avec l'un de ces noms exacts : `Atelier Michel (Fabrication)`, `Bubendorff`, `Deceuninck`, `K-Line`, `Millet Portes & Fenêtres`, `Somfy / Bubendorff`. Laisser vide si le fournisseur n'est pas au référentiel (Leroy, Point P…), puis relancer le pipeline.
-
-| Alias | Vu dans | Fournisseur rattaché |
-|---|---|---|
-| FENETRALU | compta |  |
-| FenêtrAlu | tarifs_perso |  |
-| KPRO | compta |  |
-| Kpro (nouveau tarif?) | tarifs_perso |  |
-| Leroy | compta |  |
-| MENUIZ OUEST | compta |  |
-| Menuiz'Ouest | tarifs_perso |  |
-| Point P | compta |  |
-| kpro | tarifs_perso |  |
-
-## 7. Signaux métier (pour les axes alertes et tableau de bord)
-
-Ce ne sont pas des erreurs de saisie, mais des faits utiles aux autres axes du projet.
-
-- Devis à 5,5 % sans mention RGE (hors doublons) : **20**.
-- Devis sans taux de TVA (hors doublons) : **20**.
+- Devis à 5,5 % sans mention RGE : **20**.
 - Poses avec heures réelles > prévues : **42**, dont **32** à +25 % ou plus.
-- Poses sans devis pour le même client dans la même ville : **37** sur 109 (détail : table `anomalies`, source `poses`). Le lien pose → devis par client × ville n'est donc pas fiable.
-- Écritures de vente (VE) : **85**, total au crédit **408 199,30 €** (HT ou TTC : non précisé dans l'export). Aucune facture ne cite de n° de devis : le rapprochement ne peut se faire que par client et montant.
+- Écritures de vente (VE) : **85**, total au crédit **408 199,30 €** (HT ou TTC : non précisé). Aucune facture ne cite de n° de devis.
 
-## 8. Fichiers sources
+## 9. Fichiers sources
 
 Lus en lecture seule ; empreintes SHA-256 vérifiées identiques avant et après l'exécution.
 

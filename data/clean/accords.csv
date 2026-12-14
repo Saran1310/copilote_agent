@@ -1,6 +1,0 @@
-accord_id,fournisseur_id,actif,actif_source,taux_remise,taux_remise_source,date_fin,date_fin_source,note
-1,4,1,Oui,0.08,8,2026-12-31,2026-12-31,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno
-2,3,1,Oui,0.05,5,2026-12-31,2026-12-31,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno
-3,2,1,Oui,0.06,6,2026-12-31,2026-12-31,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno
-4,6,1,Oui,0.06,6,2026-12-31,2026-12-31,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno
-5,5,0,Non,0.0,0,2026-06-30,2026-06-30,"DONNÉES DE DÉMO — accord expiré, sert à montrer l'alerte hors accord"

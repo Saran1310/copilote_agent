@@ -1,740 +1,248 @@
-anomalie_id,source,ligne_source,champ,valeur_brute,valeur_retenue,type_anomalie,description,a_trancher
-1,referentiel,2,prix_achat_ht,"420,00 €",420,correction,Texte converti en nombre,0
-2,referentiel,2,coef_marge,"1,45",1.45,correction,Texte converti en nombre,0
-3,referentiel,2,prix_vente_ht,"609,00 €",609,correction,Texte converti en nombre,0
-4,referentiel,2,temps_pose_h,"2,5 h",2.5,correction,Texte converti en nombre,0
-5,referentiel,2,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-6,referentiel,2,uw,"1,30",1.3,correction,Texte converti en nombre,0
-7,referentiel,3,prix_achat_ht,"980,00 €",980,correction,Texte converti en nombre,0
-8,referentiel,3,coef_marge,"1,50",1.5,correction,Texte converti en nombre,0
-9,referentiel,3,prix_vente_ht,"1 470,00 €",1470,correction,Texte converti en nombre,0
-10,referentiel,3,temps_pose_h,"4,5 h",4.5,correction,Texte converti en nombre,0
-11,referentiel,3,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-12,referentiel,3,uw,"1,40",1.4,correction,Texte converti en nombre,0
-13,referentiel,4,prix_achat_ht,"1 450,00 €",1450,correction,Texte converti en nombre,0
-14,referentiel,4,coef_marge,"1,40",1.4,correction,Texte converti en nombre,0
-15,referentiel,4,prix_vente_ht,"2 030,00 €",2030,correction,Texte converti en nombre,0
-16,referentiel,4,temps_pose_h,"4,0 h",4,correction,Texte converti en nombre,0
-17,referentiel,4,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-18,referentiel,4,uw,"1,10",1.1,correction,Texte converti en nombre,0
-19,referentiel,5,prix_achat_ht,"290,00 €",290,correction,Texte converti en nombre,0
-20,referentiel,5,coef_marge,"1,50",1.5,correction,Texte converti en nombre,0
-21,referentiel,5,prix_vente_ht,"435,00 €",435,correction,Texte converti en nombre,0
-22,referentiel,5,temps_pose_h,"2,0 h",2,correction,Texte converti en nombre,0
-23,referentiel,5,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-24,referentiel,5,uw,"1,15",1.15,correction,Texte converti en nombre,0
-25,referentiel,6,prix_achat_ht,"480,00 €",480,correction,Texte converti en nombre,0
-26,referentiel,6,coef_marge,"1,48",1.48,correction,Texte converti en nombre,0
-27,referentiel,6,prix_vente_ht,"710,40 €",710.4,correction,Texte converti en nombre,0
-28,referentiel,6,temps_pose_h,"3,0 h",3,correction,Texte converti en nombre,0
-29,referentiel,6,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-30,referentiel,6,uw,"1,20",1.2,correction,Texte converti en nombre,0
-31,referentiel,7,prix_achat_ht,"720,00 €",720,correction,Texte converti en nombre,0
-32,referentiel,7,coef_marge,"1,60",1.6,correction,Texte converti en nombre,0
-33,referentiel,7,prix_vente_ht,"1 152,00 €",1152,correction,Texte converti en nombre,0
-34,referentiel,7,temps_pose_h,"3,5 h",3.5,correction,Texte converti en nombre,0
-35,referentiel,7,taux_horaire_ht,"60,00 €",60,correction,Texte converti en nombre,0
-36,referentiel,7,uw,"1,30",1.3,correction,Texte converti en nombre,0
-37,referentiel,8,prix_achat_ht,"1 680,00 €",1680,correction,Texte converti en nombre,0
-38,referentiel,8,coef_marge,"1,55",1.55,correction,Texte converti en nombre,0
-39,referentiel,8,prix_vente_ht,"2 604,00 €",2604,correction,Texte converti en nombre,0
-40,referentiel,8,temps_pose_h,"5,0 h",5,correction,Texte converti en nombre,0
-41,referentiel,8,taux_horaire_ht,"60,00 €",60,correction,Texte converti en nombre,0
-42,referentiel,8,uw,"1,25",1.25,correction,Texte converti en nombre,0
-43,referentiel,9,prix_achat_ht,"360,00 €",360,correction,Texte converti en nombre,0
-44,referentiel,9,coef_marge,"1,45",1.45,correction,Texte converti en nombre,0
-45,referentiel,9,prix_vente_ht,"522,00 €",522,correction,Texte converti en nombre,0
-46,referentiel,9,temps_pose_h,"1,5 h",1.5,correction,Texte converti en nombre,0
-47,referentiel,9,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-48,referentiel,9,uw,"0,22",0.22,correction,Texte converti en nombre,0
-49,referentiel,10,prix_achat_ht,"490,00 €",490,correction,Texte converti en nombre,0
-50,referentiel,10,coef_marge,"1,45",1.45,correction,Texte converti en nombre,0
-51,referentiel,10,prix_vente_ht,"710,50 €",710.5,correction,Texte converti en nombre,0
-52,referentiel,10,temps_pose_h,"2,0 h",2,correction,Texte converti en nombre,0
-53,referentiel,10,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-54,referentiel,10,uw,"0,25",0.25,correction,Texte converti en nombre,0
-55,referentiel,11,prix_achat_ht,"1 250,00 €",1250,correction,Texte converti en nombre,0
-56,referentiel,11,coef_marge,"1,65",1.65,correction,Texte converti en nombre,0
-57,referentiel,11,prix_vente_ht,"2 062,50 €",2062.5,correction,Texte converti en nombre,0
-58,referentiel,11,temps_pose_h,"7,0 h",7,correction,Texte converti en nombre,0
-59,referentiel,11,taux_horaire_ht,"60,00 €",60,correction,Texte converti en nombre,0
-60,referentiel,11,uw,,AGENC-DRESSING-10,valeur_manquante,Coefficient Uw absent,0
-61,referentiel,12,prix_achat_ht,"1 850,00 €",1850,correction,Texte converti en nombre,0
-62,referentiel,12,coef_marge,"1,65",1.65,correction,Texte converti en nombre,0
-63,referentiel,12,prix_vente_ht,"3 052,50 €",3052.5,correction,Texte converti en nombre,0
-64,referentiel,12,temps_pose_h,"8,5 h",8.5,correction,Texte converti en nombre,0
-65,referentiel,12,taux_horaire_ht,"60,00 €",60,correction,Texte converti en nombre,0
-66,referentiel,12,uw,,AGENC-BIBLIO-12,valeur_manquante,Coefficient Uw absent,0
-67,referentiel,13,prix_achat_ht,"610,00 €",610,correction,Texte converti en nombre,0
-68,referentiel,13,coef_marge,"1,48",1.48,correction,Texte converti en nombre,0
-69,referentiel,13,prix_vente_ht,"902,80 €",902.8,correction,Texte converti en nombre,0
-70,referentiel,13,temps_pose_h,"3,0 h",3,correction,Texte converti en nombre,0
-71,referentiel,13,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-72,referentiel,13,uw,"1,25",1.25,correction,Texte converti en nombre,0
-73,referentiel,14,prix_achat_ht,"1 120,00 €",1120,correction,Texte converti en nombre,0
-74,referentiel,14,coef_marge,"1,50",1.5,correction,Texte converti en nombre,0
-75,referentiel,14,prix_vente_ht,"1 680,00 €",1680,correction,Texte converti en nombre,0
-76,referentiel,14,temps_pose_h,"5,0 h",5,correction,Texte converti en nombre,0
-77,referentiel,14,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-78,referentiel,14,uw,"1,40",1.4,correction,Texte converti en nombre,0
-79,referentiel,15,prix_achat_ht,"210,00 €",210,correction,Texte converti en nombre,0
-80,referentiel,15,coef_marge,"1,52",1.52,correction,Texte converti en nombre,0
-81,referentiel,15,prix_vente_ht,"319,20 €",319.2,correction,Texte converti en nombre,0
-82,referentiel,15,temps_pose_h,"1,8 h",1.8,correction,Texte converti en nombre,0
-83,referentiel,15,taux_horaire_ht,"55,00 €",55,correction,Texte converti en nombre,0
-84,referentiel,15,uw,"1,15",1.15,correction,Texte converti en nombre,0
-85,tarifs_perso,3,MAJ,?,FEN-PVC-2V,valeur_manquante,Date de mise à jour du tarif inconnue,0
-86,tarifs_perso,5,prix_vente_ht,2380€,2380,correction,Texte converti en nombre,0
-87,tarifs_perso,6,prix_vente_ht,890€,890,correction,Texte converti en nombre,0
-88,tarifs_perso,7,prix_vente_ht,~2150,2150,ambigu,Prix approximatif (« ~ »),1
-89,tarifs_perso,7,MAJ,?,PE-ALU,valeur_manquante,Date de mise à jour du tarif inconnue,0
-90,tarifs_perso,8,prix_vente_ht,~495,495,ambigu,Prix approximatif (« ~ »),1
-91,tarifs_perso,9,prix_vente_ht,~380,380,ambigu,Prix approximatif (« ~ »),1
-92,tarifs_perso,10,prix_vente_ht,780€,780,correction,Texte converti en nombre,0
-93,referentiel,2,taux_tva,"5,5%",0.055,correction,Pourcentage converti en fraction,0
-94,referentiel,2,taux_majoration_pose,"0,0%",0,correction,Pourcentage converti en fraction,0
-95,referentiel,3,taux_tva,"5,5%",0.055,correction,Pourcentage converti en fraction,0
-96,referentiel,3,taux_majoration_pose,"0,0%",0,correction,Pourcentage converti en fraction,0
-97,referentiel,4,taux_tva,"5,5%",0.055,correction,Pourcentage converti en fraction,0
-98,referentiel,4,taux_majoration_pose,"0,0%",0,correction,Pourcentage converti en fraction,0
-99,referentiel,5,taux_tva,"5,5%",0.055,correction,Pourcentage converti en fraction,0
-100,referentiel,5,taux_majoration_pose,"0,0%",0,correction,Pourcentage converti en fraction,0
-101,referentiel,6,taux_tva,"10,0%",0.1,correction,Pourcentage converti en fraction,0
-102,referentiel,6,taux_majoration_pose,"0,0%",0,correction,Pourcentage converti en fraction,0
-103,referentiel,7,taux_tva,"20,0%",0.2,correction,Pourcentage converti en fraction,0
-104,referentiel,7,taux_majoration_pose,"0,0%",0,correction,Pourcentage converti en fraction,0
-105,referentiel,8,taux_tva,"5,5%",0.055,correction,Pourcentage converti en fraction,0
-106,referentiel,8,taux_majoration_pose,"25,0%",0.25,correction,Pourcentage converti en fraction,0
-107,referentiel,8,taux_tva,"5,5%",MAJ-CHNT-DEPOSE-07,ambigu,Règle de majoration portant un taux de TVA,1
-108,referentiel,9,taux_tva,"5,5%",0.055,correction,Pourcentage converti en fraction,0
-109,referentiel,9,taux_majoration_pose,"15,0%",0.15,correction,Pourcentage converti en fraction,0
-110,referentiel,9,taux_tva,"5,5%",MAJ-CHNT-ACCES-08,ambigu,Règle de majoration portant un taux de TVA,1
-111,referentiel,10,taux_tva,"5,5%",0.055,correction,Pourcentage converti en fraction,0
-112,referentiel,10,taux_majoration_pose,"10,0%",0.1,correction,Pourcentage converti en fraction,0
-113,referentiel,10,taux_tva,"5,5%",MAJ-CHNT-CENTRE-09,ambigu,Règle de majoration portant un taux de TVA,1
-114,referentiel,2,note,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno,K-Line,ambigu,Accord marqué « données de démo » à remplacer,1
-115,referentiel,2,taux_remise,8,0.08,correction,Pourcentage converti en fraction,0
-116,referentiel,3,note,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno,Deceuninck,ambigu,Accord marqué « données de démo » à remplacer,1
-117,referentiel,3,taux_remise,5,0.05,correction,Pourcentage converti en fraction,0
-118,referentiel,4,note,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno,Bubendorff,ambigu,Accord marqué « données de démo » à remplacer,1
-119,referentiel,4,taux_remise,6,0.06,correction,Pourcentage converti en fraction,0
-120,referentiel,5,note,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno,Somfy / Bubendorff,ambigu,Accord marqué « données de démo » à remplacer,1
-121,referentiel,5,taux_remise,6,0.06,correction,Pourcentage converti en fraction,0
-122,referentiel,6,note,"DONNÉES DE DÉMO — accord expiré, sert à montrer l'alerte hors accord",Millet Portes & Fenêtres,ambigu,Accord marqué « données de démo » à remplacer,1
-123,referentiel,6,taux_remise,0,0,correction,Pourcentage converti en fraction,0
-124,devis,3,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-125,devis,3,statut,signé,signe,correction,Statut normalisé,0
-126,devis,4,numero,D2,D2026-002,correction,Numéro mis au format D2026-XXX,0
-127,devis,4,montant,2910,2910,correction,Montant texte converti en nombre,0
-128,devis,4,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-129,devis,4,statut,envoyé,envoye,correction,Statut normalisé,0
-130,devis,4,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-131,devis,4,date,11/10,2026-10-11,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-132,devis,5,montant,8 330€,8330,correction,Montant texte converti en nombre,0
-133,devis,5,tva,10%,0.1,correction,TVA texte convertie en taux (fraction),0
-134,devis,5,statut,SIGNE,signe,correction,Statut normalisé,0
-135,devis,5,date,10/11,2026-11-10,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-136,devis,6,numero,D4,D2026-004,correction,Numéro mis au format D2026-XXX,0
-137,devis,6,montant,16 845€,16845,correction,Montant texte converti en nombre,0
-138,devis,6,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-139,devis,6,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-140,devis,7,numero,D5,D2026-005,correction,Numéro mis au format D2026-XXX,0
-141,devis,7,montant,890€,890,correction,Montant texte converti en nombre,0
-142,devis,7,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-143,devis,7,statut,SIGNE,signe,correction,Statut normalisé,0
-144,devis,7,date,17-10-26,2026-10-17,correction,Date jj-mm-aa convertie en ISO,0
-145,devis,8,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-146,devis,8,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-147,devis,8,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-148,devis,8,date,30/11,2026-11-30,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-149,devis,9,numero,2026/7,D2026-007,correction,Numéro mis au format D2026-XXX,0
-150,devis,9,montant,11915,11915,correction,Montant texte converti en nombre,0
-151,devis,9,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-152,devis,9,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-153,devis,9,date,29-01-26,2026-01-29,correction,Date jj-mm-aa convertie en ISO,0
-154,devis,10,numero,D8,D2026-008,correction,Numéro mis au format D2026-XXX,0
-155,devis,10,montant,8600 €,8600,correction,Montant texte converti en nombre,0
-156,devis,10,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-157,devis,10,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-158,devis,10,date,06-10-26,2026-10-06,correction,Date jj-mm-aa convertie en ISO,0
-159,devis,11,numero,2026/9,D2026-009,correction,Numéro mis au format D2026-XXX,0
-160,devis,11,montant,3 060€,3060,correction,Montant texte converti en nombre,0
-161,devis,11,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-162,devis,11,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-163,devis,11,statut,SIGNE,signe,correction,Statut normalisé,0
-164,devis,11,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-165,devis,11,date,16-04-26,2026-04-16,correction,Date jj-mm-aa convertie en ISO,0
-166,devis,12,montant,4760,4760,correction,Montant texte converti en nombre,0
-167,devis,12,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-168,devis,12,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-169,devis,12,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-170,devis,12,date,17/02/2026,2026-02-17,correction,Date texte convertie en ISO,0
-171,devis,13,numero,D11,D2026-011,correction,Numéro mis au format D2026-XXX,0
-172,devis,13,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-173,devis,13,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-174,devis,13,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-175,devis,13,date,15/07,2026-07-15,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-176,devis,14,montant,2670,2670,correction,Montant texte converti en nombre,0
-177,devis,14,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-178,devis,14,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-179,devis,14,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-180,devis,14,date,08/02/2026,2026-02-08,correction,Date texte convertie en ISO,0
-181,devis,15,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-182,devis,15,statut,relancé 2x,envoye,correction,Statut normalisé,0
-183,devis,15,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-184,devis,15,relance,statut=relancé 2x ; relance=x,2,incoherence,Nombre de relances différent entre statut et colonne relance,1
-185,devis,16,tva,10%,0.1,correction,TVA texte convertie en taux (fraction),0
-186,devis,16,statut,envoyé,envoye,correction,Statut normalisé,0
-187,devis,16,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-188,devis,17,numero,2026/15,D2026-015,correction,Numéro mis au format D2026-XXX,0
-189,devis,17,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-190,devis,17,statut,en attente,en_attente,correction,Statut normalisé,0
-191,devis,17,date,06-01-26,2026-01-06,correction,Date jj-mm-aa convertie en ISO,0
-192,devis,18,tva,10%,0.1,correction,TVA texte convertie en taux (fraction),0
-193,devis,18,statut,à refaire,a_refaire,correction,Statut normalisé,0
-194,devis,19,numero,2026/17,D2026-017,correction,Numéro mis au format D2026-XXX,0
-195,devis,19,montant,6825 €,6825,correction,Montant texte converti en nombre,0
-196,devis,19,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-197,devis,19,statut,envoyé,envoye,correction,Statut normalisé,0
-198,devis,19,date,30/10,2026-10-30,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-199,devis,20,,,,valeur_manquante,Ligne vide ignorée,0
-200,devis,21,montant,10610 €,10610,correction,Montant texte converti en nombre,0
-201,devis,21,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-202,devis,21,statut,envoyé,envoye,correction,Statut normalisé,0
-203,devis,21,date,20/10,2026-10-20,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-204,devis,22,numero,D19,D2026-019,correction,Numéro mis au format D2026-XXX,0
-205,devis,22,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-206,devis,22,date,27/02/2026,2026-02-27,correction,Date texte convertie en ISO,0
-207,devis,23,montant,3 396€,3396,correction,Montant texte converti en nombre,0
-208,devis,23,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-209,devis,23,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-210,devis,23,date,31/01/2026,2026-01-31,correction,Date texte convertie en ISO,0
-211,devis,24,numero,D21,D2026-021,correction,Numéro mis au format D2026-XXX,0
-212,devis,24,montant,5 650€,5650,correction,Montant texte converti en nombre,0
-213,devis,24,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-214,devis,24,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-215,devis,24,statut,relancé 2x,envoye,correction,Statut normalisé,0
-216,devis,24,date,22/03,2026-03-22,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-217,devis,25,montant,4760,4760,correction,Montant texte converti en nombre,0
-218,devis,25,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-219,devis,25,statut,relancé 2x,envoye,correction,Statut normalisé,0
-220,devis,25,date,2026-08-01 00:00:00,2026-08-01,ambigu,Date Excel : jour et mois peut-être inversés,1
-221,devis,26,numero,2026/23,D2026-023,correction,Numéro mis au format D2026-XXX,0
-222,devis,26,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-223,devis,26,statut,relancé 2x,envoye,correction,Statut normalisé,0
-224,devis,26,date,02/09/2026,2026-09-02,correction,Date texte convertie en ISO,0
-225,devis,27,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-226,devis,27,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-227,devis,27,statut,SIGNE,signe,correction,Statut normalisé,0
-228,devis,27,date,06/10,2026-10-06,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-229,devis,28,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-230,devis,28,statut,à refaire,a_refaire,correction,Statut normalisé,0
-231,devis,28,date,05/03/2026,2026-03-05,correction,Date texte convertie en ISO,0
-232,devis,29,numero,D26,D2026-026,correction,Numéro mis au format D2026-XXX,0
-233,devis,29,montant,3615 €,3615,correction,Montant texte converti en nombre,0
-234,devis,29,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-235,devis,29,statut,à refaire,a_refaire,correction,Statut normalisé,0
-236,devis,29,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-237,devis,29,date,12/06/2026,2026-06-12,correction,Date texte convertie en ISO,0
-238,devis,30,numero,D26,D2026-026,correction,Numéro mis au format D2026-XXX,0
-239,devis,30,montant,3615 €,3615,correction,Montant texte converti en nombre,0
-240,devis,30,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-241,devis,30,statut,à refaire,a_refaire,correction,Statut normalisé,0
-242,devis,30,date,12/06/2026,2026-06-12,correction,Date texte convertie en ISO,0
-243,devis,31,numero,2026/27,D2026-027,correction,Numéro mis au format D2026-XXX,0
-244,devis,31,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-245,devis,31,statut,SIGNE,signe,correction,Statut normalisé,0
-246,devis,31,date,31-05-26,2026-05-31,correction,Date jj-mm-aa convertie en ISO,0
-247,devis,32,tva,10%,0.1,correction,TVA texte convertie en taux (fraction),0
-248,devis,32,statut,ok,signe,ambigu,Statut « ok » interprété comme signé,1
-249,devis,32,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-250,devis,33,numero,D29,D2026-029,correction,Numéro mis au format D2026-XXX,0
-251,devis,33,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-252,devis,33,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-253,devis,33,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-254,devis,33,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-255,devis,33,date,28-07-26,2026-07-28,correction,Date jj-mm-aa convertie en ISO,0
-256,devis,34,numero,2026/30,D2026-030,correction,Numéro mis au format D2026-XXX,0
-257,devis,34,montant,15980,15980,correction,Montant texte converti en nombre,0
-258,devis,34,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-259,devis,34,statut,en attente,en_attente,correction,Statut normalisé,0
-260,devis,34,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-261,devis,34,date,05-11-26,2026-11-05,correction,Date jj-mm-aa convertie en ISO,0
-262,devis,35,numero,D31,D2026-031,correction,Numéro mis au format D2026-XXX,0
-263,devis,35,montant,4795 €,4795,correction,Montant texte converti en nombre,0
-264,devis,35,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-265,devis,35,statut,envoyé,envoye,correction,Statut normalisé,0
-266,devis,35,date,31/05/2026,2026-05-31,correction,Date texte convertie en ISO,0
-267,devis,36,numero,D32,D2026-032,correction,Numéro mis au format D2026-XXX,0
-268,devis,36,montant,6 118€,6118,correction,Montant texte converti en nombre,0
-269,devis,36,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-270,devis,36,statut,à refaire,a_refaire,correction,Statut normalisé,0
-271,devis,36,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-272,devis,36,date,20/04,2026-04-20,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-273,devis,37,numero,D33,D2026-033,correction,Numéro mis au format D2026-XXX,0
-274,devis,37,montant,14050,14050,correction,Montant texte converti en nombre,0
-275,devis,37,tva,5.5%,0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-276,devis,37,tva,5.5%,0.055,correction,TVA texte convertie en taux (fraction),0
-277,devis,37,statut,à refaire,a_refaire,correction,Statut normalisé,0
-278,devis,38,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-279,devis,38,statut,en attente,en_attente,correction,Statut normalisé,0
-280,devis,38,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-281,devis,39,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-282,devis,39,statut,en attente,en_attente,correction,Statut normalisé,0
-283,devis,40,montant,9 680€,9680,correction,Montant texte converti en nombre,0
-284,devis,40,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-285,devis,40,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-286,devis,40,date,24/03,2026-03-24,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-287,devis,41,montant,8122 €,8122,correction,Montant texte converti en nombre,0
-288,devis,41,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-289,devis,41,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-290,devis,42,numero,D37,D2026-037,correction,Numéro mis au format D2026-XXX,0
-291,devis,42,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-292,devis,42,statut,ok,signe,ambigu,Statut « ok » interprété comme signé,1
-293,devis,42,date,09-02-26,2026-02-09,correction,Date jj-mm-aa convertie en ISO,0
-294,devis,43,montant,11450 €,11450,correction,Montant texte converti en nombre,0
-295,devis,43,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-296,devis,43,statut,relancé 2x,envoye,correction,Statut normalisé,0
-297,devis,43,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-298,devis,43,relance,statut=relancé 2x ; relance=oui,2,incoherence,Nombre de relances différent entre statut et colonne relance,1
-299,devis,43,date,09-09-26,2026-09-09,correction,Date jj-mm-aa convertie en ISO,0
-300,devis,44,numero,D39,D2026-039,correction,Numéro mis au format D2026-XXX,0
-301,devis,44,montant,12922 €,12922,correction,Montant texte converti en nombre,0
-302,devis,44,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-303,devis,44,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-304,devis,44,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-305,devis,44,date,17-05-26,2026-05-17,correction,Date jj-mm-aa convertie en ISO,0
-306,devis,45,numero,D39,D2026-039,correction,Numéro mis au format D2026-XXX,0
-307,devis,45,montant,12922 €,12922,correction,Montant texte converti en nombre,0
-308,devis,45,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-309,devis,45,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-310,devis,45,date,17-05-26,2026-05-17,correction,Date jj-mm-aa convertie en ISO,0
-311,devis,46,numero,2026/40,D2026-040,correction,Numéro mis au format D2026-XXX,0
-312,devis,46,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-313,devis,46,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-314,devis,46,date,04/06,2026-06-04,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-315,devis,47,numero,2026/41,D2026-041,correction,Numéro mis au format D2026-XXX,0
-316,devis,47,tva,5.5%,0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-317,devis,47,tva,5.5%,0.055,correction,TVA texte convertie en taux (fraction),0
-318,devis,47,statut,en attente,en_attente,correction,Statut normalisé,0
-319,devis,47,date,13/04,2026-04-13,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-320,devis,48,,,,valeur_manquante,Ligne vide ignorée,0
-321,devis,49,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-322,devis,49,statut,ok,signe,ambigu,Statut « ok » interprété comme signé,1
-323,devis,49,date,25/05,2026-05-25,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-324,devis,50,numero,2026/43,D2026-043,correction,Numéro mis au format D2026-XXX,0
-325,devis,50,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-326,devis,50,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-327,devis,50,date,04/03/2026,2026-03-04,correction,Date texte convertie en ISO,0
-328,devis,51,numero,D44,D2026-044,correction,Numéro mis au format D2026-XXX,0
-329,devis,51,montant,8 710€,8710,correction,Montant texte converti en nombre,0
-330,devis,51,tva,5.5%,0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-331,devis,51,tva,5.5%,0.055,correction,TVA texte convertie en taux (fraction),0
-332,devis,51,statut,en attente,en_attente,correction,Statut normalisé,0
-333,devis,51,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-334,devis,51,date,2026-11-06 00:00:00,2026-11-06,ambigu,Date Excel : jour et mois peut-être inversés,1
-335,devis,52,numero,D45,D2026-045,correction,Numéro mis au format D2026-XXX,0
-336,devis,52,montant,5 540€,5540,correction,Montant texte converti en nombre,0
-337,devis,52,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-338,devis,52,statut,SIGNE,signe,correction,Statut normalisé,0
-339,devis,52,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-340,devis,52,date,26/03,2026-03-26,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-341,devis,53,montant,1 224€,1224,correction,Montant texte converti en nombre,0
-342,devis,53,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-343,devis,53,statut,SIGNE,signe,correction,Statut normalisé,0
-344,devis,53,date,22/03,2026-03-22,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-345,devis,54,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-346,devis,54,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-347,devis,54,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-348,devis,54,date,15/02/2026,2026-02-15,correction,Date texte convertie en ISO,0
-349,devis,55,numero,D48,D2026-048,correction,Numéro mis au format D2026-XXX,0
-350,devis,55,montant,2340,2340,correction,Montant texte converti en nombre,0
-351,devis,55,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-352,devis,55,statut,SIGNE,signe,correction,Statut normalisé,0
-353,devis,55,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-354,devis,55,date,31/10,2026-10-31,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-355,devis,56,montant,1 485€,1485,correction,Montant texte converti en nombre,0
-356,devis,56,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-357,devis,56,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-358,devis,57,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-359,devis,57,statut,ok,signe,ambigu,Statut « ok » interprété comme signé,1
-360,devis,57,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-361,devis,57,date,17/09/2026,2026-09-17,correction,Date texte convertie en ISO,0
-362,devis,58,numero,2026/51,D2026-051,correction,Numéro mis au format D2026-XXX,0
-363,devis,58,montant,890,890,correction,Montant texte converti en nombre,0
-364,devis,58,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-365,devis,58,statut,ok,signe,ambigu,Statut « ok » interprété comme signé,1
-366,devis,58,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-367,devis,58,date,2026-01-12 00:00:00,2026-01-12,ambigu,Date Excel : jour et mois peut-être inversés,1
-368,devis,59,numero,2026/52,D2026-052,correction,Numéro mis au format D2026-XXX,0
-369,devis,59,montant,17350 €,17350,correction,Montant texte converti en nombre,0
-370,devis,59,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-371,devis,59,statut,à refaire,a_refaire,correction,Statut normalisé,0
-372,devis,59,date,2026-05-09 00:00:00,2026-05-09,ambigu,Date Excel : jour et mois peut-être inversés,1
-373,devis,60,montant,3900,3900,correction,Montant texte converti en nombre,0
-374,devis,60,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-375,devis,60,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-376,devis,60,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-377,devis,60,date,01/11,2026-11-01,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-378,devis,61,montant,2970,2970,correction,Montant texte converti en nombre,0
-379,devis,61,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-380,devis,61,statut,envoyé,envoye,correction,Statut normalisé,0
-381,devis,61,date,20-07-26,2026-07-20,correction,Date jj-mm-aa convertie en ISO,0
-382,devis,62,numero,2026/55,D2026-055,correction,Numéro mis au format D2026-XXX,0
-383,devis,62,montant,9520 €,9520,correction,Montant texte converti en nombre,0
-384,devis,62,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-385,devis,63,montant,4830 €,4830,correction,Montant texte converti en nombre,0
-386,devis,63,tva,10%,0.1,correction,TVA texte convertie en taux (fraction),0
-387,devis,63,statut,SIGNE,signe,correction,Statut normalisé,0
-388,devis,63,date,05/10,2026-10-05,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-389,devis,64,montant,6 450€,6450,correction,Montant texte converti en nombre,0
-390,devis,64,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-391,devis,64,statut,en attente,en_attente,correction,Statut normalisé,0
-392,devis,64,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-393,devis,64,date,19-01-26,2026-01-19,correction,Date jj-mm-aa convertie en ISO,0
-394,devis,65,montant,12 760€,12760,correction,Montant texte converti en nombre,0
-395,devis,65,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-396,devis,65,statut,signé,signe,correction,Statut normalisé,0
-397,devis,65,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-398,devis,65,date,19-07-26,2026-07-19,correction,Date jj-mm-aa convertie en ISO,0
-399,devis,66,numero,2026/59,D2026-059,correction,Numéro mis au format D2026-XXX,0
-400,devis,66,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-401,devis,66,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-402,devis,66,date,01/11/2026,2026-11-01,correction,Date texte convertie en ISO,0
-403,devis,67,,,,valeur_manquante,Ligne vide ignorée,0
-404,devis,68,numero,2026/60,D2026-060,correction,Numéro mis au format D2026-XXX,0
-405,devis,68,tva,10%,0.1,correction,TVA texte convertie en taux (fraction),0
-406,devis,68,statut,en attente,en_attente,correction,Statut normalisé,0
-407,devis,68,date,26/07,2026-07-26,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-408,devis,69,numero,2026/61,D2026-061,correction,Numéro mis au format D2026-XXX,0
-409,devis,69,montant,6450,6450,correction,Montant texte converti en nombre,0
-410,devis,69,tva,10%,0.1,correction,TVA texte convertie en taux (fraction),0
-411,devis,69,statut,envoyé,envoye,correction,Statut normalisé,0
-412,devis,69,date,28/10/2026,2026-10-28,correction,Date texte convertie en ISO,0
-413,devis,70,numero,2026/62,D2026-062,correction,Numéro mis au format D2026-XXX,0
-414,devis,70,montant,780 €,780,correction,Montant texte converti en nombre,0
-415,devis,70,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-416,devis,70,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-417,devis,70,date,08/09/2026,2026-09-08,correction,Date texte convertie en ISO,0
-418,devis,71,numero,2026/63,D2026-063,correction,Numéro mis au format D2026-XXX,0
-419,devis,71,montant,4890 €,4890,correction,Montant texte converti en nombre,0
-420,devis,71,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-421,devis,71,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-422,devis,71,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-423,devis,71,date,12-07-26,2026-07-12,correction,Date jj-mm-aa convertie en ISO,0
-424,devis,72,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-425,devis,72,statut,SIGNE,signe,correction,Statut normalisé,0
-426,devis,72,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-427,devis,72,date,08/06,2026-06-08,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-428,devis,73,numero,D65,D2026-065,correction,Numéro mis au format D2026-XXX,0
-429,devis,73,montant,4060,4060,correction,Montant texte converti en nombre,0
-430,devis,73,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-431,devis,73,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-432,devis,73,statut,relancé 2x,envoye,correction,Statut normalisé,0
-433,devis,73,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-434,devis,73,relance,statut=relancé 2x ; relance=oui,2,incoherence,Nombre de relances différent entre statut et colonne relance,1
-435,devis,73,date,08/10,2026-10-08,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-436,devis,74,numero,D66,D2026-066,correction,Numéro mis au format D2026-XXX,0
-437,devis,74,montant,1140 €,1140,correction,Montant texte converti en nombre,0
-438,devis,74,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-439,devis,74,statut,SIGNE,signe,correction,Statut normalisé,0
-440,devis,74,date,2026-07-12 00:00:00,2026-07-12,ambigu,Date Excel : jour et mois peut-être inversés,1
-441,devis,75,montant,4450 €,4450,correction,Montant texte converti en nombre,0
-442,devis,75,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-443,devis,75,statut,envoyé,envoye,correction,Statut normalisé,0
-444,devis,75,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-445,devis,75,date,10/03/2026,2026-03-10,correction,Date texte convertie en ISO,0
-446,devis,76,numero,2026/68,D2026-068,correction,Numéro mis au format D2026-XXX,0
-447,devis,76,montant,1836 €,1836,correction,Montant texte converti en nombre,0
-448,devis,76,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-449,devis,76,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-450,devis,76,statut,envoyé,envoye,correction,Statut normalisé,0
-451,devis,76,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-452,devis,76,date,04/04,2026-04-04,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-453,devis,77,tva,,,valeur_manquante,TVA non renseignée (laissée à NULL),1
-454,devis,77,statut,signé,signe,correction,Statut normalisé,0
-455,devis,77,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-456,devis,77,date,05/09,2026-09-05,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-457,devis,78,numero,2026/70,D2026-070,correction,Numéro mis au format D2026-XXX,0
-458,devis,78,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-459,devis,78,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-460,devis,78,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-461,devis,78,date,20/08,2026-08-20,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-462,devis,79,numero,2026/71,D2026-071,correction,Numéro mis au format D2026-XXX,0
-463,devis,79,montant,4740,4740,correction,Montant texte converti en nombre,0
-464,devis,79,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-465,devis,79,statut,SIGNE,signe,correction,Statut normalisé,0
-466,devis,79,date,14-10-26,2026-10-14,correction,Date jj-mm-aa convertie en ISO,0
-467,devis,80,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-468,devis,80,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-469,devis,80,date,04/09,2026-09-04,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-470,devis,81,numero,D73,D2026-073,correction,Numéro mis au format D2026-XXX,0
-471,devis,81,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-472,devis,81,statut,ok,signe,ambigu,Statut « ok » interprété comme signé,1
-473,devis,81,date,09/08/2026,2026-08-09,correction,Date texte convertie en ISO,0
-474,devis,82,numero,D74,D2026-074,correction,Numéro mis au format D2026-XXX,0
-475,devis,82,montant,11 742€,11742,correction,Montant texte converti en nombre,0
-476,devis,82,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-477,devis,82,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-478,devis,82,statut,envoyé,envoye,correction,Statut normalisé,0
-479,devis,82,date,30/04,2026-04-30,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-480,devis,83,montant,2 920€,2920,correction,Montant texte converti en nombre,0
-481,devis,83,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-482,devis,83,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-483,devis,83,date,20/01,2026-01-20,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-484,devis,84,montant,11 290€,11290,correction,Montant texte converti en nombre,0
-485,devis,84,tva,5.5%,0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-486,devis,84,tva,5.5%,0.055,correction,TVA texte convertie en taux (fraction),0
-487,devis,84,date,10-08-26,2026-08-10,correction,Date jj-mm-aa convertie en ISO,0
-488,devis,85,montant,2 920€,2920,correction,Montant texte converti en nombre,0
-489,devis,85,tva,5.5%,0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-490,devis,85,tva,5.5%,0.055,correction,TVA texte convertie en taux (fraction),0
-491,devis,85,statut,signé,signe,correction,Statut normalisé,0
-492,devis,85,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-493,devis,85,date,02/02,2026-02-02,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-494,devis,86,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-495,devis,86,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-496,devis,86,statut,ok,signe,ambigu,Statut « ok » interprété comme signé,1
-497,devis,86,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-498,devis,86,date,18-10-26,2026-10-18,correction,Date jj-mm-aa convertie en ISO,0
-499,devis,87,numero,D79,D2026-079,correction,Numéro mis au format D2026-XXX,0
-500,devis,87,montant,13 420€,13420,correction,Montant texte converti en nombre,0
-501,devis,87,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-502,devis,87,statut,SIGNE,signe,correction,Statut normalisé,0
-503,devis,87,date,2026-03-04 00:00:00,2026-03-04,ambigu,Date Excel : jour et mois peut-être inversés,1
-504,devis,88,numero,D80,D2026-080,correction,Numéro mis au format D2026-XXX,0
-505,devis,88,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-506,devis,88,statut,relancé 2x,envoye,correction,Statut normalisé,0
-507,devis,88,date,27/06/2026,2026-06-27,correction,Date texte convertie en ISO,0
-508,devis,89,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-509,devis,89,statut,envoyé,envoye,correction,Statut normalisé,0
-510,devis,89,date,12/02,2026-02-12,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-511,devis,90,montant,1 670€,1670,correction,Montant texte converti en nombre,0
-512,devis,90,tva,5.5%,0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-513,devis,90,tva,5.5%,0.055,correction,TVA texte convertie en taux (fraction),0
-514,devis,90,statut,SIGNE,signe,correction,Statut normalisé,0
-515,devis,90,date,04/07,2026-07-04,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-516,devis,91,tva,"5,5",0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-517,devis,91,tva,"5,5",0.055,correction,TVA texte convertie en taux (fraction),0
-518,devis,91,statut,en attente,en_attente,correction,Statut normalisé,0
-519,devis,91,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-520,devis,91,date,11/04/2026,2026-04-11,correction,Date texte convertie en ISO,0
-521,devis,92,numero,2026/84,D2026-084,correction,Numéro mis au format D2026-XXX,0
-522,devis,92,montant,5 307€,5307,correction,Montant texte converti en nombre,0
-523,devis,92,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-524,devis,93,tva,?,,valeur_manquante,TVA illisible ou « ? » (laissée à NULL),1
-525,devis,93,statut,envoyé,envoye,correction,Statut normalisé,0
-526,devis,93,date,03-07-26,2026-07-03,correction,Date jj-mm-aa convertie en ISO,0
-527,devis,94,montant,1780 €,1780,correction,Montant texte converti en nombre,0
-528,devis,94,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-529,devis,94,statut,SIGNE,signe,correction,Statut normalisé,0
-530,devis,94,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-531,devis,95,numero,D87,D2026-087,correction,Numéro mis au format D2026-XXX,0
-532,devis,95,montant,11352 €,11352,correction,Montant texte converti en nombre,0
-533,devis,95,tva,20,0.2,correction,TVA texte convertie en taux (fraction),0
-534,devis,95,statut,ok,signe,ambigu,Statut « ok » interprété comme signé,1
-535,devis,95,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-536,devis,95,date,07-04-26,2026-04-07,correction,Date jj-mm-aa convertie en ISO,0
-537,devis,96,montant,10500 €,10500,correction,Montant texte converti en nombre,0
-538,devis,96,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-539,devis,96,date,24/10/2026,2026-10-24,correction,Date texte convertie en ISO,0
-540,devis,97,numero,D89,D2026-089,correction,Numéro mis au format D2026-XXX,0
-541,devis,97,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-542,devis,97,statut,SIGNE,signe,correction,Statut normalisé,0
-543,devis,97,date,09/03/2026,2026-03-09,correction,Date texte convertie en ISO,0
-544,devis,98,numero,D90,D2026-090,correction,Numéro mis au format D2026-XXX,0
-545,devis,98,tva,5.5%,0.055,ambigu,"TVA 5,5 % sans mention RGE",1
-546,devis,98,tva,5.5%,0.055,correction,TVA texte convertie en taux (fraction),0
-547,devis,98,statut,relancé 2x,envoye,correction,Statut normalisé,0
-548,devis,98,relance,x,1,correction,Relance « x » / « oui » comptée comme 1,0
-549,devis,98,relance,statut=relancé 2x ; relance=x,2,incoherence,Nombre de relances différent entre statut et colonne relance,1
-550,devis,98,date,15/07,2026-07-15,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-551,devis,99,numero,2026/91,D2026-091,correction,Numéro mis au format D2026-XXX,0
-552,devis,99,montant,1836 €,1836,correction,Montant texte converti en nombre,0
-553,devis,99,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-554,devis,99,statut,SIGNE,signe,correction,Statut normalisé,0
-555,devis,99,date,02/09/2026,2026-09-02,correction,Date texte convertie en ISO,0
-556,devis,100,numero,2026/92,D2026-092,correction,Numéro mis au format D2026-XXX,0
-557,devis,100,tva,10%,0.1,correction,TVA texte convertie en taux (fraction),0
-558,devis,100,statut,envoyé,envoye,correction,Statut normalisé,0
-559,devis,101,numero,2026/93,D2026-093,correction,Numéro mis au format D2026-XXX,0
-560,devis,101,montant,2448,2448,correction,Montant texte converti en nombre,0
-561,devis,101,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-562,devis,101,statut,relancé 2x,envoye,correction,Statut normalisé,0
-563,devis,102,tva,10,0.1,correction,TVA texte convertie en taux (fraction),0
-564,devis,102,statut,ok,signe,ambigu,Statut « ok » interprété comme signé,1
-565,devis,102,date,22/11,2026-11-22,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-566,devis,103,montant,890€,890,correction,Montant texte converti en nombre,0
-567,devis,103,tva,"5,5 RGE",0.055,correction,TVA texte convertie en taux (fraction),0
-568,devis,103,statut,,inconnu,valeur_manquante,Statut vide (inconnu),1
-569,devis,103,relance,oui,1,correction,Relance « x » / « oui » comptée comme 1,0
-570,devis,103,date,23/01,2026-01-23,correction,Date sans année : 2026 ajoutée (ordre jour/mois),0
-571,devis,30,numero,D26,doublon de la ligne 29,doublon,"Doublon exact conservé et marqué (diffère seulement par : relance_source, remarque)",0
-572,devis,39,numero,D2026-034,doublon de la ligne 38,doublon,"Doublon exact conservé et marqué (diffère seulement par : relance_source, remarque)",0
-573,devis,45,numero,D39,doublon de la ligne 44,doublon,"Doublon exact conservé et marqué (diffère seulement par : relance_source, remarque)",0
-574,devis,10,numero,D8,à comparer avec la ligne 97,doublon,"Doublon possible : même client, objet et montant",1
-575,devis,97,numero,D89,à comparer avec la ligne 10,doublon,"Doublon possible : même client, objet et montant",1
-576,devis,76,numero,2026/68,à comparer avec la ligne 102,doublon,"Doublon possible : même client, objet et montant",1
-577,devis,102,numero,D2026-094,à comparer avec la ligne 76,doublon,"Doublon possible : même client, objet et montant",1
-578,devis,16,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-579,devis,19,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-580,devis,32,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-581,devis,36,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-582,devis,37,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-583,devis,43,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-584,devis,60,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-585,devis,73,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-586,devis,77,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-587,devis,78,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-588,devis,90,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-589,devis,91,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-590,devis,96,remarque,doublon ?,,ambigu,Remarque « doublon ? » sans ligne semblable trouvée,1
-591,poses,4,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-592,poses,5,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-593,poses,10,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-594,poses,23,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-595,poses,25,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-596,poses,27,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-597,poses,28,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-598,poses,30,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-599,poses,32,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-600,poses,34,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-601,poses,58,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-602,poses,65,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-603,poses,67,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-604,poses,78,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-605,poses,79,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-606,poses,88,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-607,poses,97,heures_reelles,,,valeur_manquante,Heures réelles non saisies,1
-608,poses,11,equipe,Bruno,2026-01-26 : aussi ligne 12 (14 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-609,poses,12,equipe,Bruno,2026-01-26 : aussi ligne 11 (14 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-610,poses,18,equipe,Kevin,2026-02-17 : aussi ligne 19 (14 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-611,poses,19,equipe,Kevin,2026-02-17 : aussi ligne 18 (14 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-612,poses,24,equipe,Théo,2026-03-02 : aussi ligne 25 (12 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-613,poses,25,equipe,Théo,2026-03-02 : aussi ligne 24 (12 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-614,poses,28,equipe,Kevin,2026-03-17 : aussi ligne 29 (24 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-615,poses,29,equipe,Kevin,2026-03-17 : aussi ligne 28 (24 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-616,poses,47,equipe,Théo,2026-05-15 : aussi ligne 48 (16 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-617,poses,48,equipe,Théo,2026-05-15 : aussi ligne 47 (16 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-618,poses,81,equipe,Théo,2026-08-18 : aussi ligne 83 (12 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-619,poses,83,equipe,Théo,2026-08-18 : aussi ligne 81 (12 h prévues au total),ambigu,Poseur affecté à plusieurs chantiers le même jour,1
-620,compta,4,debit/credit,debit=3503.91 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-621,compta,8,debit/credit,debit=3932.08 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-622,compta,11,debit/credit,debit=896.36 ; credit=896.36,,incoherence,Débit et crédit remplis sur la même écriture,1
-623,compta,15,debit/credit,debit=3771.19 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-624,compta,27,debit/credit,debit=5362.67 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-625,compta,33,EcritureLib,VIR CLIENT ?,,ambigu,Libellé bancaire incertain (« ? »),1
-626,compta,33,debit/credit,debit=None ; credit=6338.58,,incoherence,Banque : VIR CLIENT au crédit (attendu au débit),1
-627,compta,35,debit/credit,debit=None ; credit=None,,valeur_manquante,Écriture sans montant,1
-628,compta,37,debit/credit,debit=2387.95 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-629,compta,45,debit/credit,debit=8374.91 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-630,compta,48,debit/credit,debit=6657.5 ; credit=6657.5,,incoherence,Débit et crédit remplis sur la même écriture,1
-631,compta,51,EcritureLib,VIR CLIENT ?,,ambigu,Libellé bancaire incertain (« ? »),1
-632,compta,51,debit/credit,debit=None ; credit=2420.19,,incoherence,Banque : VIR CLIENT au crédit (attendu au débit),1
-633,compta,53,debit/credit,debit=1618.95 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-634,compta,60,EcritureLib,VIR CLIENT ?,,ambigu,Libellé bancaire incertain (« ? »),1
-635,compta,63,debit/credit,debit=1580.42 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-636,compta,66,debit/credit,debit=993.55 ; credit=None,,incoherence,Banque : LOYER ATELIER au débit (attendu au crédit),1
-637,compta,67,debit/credit,debit=2424.31 ; credit=None,,incoherence,Banque : CB CARBURANT au débit (attendu au crédit),1
-638,compta,68,debit/credit,debit=1952.11 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-639,compta,70,debit/credit,debit=7264.53 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-640,compta,71,debit/credit,debit=1581.93 ; credit=1581.93,,incoherence,Débit et crédit remplis sur la même écriture,1
-641,compta,74,debit/credit,debit=6425.64 ; credit=6425.64,,incoherence,Débit et crédit remplis sur la même écriture,1
-642,compta,76,debit/credit,debit=5731.96 ; credit=None,,incoherence,Banque : CB CARBURANT au débit (attendu au crédit),1
-643,compta,77,debit/credit,debit=4135.89 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-644,compta,81,debit/credit,debit=8055.86 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-645,compta,82,debit/credit,debit=225.23 ; credit=225.23,,incoherence,Débit et crédit remplis sur la même écriture,1
-646,compta,85,debit/credit,debit=6007.42 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-647,compta,86,debit/credit,debit=6555.82 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-648,compta,89,debit/credit,debit=None ; credit=None,,valeur_manquante,Écriture sans montant,1
-649,compta,93,debit/credit,debit=155.59 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-650,compta,98,debit/credit,debit=2293.65 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-651,compta,100,debit/credit,debit=566.76 ; credit=566.76,,incoherence,Débit et crédit remplis sur la même écriture,1
-652,compta,109,debit/credit,debit=2994.61 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-653,compta,110,debit/credit,debit=6591.23 ; credit=None,,incoherence,Banque : CB CARBURANT au débit (attendu au crédit),1
-654,compta,113,debit/credit,debit=4693.63 ; credit=4693.63,,incoherence,Débit et crédit remplis sur la même écriture,1
-655,compta,119,debit/credit,debit=102.91 ; credit=None,,incoherence,Banque : CB CARBURANT au débit (attendu au crédit),1
-656,compta,122,debit/credit,debit=3793.01 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-657,compta,124,debit/credit,debit=None ; credit=None,,valeur_manquante,Écriture sans montant,1
-658,compta,127,debit/credit,debit=4218.23 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-659,compta,130,debit/credit,debit=7653.13 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-660,compta,132,debit/credit,debit=8083.8 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-661,compta,133,debit/credit,debit=5260.47 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-662,compta,135,debit/credit,debit=None ; credit=None,,valeur_manquante,Écriture sans montant,1
-663,compta,146,debit/credit,debit=7486.92 ; credit=None,,incoherence,Banque : LOYER ATELIER au débit (attendu au crédit),1
-664,compta,150,debit/credit,debit=8153.3 ; credit=None,,incoherence,Banque : URSSAF au débit (attendu au crédit),1
-665,compta,156,debit/credit,debit=3819.57 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-666,compta,157,debit/credit,debit=7170.03 ; credit=None,,incoherence,Banque : FRAIS BANCAIRES au débit (attendu au crédit),1
-667,compta,162,EcritureLib,VIR CLIENT ?,,ambigu,Libellé bancaire incertain (« ? »),1
-668,compta,162,debit/credit,debit=None ; credit=None,,valeur_manquante,Écriture sans montant,1
-669,compta,163,debit/credit,debit=8422.04 ; credit=None,,incoherence,Banque : LOYER ATELIER au débit (attendu au crédit),1
-670,compta,165,debit/credit,debit=8532.22 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-671,compta,168,debit/credit,debit=3039.07 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-672,compta,169,debit/credit,debit=8275.52 ; credit=8275.52,,incoherence,Débit et crédit remplis sur la même écriture,1
-673,compta,172,debit/credit,debit=8784.68 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-674,compta,173,debit/credit,debit=None ; credit=None,,valeur_manquante,Écriture sans montant,1
-675,compta,176,EcritureLib,VIR CLIENT ?,,ambigu,Libellé bancaire incertain (« ? »),1
-676,compta,178,debit/credit,debit=None ; credit=None,,valeur_manquante,Écriture sans montant,1
-677,compta,181,debit/credit,debit=6614.65 ; credit=6614.65,,incoherence,Débit et crédit remplis sur la même écriture,1
-678,compta,182,EcritureLib,VIR CLIENT ?,,ambigu,Libellé bancaire incertain (« ? »),1
-679,compta,182,debit/credit,debit=None ; credit=None,,valeur_manquante,Écriture sans montant,1
-680,compta,186,debit/credit,debit=8481.16 ; credit=None,,incoherence,Banque : URSSAF au débit (attendu au crédit),1
-681,compta,189,debit/credit,debit=None ; credit=None,,valeur_manquante,Écriture sans montant,1
-682,compta,201,EcritureLib,VIR CLIENT ?,,ambigu,Libellé bancaire incertain (« ? »),1
-683,compta,203,debit/credit,debit=3601.65 ; credit=None,,incoherence,Banque : CB CARBURANT au débit (attendu au crédit),1
-684,compta,205,debit/credit,debit=8751.71 ; credit=8751.71,,incoherence,Débit et crédit remplis sur la même écriture,1
-685,compta,207,debit/credit,debit=856.28 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-686,compta,210,debit/credit,debit=5134.02 ; credit=None,,incoherence,Avoir fournisseur au débit (attendu au crédit),1
-687,compta,220,EcritureLib,VIR CLIENT ?,,ambigu,Libellé bancaire incertain (« ? »),1
-688,compta,220,debit/credit,debit=None ; credit=7815.33,,incoherence,Banque : VIR CLIENT au crédit (attendu au débit),1
-689,devis,23,client,MME PASQUIER,Mme Pasquier,correction,Nom de client normalisé,0
-690,devis,57,client,M. DROUET,M. Drouet,correction,Nom de client normalisé,0
-691,devis,98,client,M. ROUXEL,M. Rouxel,correction,Nom de client normalisé,0
-692,devis,100,client,MME NGUYEN,Mme Nguyen,correction,Nom de client normalisé,0
-693,devis,103,client,MME BERTRAND-LEMOINE,Mme Bertrand-Lemoine,correction,Nom de client normalisé,0
-694,poses,10,client/adresse,,chantier 79,ambigu,Pose sans devis pour ce client dans cette ville,0
-695,poses,13,client/adresse,,chantier 86,ambigu,Pose sans devis pour ce client dans cette ville,0
-696,poses,14,client/adresse,,chantier 39,ambigu,Pose sans devis pour ce client dans cette ville,0
-697,poses,15,client/adresse,,chantier 81,ambigu,Pose sans devis pour ce client dans cette ville,0
-698,poses,16,client/adresse,,chantier 2,ambigu,Pose sans devis pour ce client dans cette ville,0
-699,poses,19,client/adresse,,chantier 27,ambigu,Pose sans devis pour ce client dans cette ville,0
-700,poses,23,client/adresse,,chantier 48,ambigu,Pose sans devis pour ce client dans cette ville,0
-701,poses,24,client/adresse,,chantier 69,ambigu,Pose sans devis pour ce client dans cette ville,0
-702,poses,29,client/adresse,,chantier 25,ambigu,Pose sans devis pour ce client dans cette ville,0
-703,poses,34,client/adresse,,chantier 36,ambigu,Pose sans devis pour ce client dans cette ville,0
-704,poses,35,client/adresse,,chantier 10,ambigu,Pose sans devis pour ce client dans cette ville,0
-705,poses,39,client/adresse,,chantier 63,ambigu,Pose sans devis pour ce client dans cette ville,0
-706,poses,43,client/adresse,,chantier 84,ambigu,Pose sans devis pour ce client dans cette ville,0
-707,poses,52,client/adresse,,chantier 63,ambigu,Pose sans devis pour ce client dans cette ville,0
-708,poses,55,client/adresse,,chantier 69,ambigu,Pose sans devis pour ce client dans cette ville,0
-709,poses,56,client/adresse,,chantier 13,ambigu,Pose sans devis pour ce client dans cette ville,0
-710,poses,59,client/adresse,,chantier 34,ambigu,Pose sans devis pour ce client dans cette ville,0
-711,poses,63,client/adresse,,chantier 22,ambigu,Pose sans devis pour ce client dans cette ville,0
-712,poses,65,client/adresse,,chantier 71,ambigu,Pose sans devis pour ce client dans cette ville,0
-713,poses,68,client/adresse,,chantier 13,ambigu,Pose sans devis pour ce client dans cette ville,0
-714,poses,70,client/adresse,,chantier 86,ambigu,Pose sans devis pour ce client dans cette ville,0
-715,poses,75,client/adresse,,chantier 86,ambigu,Pose sans devis pour ce client dans cette ville,0
-716,poses,76,client/adresse,,chantier 16,ambigu,Pose sans devis pour ce client dans cette ville,0
-717,poses,77,client/adresse,,chantier 84,ambigu,Pose sans devis pour ce client dans cette ville,0
-718,poses,79,client/adresse,,chantier 59,ambigu,Pose sans devis pour ce client dans cette ville,0
-719,poses,83,client/adresse,,chantier 84,ambigu,Pose sans devis pour ce client dans cette ville,0
-720,poses,86,client/adresse,,chantier 69,ambigu,Pose sans devis pour ce client dans cette ville,0
-721,poses,89,client/adresse,,chantier 22,ambigu,Pose sans devis pour ce client dans cette ville,0
-722,poses,91,client/adresse,,chantier 59,ambigu,Pose sans devis pour ce client dans cette ville,0
-723,poses,93,client/adresse,,chantier 56,ambigu,Pose sans devis pour ce client dans cette ville,0
-724,poses,94,client/adresse,,chantier 27,ambigu,Pose sans devis pour ce client dans cette ville,0
-725,poses,98,client/adresse,,chantier 60,ambigu,Pose sans devis pour ce client dans cette ville,0
-726,poses,99,client/adresse,,chantier 9,ambigu,Pose sans devis pour ce client dans cette ville,0
-727,poses,101,client/adresse,,chantier 34,ambigu,Pose sans devis pour ce client dans cette ville,0
-728,poses,103,client/adresse,,chantier 36,ambigu,Pose sans devis pour ce client dans cette ville,0
-729,poses,109,client/adresse,,chantier 71,ambigu,Pose sans devis pour ce client dans cette ville,0
-730,poses,111,client/adresse,,chantier 79,ambigu,Pose sans devis pour ce client dans cette ville,0
-731,referentiel,,fournisseur_alias,FENETRALU,,valeur_manquante,Alias fournisseur à rattacher dans data/manual/fournisseur_alias.csv,1
-732,referentiel,,fournisseur_alias,FenêtrAlu,,valeur_manquante,Alias fournisseur à rattacher dans data/manual/fournisseur_alias.csv,1
-733,referentiel,,fournisseur_alias,KPRO,,valeur_manquante,Alias fournisseur à rattacher dans data/manual/fournisseur_alias.csv,1
-734,referentiel,,fournisseur_alias,Kpro (nouveau tarif?),,valeur_manquante,Alias fournisseur à rattacher dans data/manual/fournisseur_alias.csv,1
-735,referentiel,,fournisseur_alias,Leroy,,valeur_manquante,Alias fournisseur à rattacher dans data/manual/fournisseur_alias.csv,1
-736,referentiel,,fournisseur_alias,MENUIZ OUEST,,valeur_manquante,Alias fournisseur à rattacher dans data/manual/fournisseur_alias.csv,1
-737,referentiel,,fournisseur_alias,Menuiz'Ouest,,valeur_manquante,Alias fournisseur à rattacher dans data/manual/fournisseur_alias.csv,1
-738,referentiel,,fournisseur_alias,Point P,,valeur_manquante,Alias fournisseur à rattacher dans data/manual/fournisseur_alias.csv,1
-739,referentiel,,fournisseur_alias,kpro,,valeur_manquante,Alias fournisseur à rattacher dans data/manual/fournisseur_alias.csv,1
+id,fichier_source,ligne_source,table_cible,id_cible,champ,valeur_brute,probleme,action
+1,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,20,devis,,,,ligne vide,ignoree
+2,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,48,devis,,,,ligne vide,ignoree
+3,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,67,devis,,,,ligne vide,ignoree
+4,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,30,devis,D2026-026,remarque,D26,"doublon : ligne marquée DOUBLON supprimée, identique à la ligne 29",ignoree
+5,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,39,devis,D2026-034,remarque,D2026-034,"doublon : ligne marquée DOUBLON supprimée, identique à la ligne 38",ignoree
+6,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,45,devis,D2026-039,remarque,D39,"doublon : ligne marquée DOUBLON supprimée, identique à la ligne 44",ignoree
+7,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,4,devis,D2026-002,date_creation,11/10,date sans année : 2026 ajoutée,corrigee
+8,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,5,devis,D2026-003,date_creation,10/11,date sans année : 2026 ajoutée,corrigee
+9,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,6,devis,D2026-004,statut,,statut vide (inconnu),a_verifier
+10,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,8,devis,D2026-006,statut,,statut vide (inconnu),a_verifier
+11,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,8,devis,D2026-006,date_creation,30/11,date sans année : 2026 ajoutée,corrigee
+12,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,9,devis,D2026-007,taux_tva,,TVA absente,a_verifier
+13,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,9,devis,D2026-007,statut,,statut vide (inconnu),a_verifier
+14,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,10,devis,D2026-008,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+15,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,11,devis,D2026-009,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+16,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,12,devis,D2026-010,statut,,statut vide (inconnu),a_verifier
+17,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,13,devis,D2026-011,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+18,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,13,devis,D2026-011,statut,,statut vide (inconnu),a_verifier
+19,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,13,devis,D2026-011,date_creation,15/07,date sans année : 2026 ajoutée,corrigee
+20,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,14,devis,D2026-012,statut,,statut vide (inconnu),a_verifier
+21,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,15,devis,D2026-013,nb_relances,relance=x ; statut=relancé 2x,relances différentes entre la colonne et le statut (la colonne fait foi),a_verifier
+22,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,19,devis,D2026-017,date_creation,30/10,date sans année : 2026 ajoutée,corrigee
+23,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,21,devis,D2026-018,date_creation,20/10,date sans année : 2026 ajoutée,corrigee
+24,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,23,devis,D2026-020,taux_tva,,TVA absente,a_verifier
+25,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,23,devis,D2026-020,statut,,statut vide (inconnu),a_verifier
+26,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,24,devis,D2026-021,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+27,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,24,devis,D2026-021,date_creation,22/03,date sans année : 2026 ajoutée,corrigee
+28,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,25,devis,D2026-022,nb_relances,relancé 2x,relances lues dans le statut (colonne relance vide),corrigee
+29,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,25,devis,D2026-022,date_creation,2026-08-01 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+30,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,27,devis,D2026-024,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+31,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,27,devis,D2026-024,date_creation,06/10,date sans année : 2026 ajoutée,corrigee
+32,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,28,devis,D2026-025,taux_tva,?,TVA inconnue (?),a_verifier
+33,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,32,devis,D2026-028,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+34,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,33,devis,D2026-029,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+35,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,33,devis,D2026-029,statut,,statut vide (inconnu),a_verifier
+36,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,36,devis,D2026-032,date_creation,20/04,date sans année : 2026 ajoutée,corrigee
+37,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,37,devis,D2026-033,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+38,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,38,devis,D2026-034,taux_tva,?,TVA inconnue (?),a_verifier
+39,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,40,devis,D2026-035,statut,,statut vide (inconnu),a_verifier
+40,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,40,devis,D2026-035,date_creation,24/03,date sans année : 2026 ajoutée,corrigee
+41,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,41,devis,D2026-036,statut,,statut vide (inconnu),a_verifier
+42,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,42,devis,D2026-037,taux_tva,?,TVA inconnue (?),a_verifier
+43,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,42,devis,D2026-037,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+44,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,43,devis,D2026-038,nb_relances,relance=oui ; statut=relancé 2x,relances différentes entre la colonne et le statut (la colonne fait foi),a_verifier
+45,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,44,devis,D2026-039,taux_tva,,TVA absente,a_verifier
+46,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,44,devis,D2026-039,statut,,statut vide (inconnu),a_verifier
+47,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,46,devis,D2026-040,statut,,statut vide (inconnu),a_verifier
+48,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,46,devis,D2026-040,date_creation,04/06,date sans année : 2026 ajoutée,corrigee
+49,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,47,devis,D2026-041,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+50,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,47,devis,D2026-041,date_creation,13/04,date sans année : 2026 ajoutée,corrigee
+51,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,49,devis,D2026-042,taux_tva,,TVA absente,a_verifier
+52,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,49,devis,D2026-042,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+53,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,49,devis,D2026-042,date_creation,25/05,date sans année : 2026 ajoutée,corrigee
+54,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,50,devis,D2026-043,statut,,statut vide (inconnu),a_verifier
+55,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,51,devis,D2026-044,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+56,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,51,devis,D2026-044,date_creation,2026-11-06 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+57,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,52,devis,D2026-045,taux_tva,,TVA absente,a_verifier
+58,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,52,devis,D2026-045,date_creation,26/03,date sans année : 2026 ajoutée,corrigee
+59,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,53,devis,D2026-046,taux_tva,,TVA absente,a_verifier
+60,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,53,devis,D2026-046,date_creation,22/03,date sans année : 2026 ajoutée,corrigee
+61,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,54,devis,D2026-047,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+62,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,55,devis,D2026-048,taux_tva,?,TVA inconnue (?),a_verifier
+63,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,55,devis,D2026-048,date_creation,31/10,date sans année : 2026 ajoutée,corrigee
+64,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,56,devis,D2026-049,statut,,statut vide (inconnu),a_verifier
+65,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,57,devis,D2026-050,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+66,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,58,devis,D2026-051,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+67,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,58,devis,D2026-051,date_creation,2026-01-12 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+68,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,59,devis,D2026-052,date_creation,2026-05-09 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+69,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,60,devis,D2026-053,taux_tva,?,TVA inconnue (?),a_verifier
+70,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,60,devis,D2026-053,statut,,statut vide (inconnu),a_verifier
+71,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,60,devis,D2026-053,date_creation,01/11,date sans année : 2026 ajoutée,corrigee
+72,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,62,devis,D2026-055,taux_tva,,TVA absente,a_verifier
+73,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,63,devis,D2026-056,date_creation,05/10,date sans année : 2026 ajoutée,corrigee
+74,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,66,devis,D2026-059,statut,,statut vide (inconnu),a_verifier
+75,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,68,devis,D2026-060,date_creation,26/07,date sans année : 2026 ajoutée,corrigee
+76,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,70,devis,D2026-062,statut,,statut vide (inconnu),a_verifier
+77,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,71,devis,D2026-063,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+78,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,71,devis,D2026-063,statut,,statut vide (inconnu),a_verifier
+79,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,72,devis,D2026-064,taux_tva,,TVA absente,a_verifier
+80,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,72,devis,D2026-064,date_creation,08/06,date sans année : 2026 ajoutée,corrigee
+81,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,73,devis,D2026-065,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+82,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,73,devis,D2026-065,nb_relances,relance=oui ; statut=relancé 2x,relances différentes entre la colonne et le statut (la colonne fait foi),a_verifier
+83,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,73,devis,D2026-065,date_creation,08/10,date sans année : 2026 ajoutée,corrigee
+84,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,74,devis,D2026-066,taux_tva,,TVA absente,a_verifier
+85,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,74,devis,D2026-066,date_creation,2026-07-12 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+86,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,75,devis,D2026-067,taux_tva,?,TVA inconnue (?),a_verifier
+87,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,76,devis,D2026-068,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+88,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,76,devis,D2026-068,date_creation,04/04,date sans année : 2026 ajoutée,corrigee
+89,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,77,devis,D2026-069,taux_tva,,TVA absente,a_verifier
+90,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,77,devis,D2026-069,date_creation,05/09,date sans année : 2026 ajoutée,corrigee
+91,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,78,devis,D2026-070,statut,,statut vide (inconnu),a_verifier
+92,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,78,devis,D2026-070,date_creation,20/08,date sans année : 2026 ajoutée,corrigee
+93,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,80,devis,D2026-072,statut,,statut vide (inconnu),a_verifier
+94,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,80,devis,D2026-072,date_creation,04/09,date sans année : 2026 ajoutée,corrigee
+95,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,81,devis,D2026-073,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+96,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,82,devis,D2026-074,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+97,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,82,devis,D2026-074,date_creation,30/04,date sans année : 2026 ajoutée,corrigee
+98,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,83,devis,D2026-075,taux_tva,?,TVA inconnue (?),a_verifier
+99,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,83,devis,D2026-075,statut,,statut vide (inconnu),a_verifier
+100,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,83,devis,D2026-075,date_creation,20/01,date sans année : 2026 ajoutée,corrigee
+101,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,84,devis,D2026-076,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+102,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,85,devis,D2026-077,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+103,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,85,devis,D2026-077,date_creation,02/02,date sans année : 2026 ajoutée,corrigee
+104,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,86,devis,D2026-078,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+105,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,86,devis,D2026-078,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+106,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,87,devis,D2026-079,date_creation,2026-03-04 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+107,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,88,devis,D2026-080,taux_tva,?,TVA inconnue (?),a_verifier
+108,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,89,devis,D2026-081,taux_tva,?,TVA inconnue (?),a_verifier
+109,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,89,devis,D2026-081,date_creation,12/02,date sans année : 2026 ajoutée,corrigee
+110,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,90,devis,D2026-082,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+111,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,90,devis,D2026-082,date_creation,04/07,date sans année : 2026 ajoutée,corrigee
+112,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,91,devis,D2026-083,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+113,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,93,devis,D2026-085,taux_tva,?,TVA inconnue (?),a_verifier
+114,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,95,devis,D2026-087,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+115,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,98,devis,D2026-090,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+116,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,98,devis,D2026-090,nb_relances,relance=x ; statut=relancé 2x,relances différentes entre la colonne et le statut (la colonne fait foi),a_verifier
+117,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,98,devis,D2026-090,date_creation,15/07,date sans année : 2026 ajoutée,corrigee
+118,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,101,devis,D2026-093,nb_relances,relancé 2x,relances lues dans le statut (colonne relance vide),corrigee
+119,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,102,devis,D2026-094,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+120,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,102,devis,D2026-094,date_creation,22/11,date sans année : 2026 ajoutée,corrigee
+121,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,103,devis,D2026-095,statut,,statut vide (inconnu),a_verifier
+122,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,103,devis,D2026-095,date_creation,23/01,date sans année : 2026 ajoutée,corrigee
+123,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,10,devis,D2026-008,remarque,a rappelé,"doublon possible : même client, objet et montant que D2026-089",a_verifier
+124,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,16,devis,D2026-014,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+125,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,19,devis,D2026-017,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+126,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,32,devis,D2026-028,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+127,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,36,devis,D2026-032,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+128,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,37,devis,D2026-033,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+129,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,43,devis,D2026-038,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+130,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,44,devis,D2026-039,remarque,doublon ?,"doublon ? signalé par Bruno : sa jumelle (ligne 45, marquée DOUBLON) a été supprimée",a_verifier
+131,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,60,devis,D2026-053,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+132,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,73,devis,D2026-065,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+133,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,76,devis,D2026-068,remarque,,"doublon possible : même client, objet et montant que D2026-094",a_verifier
+134,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,77,devis,D2026-069,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+135,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,78,devis,D2026-070,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+136,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,90,devis,D2026-082,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+137,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,91,devis,D2026-083,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+138,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,96,devis,D2026-088,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+139,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,97,devis,D2026-089,remarque,doublon ?,"doublon possible : même client, objet et montant que D2026-008 (remarque « doublon ? » de Bruno)",a_verifier
+140,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,102,devis,D2026-094,remarque,voir avec fournisseur,"doublon possible : même client, objet et montant que D2026-068",a_verifier
+141,planning poses 2026.xlsx,4,poses,2,heures_reelles,,heures réelles absentes,a_verifier
+142,planning poses 2026.xlsx,5,poses,3,heures_reelles,,heures réelles absentes,a_verifier
+143,planning poses 2026.xlsx,10,poses,8,heures_reelles,,heures réelles absentes,a_verifier
+144,planning poses 2026.xlsx,23,poses,21,heures_reelles,,heures réelles absentes,a_verifier
+145,planning poses 2026.xlsx,25,poses,23,heures_reelles,,heures réelles absentes,a_verifier
+146,planning poses 2026.xlsx,27,poses,25,heures_reelles,,heures réelles absentes,a_verifier
+147,planning poses 2026.xlsx,28,poses,26,heures_reelles,,heures réelles absentes,a_verifier
+148,planning poses 2026.xlsx,30,poses,28,heures_reelles,,heures réelles absentes,a_verifier
+149,planning poses 2026.xlsx,32,poses,30,heures_reelles,,heures réelles absentes,a_verifier
+150,planning poses 2026.xlsx,34,poses,32,heures_reelles,,heures réelles absentes,a_verifier
+151,planning poses 2026.xlsx,58,poses,56,heures_reelles,,heures réelles absentes,a_verifier
+152,planning poses 2026.xlsx,65,poses,63,heures_reelles,,heures réelles absentes,a_verifier
+153,planning poses 2026.xlsx,67,poses,65,heures_reelles,,heures réelles absentes,a_verifier
+154,planning poses 2026.xlsx,78,poses,76,heures_reelles,,heures réelles absentes,a_verifier
+155,planning poses 2026.xlsx,79,poses,77,heures_reelles,,heures réelles absentes,a_verifier
+156,planning poses 2026.xlsx,88,poses,86,heures_reelles,,heures réelles absentes,a_verifier
+157,planning poses 2026.xlsx,97,poses,95,heures_reelles,,heures réelles absentes,a_verifier
+158,planning poses 2026.xlsx,11,poses,9,equipe,Bruno,"poseur sur deux chantiers le même jour : Bruno le 2026-01-26, aussi pose 10",a_verifier
+159,planning poses 2026.xlsx,12,poses,10,equipe,Bruno,"poseur sur deux chantiers le même jour : Bruno le 2026-01-26, aussi pose 9",a_verifier
+160,planning poses 2026.xlsx,18,poses,16,equipe,Kevin,"poseur sur deux chantiers le même jour : Kevin le 2026-02-17, aussi pose 17",a_verifier
+161,planning poses 2026.xlsx,19,poses,17,equipe,Kevin,"poseur sur deux chantiers le même jour : Kevin le 2026-02-17, aussi pose 16",a_verifier
+162,planning poses 2026.xlsx,24,poses,22,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-03-02, aussi pose 23",a_verifier
+163,planning poses 2026.xlsx,25,poses,23,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-03-02, aussi pose 22",a_verifier
+164,planning poses 2026.xlsx,28,poses,26,equipe,Kevin,"poseur sur deux chantiers le même jour : Kevin le 2026-03-17, aussi pose 27",a_verifier
+165,planning poses 2026.xlsx,29,poses,27,equipe,Kevin,"poseur sur deux chantiers le même jour : Kevin le 2026-03-17, aussi pose 26",a_verifier
+166,planning poses 2026.xlsx,47,poses,45,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-05-15, aussi pose 46",a_verifier
+167,planning poses 2026.xlsx,48,poses,46,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-05-15, aussi pose 45",a_verifier
+168,planning poses 2026.xlsx,81,poses,79,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-08-18, aussi pose 81",a_verifier
+169,planning poses 2026.xlsx,83,poses,81,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-08-18, aussi pose 79",a_verifier
+170,export_compta_2026_cabinet.csv,4,ecritures_compta,FA2284,debit,"Debit=3503,91 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+171,export_compta_2026_cabinet.csv,8,ecritures_compta,FA7227,debit,"Debit=3932,08 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+172,export_compta_2026_cabinet.csv,11,ecritures_compta,REL9,debit,"Debit=896,36 ; Credit=896,36",débit et crédit remplis sur la même écriture (même montant),a_verifier
+173,export_compta_2026_cabinet.csv,15,ecritures_compta,FA4977,debit,"Debit=3771,19 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+174,export_compta_2026_cabinet.csv,27,ecritures_compta,FA1440,debit,"Debit=5362,67 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+175,export_compta_2026_cabinet.csv,33,ecritures_compta,REL31,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+176,export_compta_2026_cabinet.csv,33,ecritures_compta,REL31,credit,"Debit= ; Credit=6338,58","banque, sens inhabituel : VIR CLIENT au crédit, attendu au débit",a_verifier
+177,export_compta_2026_cabinet.csv,35,ecritures_compta,REL33,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+178,export_compta_2026_cabinet.csv,37,ecritures_compta,FA9499,debit,"Debit=2387,95 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+179,export_compta_2026_cabinet.csv,45,ecritures_compta,FA9454,debit,"Debit=8374,91 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+180,export_compta_2026_cabinet.csv,48,ecritures_compta,REL46,debit,"Debit=6657,50 ; Credit=6657,50",débit et crédit remplis sur la même écriture (même montant),a_verifier
+181,export_compta_2026_cabinet.csv,51,ecritures_compta,REL49,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+182,export_compta_2026_cabinet.csv,51,ecritures_compta,REL49,credit,"Debit= ; Credit=2420,19","banque, sens inhabituel : VIR CLIENT au crédit, attendu au débit",a_verifier
+183,export_compta_2026_cabinet.csv,53,ecritures_compta,FA5873,debit,"Debit=1618,95 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+184,export_compta_2026_cabinet.csv,60,ecritures_compta,REL58,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+185,export_compta_2026_cabinet.csv,63,ecritures_compta,FA9115,debit,"Debit=1580,42 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+186,export_compta_2026_cabinet.csv,66,ecritures_compta,REL64,debit,"Debit=993,55 ; Credit=","banque, sens inhabituel : LOYER ATELIER au débit, attendu au crédit",a_verifier
+187,export_compta_2026_cabinet.csv,67,ecritures_compta,REL65,debit,"Debit=2424,31 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+188,export_compta_2026_cabinet.csv,68,ecritures_compta,FA6744,debit,"Debit=1952,11 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+189,export_compta_2026_cabinet.csv,70,ecritures_compta,FA9720,debit,"Debit=7264,53 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+190,export_compta_2026_cabinet.csv,71,ecritures_compta,REL69,debit,"Debit=1581,93 ; Credit=1581,93",débit et crédit remplis sur la même écriture (même montant),a_verifier
+191,export_compta_2026_cabinet.csv,74,ecritures_compta,REL72,debit,"Debit=6425,64 ; Credit=6425,64",débit et crédit remplis sur la même écriture (même montant),a_verifier
+192,export_compta_2026_cabinet.csv,76,ecritures_compta,REL74,debit,"Debit=5731,96 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+193,export_compta_2026_cabinet.csv,77,ecritures_compta,FA1040,debit,"Debit=4135,89 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+194,export_compta_2026_cabinet.csv,81,ecritures_compta,FA1752,debit,"Debit=8055,86 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+195,export_compta_2026_cabinet.csv,82,ecritures_compta,REL80,debit,"Debit=225,23 ; Credit=225,23",débit et crédit remplis sur la même écriture (même montant),a_verifier
+196,export_compta_2026_cabinet.csv,85,ecritures_compta,FA1848,debit,"Debit=6007,42 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+197,export_compta_2026_cabinet.csv,86,ecritures_compta,FA8032,debit,"Debit=6555,82 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+198,export_compta_2026_cabinet.csv,89,ecritures_compta,REL87,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+199,export_compta_2026_cabinet.csv,93,ecritures_compta,FA8210,debit,"Debit=155,59 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+200,export_compta_2026_cabinet.csv,98,ecritures_compta,FA5668,debit,"Debit=2293,65 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+201,export_compta_2026_cabinet.csv,100,ecritures_compta,REL98,debit,"Debit=566,76 ; Credit=566,76",débit et crédit remplis sur la même écriture (même montant),a_verifier
+202,export_compta_2026_cabinet.csv,109,ecritures_compta,FA2083,debit,"Debit=2994,61 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+203,export_compta_2026_cabinet.csv,110,ecritures_compta,REL108,debit,"Debit=6591,23 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+204,export_compta_2026_cabinet.csv,113,ecritures_compta,REL111,debit,"Debit=4693,63 ; Credit=4693,63",débit et crédit remplis sur la même écriture (même montant),a_verifier
+205,export_compta_2026_cabinet.csv,119,ecritures_compta,REL117,debit,"Debit=102,91 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+206,export_compta_2026_cabinet.csv,122,ecritures_compta,FA5444,debit,"Debit=3793,01 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+207,export_compta_2026_cabinet.csv,124,ecritures_compta,REL122,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+208,export_compta_2026_cabinet.csv,127,ecritures_compta,FA9083,debit,"Debit=4218,23 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+209,export_compta_2026_cabinet.csv,130,ecritures_compta,FA2703,debit,"Debit=7653,13 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+210,export_compta_2026_cabinet.csv,132,ecritures_compta,FA7102,debit,"Debit=8083,80 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+211,export_compta_2026_cabinet.csv,133,ecritures_compta,FA7461,debit,"Debit=5260,47 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+212,export_compta_2026_cabinet.csv,135,ecritures_compta,REL133,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+213,export_compta_2026_cabinet.csv,146,ecritures_compta,REL144,debit,"Debit=7486,92 ; Credit=","banque, sens inhabituel : LOYER ATELIER au débit, attendu au crédit",a_verifier
+214,export_compta_2026_cabinet.csv,150,ecritures_compta,REL148,debit,"Debit=8153,30 ; Credit=","banque, sens inhabituel : URSSAF au débit, attendu au crédit",a_verifier
+215,export_compta_2026_cabinet.csv,156,ecritures_compta,FA9614,debit,"Debit=3819,57 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+216,export_compta_2026_cabinet.csv,157,ecritures_compta,REL155,debit,"Debit=7170,03 ; Credit=","banque, sens inhabituel : FRAIS BANCAIRES au débit, attendu au crédit",a_verifier
+217,export_compta_2026_cabinet.csv,162,ecritures_compta,REL160,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+218,export_compta_2026_cabinet.csv,162,ecritures_compta,REL160,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+219,export_compta_2026_cabinet.csv,163,ecritures_compta,REL161,debit,"Debit=8422,04 ; Credit=","banque, sens inhabituel : LOYER ATELIER au débit, attendu au crédit",a_verifier
+220,export_compta_2026_cabinet.csv,165,ecritures_compta,FA4084,debit,"Debit=8532,22 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+221,export_compta_2026_cabinet.csv,168,ecritures_compta,FA3137,debit,"Debit=3039,07 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+222,export_compta_2026_cabinet.csv,169,ecritures_compta,REL167,debit,"Debit=8275,52 ; Credit=8275,52",débit et crédit remplis sur la même écriture (même montant),a_verifier
+223,export_compta_2026_cabinet.csv,172,ecritures_compta,FA8157,debit,"Debit=8784,68 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+224,export_compta_2026_cabinet.csv,173,ecritures_compta,REL171,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+225,export_compta_2026_cabinet.csv,176,ecritures_compta,REL174,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+226,export_compta_2026_cabinet.csv,178,ecritures_compta,REL176,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+227,export_compta_2026_cabinet.csv,181,ecritures_compta,REL179,debit,"Debit=6614,65 ; Credit=6614,65",débit et crédit remplis sur la même écriture (même montant),a_verifier
+228,export_compta_2026_cabinet.csv,182,ecritures_compta,REL180,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+229,export_compta_2026_cabinet.csv,182,ecritures_compta,REL180,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+230,export_compta_2026_cabinet.csv,186,ecritures_compta,REL184,debit,"Debit=8481,16 ; Credit=","banque, sens inhabituel : URSSAF au débit, attendu au crédit",a_verifier
+231,export_compta_2026_cabinet.csv,189,ecritures_compta,REL187,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+232,export_compta_2026_cabinet.csv,201,ecritures_compta,REL199,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+233,export_compta_2026_cabinet.csv,203,ecritures_compta,REL201,debit,"Debit=3601,65 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+234,export_compta_2026_cabinet.csv,205,ecritures_compta,REL203,debit,"Debit=8751,71 ; Credit=8751,71",débit et crédit remplis sur la même écriture (même montant),a_verifier
+235,export_compta_2026_cabinet.csv,207,ecritures_compta,FA6343,debit,"Debit=856,28 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+236,export_compta_2026_cabinet.csv,210,ecritures_compta,FA2641,debit,"Debit=5134,02 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+237,export_compta_2026_cabinet.csv,220,ecritures_compta,REL218,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+238,export_compta_2026_cabinet.csv,220,ecritures_compta,REL218,credit,"Debit= ; Credit=7815,33","banque, sens inhabituel : VIR CLIENT au crédit, attendu au débit",a_verifier
+239,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,4,chantiers,CHA-004,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+240,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,8,chantiers,CHA-054,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+241,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,22,chantiers,CHA-064,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+242,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,27,chantiers,CHA-017,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+243,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,46,chantiers,CHA-030,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+244,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,49,chantiers,CHA-012,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+245,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,55,chantiers,CHA-003,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+246,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,86,chantiers,CHA-008,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+247,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,94,chantiers,CHA-019,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee

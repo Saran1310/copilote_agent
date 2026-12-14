@@ -3,7 +3,8 @@ Une appli web qui aide Bruno, menuisier, à faire ses devis plus vite et à retr
 
 ## Pipeline données (axe Données & SQL)
 
-Nettoie les fichiers bruts de `data/raw/` (jamais modifiés) et produit une base SQLite.
+Nettoie les fichiers bruts de `data/raw/` (jamais modifiés) et produit une base conforme
+au contrat du groupe (section 2).
 
 ```bash
 pip install -r requirements.txt
@@ -13,18 +14,14 @@ python -m pytest                 # tests
 
 Sorties dans `data/clean/` :
 
-- `ateliers_michel.db` : base SQLite (schéma : `db/schema.sql`, compatible PostgreSQL) ;
+- `ateliers_michel.db` : base SQLite locale, non commitée (schéma : `db/schema.sql`, en syntaxe
+  PostgreSQL ; pour SQLite, le pipeline remplace seulement `SERIAL PRIMARY KEY` par `INTEGER PRIMARY KEY`) ;
 - un CSV par table (UTF-8, séparateur `,`, décimales `.`, dates ISO) ;
-- `rapport_qualite.md` : corrections, doublons et cas à trancher à la main.
+- `rapport_qualite.md` : règles appliquées, doublons, anomalies à vérifier.
 
-Pour les devis, utiliser la vue `v_devis`, qui exclut les doublons. Chaque valeur
-normalisée a sa valeur brute à côté (colonnes `*_source`) ; la table `anomalies`
-trace chaque correction.
-
-**Rattacher les fournisseurs** : remplir la colonne `fournisseur` de
-`data/manual/fournisseur_alias.csv` (séparateur `;`) avec le nom exact d'un fournisseur
-du référentiel, puis relancer le pipeline. Ce fichier est créé au premier lancement ;
-les lignes déjà remplies ne sont jamais écrasées.
+Chaque valeur nettoyée garde sa valeur brute dans `<colonne>_source`. La table `anomalies`
+trace les valeurs non nettoyées (`a_verifier`), corrigées par hypothèse (`corrigee`) et les
+lignes écartées (`ignoree`).
 
 Chaque source peut aussi être lancée seule pour contrôle :
 `python -m src.ingest.devis` (ou `poses`, `compta`, `referentiel`).
