@@ -27,7 +27,8 @@ Les données qui bougent tous les jours et qu'on additionne vont en SQL. Celles 
 | Factures fournisseurs et leurs lignes | SQL | factures scannées JPG (OCR) |
 | Écritures comptables | SQL | export compta CSV (format FEC, latin-1) |
 | Correspondance des références | SQL | onglet « tarifs perso » du suivi, factures |
-| Produits | graphe | référentiel Excel, onglet `Grille_Tarifs_Fournisseurs` (14 produits) |
+| Anomalies de nettoyage | SQL | produit par les scripts de P1 |
+| Produits | graphe | référentiel Excel, onglet `Grille_Tarifs_Fournisseurs` (14 produits), et onglet « tarifs perso » du suivi (8 produits de Bruno), en CSV propres fournis par P1 |
 | Fournisseurs | graphe | référentiel Excel (6 noms) |
 | Règles RGE, TVA et majorations | graphe | référentiel Excel, onglet `Regles_RGE_2026` (9 règles) |
 | Accords fournisseurs | graphe | référentiel Excel, onglet `Accords_Fournisseurs` (5 accords) |
@@ -41,7 +42,7 @@ Format des fichiers sources :
 - Référentiel : les montants sont des textes (`"1 470,00 €"`), les temps aussi (`"2,5 h"`) : à convertir au chargement.
 - Les références produits du référentiel ne sont pas régulières (pas de n° 11, `PVC-OSCILLO-015` à 3 chiffres) : les reprendre telles quelles.
 
-Le référentiel et les fichiers de Bruno ne décrivent pas le même catalogue. Le référentiel liste 14 produits (`KL-FEN-ALU-01`…) chez K-Line, Deceuninck, Bubendorff, Somfy / Bubendorff, Millet et l'atelier lui-même. Le suivi, les vieux devis, les factures et le planning utilisent 8 produits (`FEN-PVC-2V`, `BAIE-ALU-240`…) chez FenêtrAlu, Kpro, Menuiz'Ouest, Point P et Leroy, avec des références écrites de plusieurs façons (`FENPVC2V`, `FEN BOIS 2V`, `PF PVC`). La table `produits_alias` (§2) fait le lien. Le lien entre Kpro et K-Line n'est pas prouvé (le suivi note « accord Kpro ? ») : on ne le suppose pas.
+Le référentiel et les fichiers de Bruno ne décrivent pas le même catalogue. Le référentiel liste 14 produits (`KL-FEN-ALU-01`…) chez K-Line, Deceuninck, Bubendorff, Somfy / Bubendorff, Millet et l'atelier lui-même. Le suivi, les vieux devis, les factures et le planning utilisent 8 produits (`FEN-PVC-2V`, `BAIE-ALU-240`…) chez FenêtrAlu, Kpro, Menuiz'Ouest, Point P et Leroy, avec des références écrites de plusieurs façons (`FENPVC2V`, `FEN BOIS 2V`, `PF PVC`). Les 8 produits de Bruno entrent aussi dans le graphe (voir §3), et la table `produits_alias` (§2) relie leurs différentes écritures à une seule réf. Le lien entre Kpro et K-Line n'est pas prouvé (le suivi note « accord Kpro ? ») : on ne le suppose pas.
 
 Les deux bases se rejoignent par ces clés :
 
@@ -55,6 +56,8 @@ Pour les chiffres, c'est le SQL qui fait foi. Pour les prix catalogue, les remis
 ## 2. Modèle SQL (P1)
 
 Base : PostgreSQL (SQLite accepté en local). Noms en `snake_case`, montants en `NUMERIC(10,2)`, dates en `DATE` ou `TIMESTAMP`.
+
+Quand une colonne est nettoyée à partir d'une valeur brute (statut, TVA, date, montant, nom du client, numéro de devis), on garde aussi la valeur brute dans une colonne `<nom>_source` en TEXT (ex. `statut_source = "relancé 2x"`). Les tableaux ci-dessous ne répètent pas ces colonnes.
 
 ### `clients`
 
@@ -90,9 +93,9 @@ Base : PostgreSQL (SQLite accepté en local). Noms en `snake_case`, montants en 
 | id | TEXT PK | normalisé au format `D2026-001` |
 | numero_origine | TEXT | numéro tel qu'écrit par Bruno (`D2`, `2026/7`, `DV90`…) |
 | chantier_id | TEXT FK → chantiers | |
-| statut | TEXT | nullable ; `brouillon`, `a_valider`, `envoye`, `signe`, `refuse` |
+| statut | TEXT | `brouillon`, `a_valider`, `envoye`, `signe`, `refuse` ou `inconnu` (statut vide dans le suivi) |
 | date_creation | DATE | |
-| date_envoi | DATE | nullable ; remplie quand le devis passe à `envoye` ; sert à l'alerte « sans réponse » |
+| date_envoi | DATE | nullable ; remplie quand le devis passe à `envoye` ; pour l'historique, = date du devis (le suivi n'a pas de date d'envoi) ; sert à l'alerte « sans réponse » |
 | date_reponse | DATE | nullable |
 | nb_relances | INTEGER | nullable ; colonne « relance » du suivi |
 | taux_tva | NUMERIC(4,2) | nullable ; le suivi donne un seul taux par devis |
@@ -110,7 +113,7 @@ Reprise du suivi des devis (`SUIVI DEVIS 2026 v3 FINAL (2).xlsx`, onglet `suivi 
   - `envoyé`, `relancé 2x`, `en attente` → `envoye`
   - `perdu` → `refuse`
   - `à refaire` → `brouillon`
-  - vide → nul
+  - vide → `inconnu`
 - TVA : `5,5 RGE`, `5,5`, `5.5%` → 5.5 ; `10`, `10%` → 10 ; `20` → 20 ; `?` et vide → nul.
 - Relance : `2` → 2 ; `oui`, `x` → 1 ; vide → nul.
 - Dates en plusieurs formats (`28/11`, `17-10-26`, `17/02/2026`, date Excel), parfois sans année : 2026 par défaut.
@@ -125,7 +128,7 @@ Reprise du suivi des devis (`SUIVI DEVIS 2026 v3 FINAL (2).xlsx`, onglet `suivi 
 | id | SERIAL PK | |
 | devis_id | TEXT FK → devis | |
 | type_ligne | TEXT | `produit` ou `pose` |
-| produit_ref | TEXT | nullable ; = `Produit.ref` du graphe ; nul pour la pose et pour l'historique sans correspondance |
+| produit_ref | TEXT | nullable ; = `Produit.ref` du graphe ; nul pour la pose ou une désignation non reconnue |
 | designation | TEXT | |
 | quantite | NUMERIC(10,2) | |
 | unite | TEXT | `u` (toutes les données sont à l'unité) ; `h` pour une ligne de pose |
@@ -143,7 +146,7 @@ Les vieux devis PDF ont une ligne « Pose et dépose » (780 € ou 1 200 €), 
 |---|---|---|
 | alias | TEXT PK | référence ou désignation telle qu'écrite (`FEN-PVC-2V`, `FENPVC2V`, `Fenêtre PVC 2 vantaux`) |
 | source | TEXT | `tarifs_perso`, `facture`, `suivi`, `devis_pdf` |
-| produit_ref | TEXT | nullable ; = `Produit.ref` du graphe si un équivalent est validé par le groupe |
+| produit_ref | TEXT | = `Produit.ref` du graphe : la réf de Bruno (`FEN-PVC-2V`…) pour ses produits |
 | prix_achat_ht, prix_vente_ht | NUMERIC(10,2) | nullable ; prix de l'onglet « tarifs perso » |
 
 ### `poses`
@@ -160,6 +163,8 @@ Les vieux devis PDF ont une ligne « Pose et dépose » (780 € ou 1 200 €), 
 | heures_prevues | NUMERIC(5,2) | |
 | heures_reelles | NUMERIC(5,2) | nullable |
 | note | TEXT | nullable |
+
+Sert à une alerte bonus « heures dépassées » (heures réelles au-dessus des heures prévues).
 
 ### `factures` (fournisseurs)
 
@@ -200,7 +205,23 @@ Colonnes sources : `JournalCode;EcritureDate;CompteNum;CompteLib;PieceRef;Ecritu
 | debit, credit | NUMERIC(10,2) | |
 | devis_id | TEXT | nullable ; la compta ne connaît pas les devis : rapprochement seulement par client (dans le libellé) et montant |
 
-À noter par P1 dans le README : les lignes qu'on n'a pas pu nettoyer, et pourquoi. Déjà repérés : statuts vides, TVA `?`, doublons, dates sans année ; en compta, des écritures de banque avec le même montant au débit et au crédit, des « avoirs » fournisseurs passés au débit comme des achats, et des « VIR CLIENT ? » sans client.
+### `anomalies`
+
+Une ligne par valeur qu'on n'a pas pu nettoyer ou qu'on a corrigée par hypothèse.
+
+| Colonne | Type | Note |
+|---|---|---|
+| id | SERIAL PK | |
+| fichier_source | TEXT | ex. `SUIVI DEVIS 2026 v3 FINAL (2).xlsx` |
+| ligne_source | INTEGER | numéro de ligne dans le fichier |
+| table_cible | TEXT | ex. `devis` |
+| id_cible | TEXT | nullable ; ex. `D2026-034` |
+| champ | TEXT | ex. `taux_tva` |
+| valeur_brute | TEXT | |
+| probleme | TEXT | ex. `TVA inconnue (?)`, `doublon`, `date sans année` |
+| action | TEXT | `ignoree`, `corrigee`, `a_verifier` |
+
+P1 résume cette table dans le README. Déjà repérés : statuts vides, TVA `?`, doublons, dates sans année ; en compta, des écritures de banque avec le même montant au débit et au crédit, des « avoirs » fournisseurs passés au débit comme des achats, et des « VIR CLIENT ? » sans client.
 
 ## 3. Modèle du graphe (P2, avec P3 pour le RAG)
 
@@ -208,7 +229,7 @@ Colonnes sources : `JournalCode;EcritureDate;CompteNum;CompteLib;PieceRef;Ecritu
 
 | Label | Propriétés principales |
 |---|---|
-| `Produit` | `ref` (clé, = `Ref_Produit`), `nom` (= `Designation`), `categorie` (= `Categorie` : Fenêtres Alu, Fenêtres PVC, Fenêtres Bois, Baies Vitrées, Portes d'entrée, Volets Roulants, Agencement sur mesure), `dimensions_standard`, `prix_achat_ht`, `coef_marge`, `prix_vente_ht`, `temps_pose_h`, `taux_horaire_pose_ht`, `coef_thermique` (= `Coef_Uw_Thermique` : Uw pour fenêtres et baies, Ud pour portes, Delta R pour volets, vide pour l'agencement), `source` (= `Source_Catalogue`). L'éligibilité RGE est calculée par le code à partir des règles, elle n'est pas stockée. |
+| `Produit` | `ref` (clé, = `Ref_Produit`), `nom` (= `Designation`), `categorie` (= `Categorie` : Fenêtres Alu, Fenêtres PVC, Fenêtres Bois, Baies Vitrées, Portes d'entrée, Volets Roulants, Agencement sur mesure), `dimensions_standard`, `prix_achat_ht`, `coef_marge`, `prix_vente_ht`, `temps_pose_h`, `taux_horaire_pose_ht`, `coef_thermique` (= `Coef_Uw_Thermique` : Uw pour fenêtres et baies, Ud pour portes, Delta R pour volets, vide pour l'agencement), `source` (= `Source_Catalogue`), `catalogue` (`referentiel` ou `bruno`). Les produits `bruno` n'ont que `ref`, `nom`, `prix_achat_ht`, `prix_vente_ht` et leur fournisseur (FenêtrAlu, Kpro, Menuiz'Ouest) ; le reste est vide. L'éligibilité RGE est calculée par le code à partir des règles, elle n'est pas stockée. |
 | `Fournisseur` | `id` (clé, fabriqué : `KLINE`, `DECEUNINCK`…), `nom` |
 | `Regle` | `id` (clé, = `Code_Regle`, ex. `RGE-FEN-01`), `type` (`RGE`, `TVA` ou `MAJORATION`), `libelle` (= `Categorie_Regle`), `condition` (= `Condition_Declenchement`, texte lisible), `seuil` (= `Seuil_Technique_Uw`), `taux_tva`, `majoration_pct`, `mention_obligatoire` (= `Mention_Obligatoire_Devis`), `source` (= `Source_Reglementaire`), `age_min_logement` (en années, ex. `2`) et `travaux_energetiques` (`true` ou `false`), ces deux derniers remplis par P2 à partir de la condition. Le code compare `age_min_logement`, `travaux_energetiques` et `seuil` au chantier et au produit ; `condition` sert seulement à l'affichage et au RAG. |
 | `Accord` | `id` (clé, fabriqué : `ACC-KLINE`), `actif` (= `Accord_Actif`), `remise_pct` (= `Remise_Negociee_Pct`), `date_fin` (= `Date_Fin_Accord`), `note`. Pas de date de début ni de conditions dans les données. (Si l'option nœud est retenue, voir §5.) |
@@ -228,6 +249,7 @@ Particularités du référentiel :
 | `ACCORDE` | `(Fournisseur)-[:ACCORDE]->(Accord)` ; un accord couvre tous les produits du fournisseur |
 | `S_APPLIQUE_A` | `(Regle)-[:S_APPLIQUE_A]->(Produit)` |
 | `DECRIT` | `(Chunk)-[:DECRIT]->(Produit | Regle | Accord)`, pour que le RAG cite un nœud précis |
+| `EQUIVALENT_A` | `(Produit {catalogue: "bruno"})-[:EQUIVALENT_A]->(Produit {catalogue: "referentiel"})`, seulement quand l'équivalent est évident |
 | `A_ACHETE` | `(Client)-[:A_ACHETE]->(Produit)`, optionnelle |
 
 ### Requêtes que P2 fournit à P3 et P4
@@ -466,7 +488,7 @@ La colonne « Décision » se remplit en réunion.
 |---|---|---|---|---|
 | Accord fournisseur dans le graphe | nœud `Accord` ou relation `PROPOSE` entre fournisseur et produit | Nœud. Un accord a une date de fin, une remise et un état actif ou non, fait l'objet d'alertes et doit pouvoir être cité par le RAG avec un identifiant. | P2, P3 | |
 | À quoi sert la remise d'accord | baisse le prix d'achat de Bruno, ou baisse le prix vendu au client | Prix d'achat : c'est une remise négociée avec le fournisseur. Le prix client reste `prix_vente_ht` et la remise sert à calculer la marge. L'exemple du pré-devis l'applique encore au client, à corriger selon la décision. | P2, P3, P4 | |
-| Correspondance entre les deux catalogues | relier les 8 produits de Bruno aux 14 du référentiel, ou les garder séparés | Les relier seulement quand l'équivalent est évident (même type, même matériau), dans `produits_alias`, et écrire les autres comme limite dans le README. | P1, P2 | |
+| Produits de Bruno face au référentiel | mettre les 8 produits de Bruno dans le graphe, ou seulement une table de correspondance vers les 14 du référentiel | Les mettre dans le graphe (`catalogue: "bruno"`), pour que chaque `produit_ref` des devis existe dans le graphe sans forcer d'équivalence. Ajouter `EQUIVALENT_A` seulement quand c'est évident (même type, même matériau). Les nouveaux pré-devis utilisent le référentiel. | P1, P2 | |
 | Format des montants | nombres ou chaînes décimales | Chaînes décimales (`"550.75"`), pour éviter les erreurs d'arrondi des flottants entre Python, JSON et JavaScript. Le back calcule tous les totaux en `Decimal`, le front ne fait qu'afficher. | P1, P4, Saran | |
 | Fournisseur du LLM | Claude ou celui de l'école | Claude par défaut, derrière une seule fonction d'appel choisie par variable d'environnement (`LLM_PROVIDER`). Si l'école fournit un modèle, il suffit de changer la variable. | P3, P4 | |
 | Base graphe | Neo4j ou une alternative | Neo4j (AuraDB Free pour la mise en ligne) : l'index vectoriel intégré évite une deuxième base pour le RAG. | P2, P3 | |
