@@ -5,7 +5,7 @@ Les sorties vont dans un dossier temporaire : data/clean n'est pas touché.
 
 import re
 import sqlite3
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
@@ -52,7 +52,7 @@ def test_schema_postgresql_adapte_seulement_par_les_traductions():
         attendu = attendu.replace(postgres, sqlite)
     adapte = run_all.schema_sqlite()
     assert adapte == attendu
-    assert "SERIAL" not in adapte and "CURRENT_DATE" not in adapte and "INTERVAL" not in adapte
+    assert "SERIAL" not in adapte and "now()" not in adapte and "INTERVAL" not in adapte
 
 
 def test_identifiants_texte(con):
@@ -329,3 +329,36 @@ def test_pdf_incoherences(con):
 def test_pdf_empreintes_dans_le_rapport(sortie):
     texte = (sortie["db"].parent / "rapport_qualite.md").read_text(encoding="utf-8")
     assert texte.count("04-Devis-anciens/devis_") == 5
+
+
+def _vue_a_l_instant(instant_utc: str) -> sqlite3.Connection:
+    """Base vide dont les vues voient « maintenant » = instant_utc (comme 'now', qui est en UTC)."""
+    schema = run_all.schema_sqlite()
+    assert schema.count("date('now', 'localtime'") == 2
+    base = sqlite3.connect(":memory:")
+    base.executescript(schema.replace("date('now', 'localtime'", f"date('{instant_utc}', 'localtime'"))
+    return base
+
+
+@pytest.mark.parametrize("instant_utc", ["2026-12-14 22:59:59", "2026-12-14 23:00:00", "2026-12-14 23:30:00",
+                                         "2026-12-15 00:00:00", "2026-12-15 00:30:00"])
+def test_devis_sans_reponse_autour_de_minuit(instant_utc):
+    """La vue compte les jours à l'heure locale, comme date.today() côté Python."""
+    instant = datetime.fromisoformat(instant_utc).replace(tzinfo=timezone.utc)
+    jour_local = instant.astimezone().date()
+    base = _vue_a_l_instant(instant_utc)
+    for id_, jours in [("D15", 15), ("D14", 14)]:
+        envoi = (jour_local - timedelta(days=jours)).isoformat()
+        base.execute("INSERT INTO devis (id, numero_origine, statut, date_envoi) VALUES (?, ?, 'envoye', ?)",
+                     (id_, id_, envoi))
+    assert base.execute("SELECT id, jours_sans_reponse FROM v_devis_sans_reponse").fetchall() == [("D15", 15)]
+
+
+@pytest.mark.skipif(datetime(2026, 12, 14, 23, 30, tzinfo=timezone.utc).astimezone().date() != date(2026, 12, 15),
+                    reason="la machine n'est pas à l'heure de Paris (UTC+1 en décembre)")
+def test_devis_sans_reponse_apres_minuit_a_paris():
+    """23 h 30 UTC = 0 h 30 à Paris le lendemain : un devis du 30/11 a 15 jours, pas 14."""
+    base = _vue_a_l_instant("2026-12-14 23:30:00")
+    base.execute("INSERT INTO devis (id, numero_origine, statut, date_envoi) "
+                 "VALUES ('D1', 'D1', 'envoye', '2026-11-30')")
+    assert base.execute("SELECT id, jours_sans_reponse FROM v_devis_sans_reponse").fetchall() == [("D1", 15)]

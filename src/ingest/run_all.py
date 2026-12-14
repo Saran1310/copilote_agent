@@ -37,8 +37,11 @@ REMARQUE_ETAGE = "etage sans asc"  # « 3e étage sans asc. » -> règle MAJ-CHN
 # db/schema.sql est en syntaxe PostgreSQL ; seules adaptations pour SQLite, appliquées telles quelles.
 TRADUCTIONS_SQLITE = {
     "SERIAL PRIMARY KEY": "INTEGER PRIMARY KEY",
-    "CURRENT_DATE - INTERVAL '15 days'": "date('now', '-15 days')",
-    "(CURRENT_DATE - date_envoi)": "CAST(julianday(date('now')) - julianday(date_envoi) AS INTEGER)",
+    # Date du jour à l'heure de Paris : SQLite n'a pas de fuseaux nommés, 'localtime' prend
+    # celui de la machine (Europe/Paris pour l'équipe).
+    "(now() AT TIME ZONE 'Europe/Paris')::date - INTERVAL '15 days'": "date('now', 'localtime', '-15 days')",
+    "((now() AT TIME ZONE 'Europe/Paris')::date - d.date_envoi)":
+        "CAST(julianday(date('now', 'localtime')) - julianday(d.date_envoi) AS INTEGER)",
 }
 
 
