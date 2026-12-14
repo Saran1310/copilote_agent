@@ -224,3 +224,6 @@ __marimo__/
 
 __MACOSX/
 .DS_Store
+
+*.db
+.pytest_cache/
