@@ -33,9 +33,22 @@ REMARQUE_ETAGE = "etage sans asc"  # « 3e étage sans asc. » -> règle MAJ-CHN
 # Schéma
 # ---------------------------------------------------------------------------
 
+# db/schema.sql est en syntaxe PostgreSQL ; seules adaptations pour SQLite, appliquées telles quelles.
+TRADUCTIONS_SQLITE = {
+    "SERIAL PRIMARY KEY": "INTEGER PRIMARY KEY",
+    "CURRENT_DATE - INTERVAL '15 days'": "date('now', '-15 days')",
+    "(CURRENT_DATE - date_envoi)": "CAST(julianday(date('now')) - julianday(date_envoi) AS INTEGER)",
+}
+
+
 def schema_sqlite() -> str:
-    """db/schema.sql est en syntaxe PostgreSQL ; seule adaptation pour SQLite : SERIAL."""
-    return SCHEMA_PATH.read_text(encoding="utf-8").replace("SERIAL PRIMARY KEY", "INTEGER PRIMARY KEY")
+    """Le schéma PostgreSQL avec les seules traductions de TRADUCTIONS_SQLITE."""
+    texte = SCHEMA_PATH.read_text(encoding="utf-8")
+    for postgres, sqlite in TRADUCTIONS_SQLITE.items():
+        if postgres not in texte:
+            raise ValueError(f"schema.sql ne contient plus « {postgres} » : traduction SQLite à revoir")
+        texte = texte.replace(postgres, sqlite)
+    return texte
 
 
 # ---------------------------------------------------------------------------

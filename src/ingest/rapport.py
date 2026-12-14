@@ -132,6 +132,11 @@ def _par_action(anomalies: pd.DataFrame, action: str, numero: int, detail: bool)
     return sortie
 
 
+def _euros(montant) -> str:
+    """Montant au format français : 210 450,00 (espace fine insécable)."""
+    return f"{(montant or 0):,.2f}".replace(",", "\u202f").replace(".", ",")
+
+
 def _signaux(con) -> list[str]:
     def valeur(requete):
         return con.execute(requete).fetchone()[0]
@@ -142,13 +147,18 @@ def _signaux(con) -> list[str]:
     depasse_25 = valeur("SELECT COUNT(*) FROM poses WHERE heures_reelles >= 1.25 * heures_prevues")
     nb_ventes = valeur("SELECT COUNT(*) FROM ecritures_compta WHERE journal = 'VE'")
     total_ventes = valeur("SELECT ROUND(SUM(credit), 2) FROM ecritures_compta WHERE journal = 'VE'") or 0
-    total_fr = f"{total_ventes:,.2f}".replace(",", "\u202f").replace(".", ",")
+    tdb = con.execute("SELECT taux_signature, ca_signe_ht, ca_prevu_ht FROM v_tableau_de_bord").fetchone()
+    taux = "non calculable" if tdb[0] is None else f"{tdb[0]:.2f}".replace(".", ",")
     return [
         "## 8. Signaux métier (pour les autres axes)\n",
         "Ce ne sont pas des erreurs de saisie, mais des faits utiles aux alertes et au tableau de bord.\n",
+        f"- Vue `v_tableau_de_bord` : taux de signature **{taux}** (signés / (signés + refusés)), "
+        f"CA signé **{_euros(tdb[1])} € HT**, CA prévu **{_euros(tdb[2])} € HT** (devis envoyés, non pondéré).",
+        "- Vue `v_devis_sans_reponse` : devis envoyés sans réponse depuis 15 jours ou plus, "
+        "calculée au jour de la requête (non reprise ici pour garder le rapport reproductible).",
         f"- Devis à 5,5 % sans mention RGE : **{sans_rge}**.",
         f"- Poses avec heures réelles > prévues : **{depasse}**, dont **{depasse_25}** à +25 % ou plus.",
-        f"- Écritures de vente (VE) : **{nb_ventes}**, total au crédit **{total_fr} €** "
+        f"- Écritures de vente (VE) : **{nb_ventes}**, total au crédit **{_euros(total_ventes)} €** "
         "(HT ou TTC : non précisé). Aucune facture ne cite de n° de devis.",
         "",
     ]

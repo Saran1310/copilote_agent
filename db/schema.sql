@@ -167,3 +167,50 @@ CREATE TABLE anomalies (
     probleme        TEXT NOT NULL,                -- 'TVA inconnue (?)', 'doublon', 'date sans année'
     action          TEXT NOT NULL CHECK (action IN ('ignoree', 'corrigee', 'a_verifier'))
 );
+
+-- =====================================================================
+-- Vues du tableau de bord (contrat : GET /api/tableau-de-bord et /api/alertes)
+--
+-- Écrites pour PostgreSQL. Pour SQLite, le pipeline remplace seulement
+-- « CURRENT_DATE - INTERVAL '15 days' » par « date('now', '-15 days') » et
+-- « (CURRENT_DATE - date_envoi) » par l'écart en jours calculé avec julianday.
+-- =====================================================================
+
+-- Une ligne : effectifs par statut et indicateurs.
+--   taux_signature = signés / (signés + refusés), hors devis en attente ;
+--                    NULL s'il n'y a encore ni signé ni refusé.
+--   ca_prevu_ht    = somme des total_ht des devis « envoye », non pondérée.
+--   Les devis sans total_ht ne comptent pas dans les sommes (SUM ignore NULL).
+CREATE VIEW v_tableau_de_bord AS
+SELECT
+    COUNT(*)                                                  AS nb_devis,
+    SUM(CASE WHEN statut = 'brouillon' THEN 1 ELSE 0 END)     AS nb_brouillon,
+    SUM(CASE WHEN statut = 'a_valider' THEN 1 ELSE 0 END)     AS nb_a_valider,
+    SUM(CASE WHEN statut = 'envoye'    THEN 1 ELSE 0 END)     AS nb_envoye,
+    SUM(CASE WHEN statut = 'signe'     THEN 1 ELSE 0 END)     AS nb_signe,
+    SUM(CASE WHEN statut = 'refuse'    THEN 1 ELSE 0 END)     AS nb_refuse,
+    SUM(CASE WHEN statut = 'inconnu'   THEN 1 ELSE 0 END)     AS nb_inconnu,
+    1.0 * SUM(CASE WHEN statut = 'signe' THEN 1 ELSE 0 END)
+        / NULLIF(SUM(CASE WHEN statut IN ('signe', 'refuse') THEN 1 ELSE 0 END), 0)
+                                                              AS taux_signature,
+    COALESCE(SUM(CASE WHEN statut = 'signe'  THEN total_ht END), 0) AS ca_signe_ht,
+    COALESCE(SUM(CASE WHEN statut = 'envoye' THEN total_ht END), 0) AS ca_prevu_ht
+FROM devis;
+
+-- Devis envoyés sans réponse depuis au moins 15 jours (alerte « devis_sans_reponse »).
+-- La date de référence est le jour de la requête.
+CREATE VIEW v_devis_sans_reponse AS
+SELECT
+    d.id,
+    d.numero_origine,
+    c.nom                        AS client,
+    d.date_envoi,
+    (CURRENT_DATE - date_envoi)  AS jours_sans_reponse,
+    d.nb_relances,
+    d.total_ht
+FROM devis d
+LEFT JOIN chantiers ch ON ch.id = d.chantier_id
+LEFT JOIN clients c    ON c.id = ch.client_id
+WHERE d.statut = 'envoye'
+  AND d.date_reponse IS NULL
+  AND d.date_envoi <= CURRENT_DATE - INTERVAL '15 days';

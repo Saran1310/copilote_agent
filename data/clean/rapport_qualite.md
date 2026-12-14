@@ -413,6 +413,8 @@ CHA-004, CHA-054, CHA-064, CHA-017, CHA-030, CHA-012, CHA-003, CHA-008, CHA-019
 
 Ce ne sont pas des erreurs de saisie, mais des faits utiles aux alertes et au tableau de bord.
 
+- Vue `v_tableau_de_bord` : taux de signature **0,81** (signés / (signés + refusés)), CA signé **157 238,00 € HT**, CA prévu **210 450,00 € HT** (devis envoyés, non pondéré).
+- Vue `v_devis_sans_reponse` : devis envoyés sans réponse depuis 15 jours ou plus, calculée au jour de la requête (non reprise ici pour garder le rapport reproductible).
 - Devis à 5,5 % sans mention RGE : **20**.
 - Poses avec heures réelles > prévues : **42**, dont **32** à +25 % ou plus.
 - Écritures de vente (VE) : **85**, total au crédit **408 199,30 €** (HT ou TTC : non précisé). Aucune facture ne cite de n° de devis.

@@ -5,6 +5,7 @@ Les sorties vont dans un dossier temporaire : data/clean n'est pas touché.
 
 import re
 import sqlite3
+from datetime import date, timedelta
 
 import pytest
 
@@ -43,12 +44,15 @@ def test_tables_du_contrat_et_cles_etrangeres(con):
     assert con.execute("PRAGMA foreign_key_check").fetchall() == []
 
 
-def test_schema_postgresql_adapte_seulement_pour_serial():
+def test_schema_postgresql_adapte_seulement_par_les_traductions():
     original = run_all.SCHEMA_PATH.read_text(encoding="utf-8")
     assert original.count("SERIAL PRIMARY KEY") == 6  # 5 tables + la mention en commentaire
+    attendu = original
+    for postgres, sqlite in run_all.TRADUCTIONS_SQLITE.items():
+        attendu = attendu.replace(postgres, sqlite)
     adapte = run_all.schema_sqlite()
-    assert "SERIAL PRIMARY KEY" not in adapte
-    assert adapte == original.replace("SERIAL PRIMARY KEY", "INTEGER PRIMARY KEY")
+    assert adapte == attendu
+    assert "SERIAL" not in adapte and "CURRENT_DATE" not in adapte and "INTERVAL" not in adapte
 
 
 def test_identifiants_texte(con):
@@ -223,3 +227,53 @@ def test_produits_alias_toutes_les_ecritures_de_bruno(con, sortie):
     # chaque ouvrage du suivi et du planning a une écriture connue
     assert _un(con, "SELECT COUNT(*) FROM poses WHERE ouvrage NOT IN (SELECT alias FROM produits_alias)") == 0
     assert _un(con, "SELECT prix_vente_ht_source FROM produits_alias WHERE alias = 'PE-ALU'") == "~2150"
+
+
+# --- Étape 4 : vues du tableau de bord ---------------------------------------------
+
+def test_vues_presentes(con):
+    vues = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'view'")}
+    assert vues == {"v_tableau_de_bord", "v_devis_sans_reponse"}
+
+
+def test_tableau_de_bord(con):
+    con.row_factory = sqlite3.Row
+    try:
+        tdb = dict(con.execute("SELECT * FROM v_tableau_de_bord").fetchone())
+    finally:
+        con.row_factory = None
+    assert tdb["nb_devis"] == 95
+    assert (tdb["nb_signe"], tdb["nb_envoye"], tdb["nb_refuse"], tdb["nb_brouillon"], tdb["nb_inconnu"],
+            tdb["nb_a_valider"]) == (30, 30, 7, 6, 22, 0)
+    assert tdb["taux_signature"] == pytest.approx(30 / 37)  # signés / (signés + refusés)
+    assert tdb["ca_prevu_ht"] == _un(con, "SELECT SUM(total_ht) FROM devis WHERE statut = 'envoye'")
+    assert tdb["ca_signe_ht"] == _un(con, "SELECT SUM(total_ht) FROM devis WHERE statut = 'signe'")
+
+
+def test_taux_signature_sans_signe_ni_refuse_est_nul():
+    base = sqlite3.connect(":memory:")
+    base.executescript(run_all.schema_sqlite())
+    base.execute("INSERT INTO devis (id, numero_origine, statut, total_ht) VALUES ('D1', 'D1', 'envoye', 100)")
+    assert base.execute("SELECT taux_signature, ca_prevu_ht FROM v_tableau_de_bord").fetchone() == (None, 100)
+
+
+def test_devis_sans_reponse_depuis_15_jours():
+    base = sqlite3.connect(":memory:")
+    base.executescript(run_all.schema_sqlite())
+    aujourd_hui = date.today()
+    cas = [("D1", "envoye", 15, None), ("D2", "envoye", 14, None), ("D3", "signe", 40, None),
+           ("D4", "envoye", 30, aujourd_hui.isoformat()), ("D5", "envoye", None, None)]
+    for id_, statut, jours, reponse in cas:
+        envoi = None if jours is None else (aujourd_hui - timedelta(days=jours)).isoformat()
+        base.execute("INSERT INTO devis (id, numero_origine, statut, date_envoi, date_reponse) VALUES (?,?,?,?,?)",
+                     (id_, id_, statut, envoi, reponse))
+    assert base.execute("SELECT id, jours_sans_reponse FROM v_devis_sans_reponse").fetchall() == [("D1", 15)]
+
+
+def test_devis_sans_reponse_dans_la_base(con):
+    limite = (date.today() - timedelta(days=15)).isoformat()
+    attendus = {r[0] for r in con.execute(
+        "SELECT id FROM devis WHERE statut = 'envoye' AND date_reponse IS NULL AND date_envoi <= ?", (limite,))}
+    lignes = con.execute("SELECT id, client, jours_sans_reponse FROM v_devis_sans_reponse").fetchall()
+    assert {r[0] for r in lignes} == attendus
+    assert all(r[1] and r[2] >= 15 for r in lignes)
