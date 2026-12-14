@@ -33,7 +33,12 @@ Règles du contrat (section 2), appliquées sans exception :
   quand le taux est connu, NULL sinon.
 - **Doublons** : les 3 lignes marquées `DOUBLON` sont supprimées (tracées, action `ignoree`) ; les lignes
   marquées `doublon ?` sont gardées et signalées.
-- **Lignes de devis** : aucune pour le suivi, qui ne donne pas les quantités.
+- **Lignes de devis** : aucune pour le suivi, qui ne donne pas les quantités. Les vieux devis PDF donnent des
+  lignes (`3 x Porte-fenêtre PVC` → produit, quantité 3, prix unitaire = montant / quantité ; `Pose et dépose`,
+  `Pose incluse ?` → pose). Elles ne sont rattachées à un devis que si le numéro du PDF, normalisé comme dans
+  le suivi, y existe pour le même client ; sinon rien n'est rattaché (anomalie à vérifier). Toutes les lignes
+  lues sont dans `data/clean/devis_pdf/lignes_extraites.csv`. Totaux, TVA et attestation sont contrôlés,
+  jamais corrigés.
 - **Clients** : même nom à la casse, aux accents et aux espaces près = même client ; `nom_source` garde les
   variantes. `ville` reste NULL : le suivi donne la ville du chantier, pas celle du client.
 - **Chantiers** : un client dans une ville. `etage_sans_ascenseur` est vrai quand un devis du chantier porte
@@ -153,7 +158,8 @@ def _signaux(con) -> list[str]:
         "## 8. Signaux métier (pour les autres axes)\n",
         "Ce ne sont pas des erreurs de saisie, mais des faits utiles aux alertes et au tableau de bord.\n",
         f"- Vue `v_tableau_de_bord` : taux de signature **{taux}** (signés / (signés + refusés)), "
-        f"CA signé **{_euros(tdb[1])} € HT**, CA prévu **{_euros(tdb[2])} € HT** (devis envoyés, non pondéré).",
+        f"CA signé **{_euros(tdb[1])} € HT**, "
+        f"CA prévu **{_euros(tdb[2])} € HT** (devis envoyés, non pondéré).",
         "- Vue `v_devis_sans_reponse` : devis envoyés sans réponse depuis 15 jours ou plus, "
         "calculée au jour de la requête (non reprise ici pour garder le rapport reproductible).",
         f"- Devis à 5,5 % sans mention RGE : **{sans_rge}**.",

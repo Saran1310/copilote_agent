@@ -253,3 +253,17 @@ id,fichier_source,ligne_source,table_cible,id_cible,champ,valeur_brute,probleme,
 252,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,55,chantiers,CHA-003,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
 253,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,86,chantiers,CHA-008,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
 254,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,94,chantiers,CHA-019,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+255,devis_Pasquier_3.pdf,,lignes_devis,D2026-099,devis_id,D2026-099 / Mme Bertrand-Lemoine / Beaucouzé,"numéro du PDF absent du suivi, aucun rattachement : D2026-099",a_verifier
+256,devis_Pasquier_3.pdf,,lignes_devis,D2026-099,total_ttc,15682.57,TTC différent de HT + TVA : 15682.58 € attendus,a_verifier
+257,devis_Pasquier_3.pdf,,lignes_devis,D2026-099,taux_tva,Attestation : NON FOURNIE,TVA réduite avec attestation non fournie : 5.5%,a_verifier
+258,devis_Pasquier_3.pdf,,lignes_devis,D2026-099,client,Mme Bertrand-Lemoine,nom du fichier différent du client du PDF : Pasquier,a_verifier
+259,devis_Pasquier_5.pdf,,lignes_devis,D2026-018,devis_id,D2026-018 / Mairie de Saint-Sylvain / Avrillé,"numéro du PDF présent dans le suivi pour un autre client, aucun rattachement : D2026-018 (Mme Pasquier)",a_verifier
+260,devis_Pasquier_5.pdf,,lignes_devis,D2026-018,client,Mairie de Saint-Sylvain,nom du fichier différent du client du PDF : Pasquier,a_verifier
+261,devis_Saint-Sylvain_4.pdf,,lignes_devis,D98,devis_id,D98 / M. Le Goff / Montreuil-Juigné,"numéro du PDF absent du suivi, aucun rattachement : D2026-098",a_verifier
+262,devis_Saint-Sylvain_4.pdf,,lignes_devis,D98,taux_tva,Attestation : NON FOURNIE,TVA réduite avec attestation non fournie : 5.5%,a_verifier
+263,devis_Saint-Sylvain_4.pdf,,lignes_devis,D98,client,M. Le Goff,nom du fichier différent du client du PDF : Saint-Sylvain,a_verifier
+264,devis_Tilleuls_1.pdf,,lignes_devis,DV90,devis_id,DV90 / Mme Nguyen / Brissac,"numéro du PDF au format inconnu, aucun rattachement au suivi",a_verifier
+265,devis_Tilleuls_1.pdf,,lignes_devis,DV90,client,Mme Nguyen,nom du fichier différent du client du PDF : Tilleuls,a_verifier
+266,devis_Tilleuls_2.pdf,,lignes_devis,DV31,devis_id,DV31 / M. Rouxel / Avrillé,"numéro du PDF au format inconnu, aucun rattachement au suivi",a_verifier
+267,devis_Tilleuls_2.pdf,5,lignes_devis,DV31,total_ht,-,ligne sans montant (pose peut-être incluse),a_verifier
+268,devis_Tilleuls_2.pdf,,lignes_devis,DV31,client,M. Rouxel,nom du fichier différent du client du PDF : Tilleuls,a_verifier

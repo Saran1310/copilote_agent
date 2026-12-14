@@ -79,7 +79,7 @@ def construire(ref: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     }
 
 
-def _texte_csv(valeur) -> str:
+def texte_csv(valeur) -> str:
     """Nombres sans zéros inutiles (1470, 5.5), booléens en true/false, vide pour NULL."""
     if est_vide(valeur):
         return ""
@@ -95,7 +95,7 @@ def ecrire(tables: dict[str, pd.DataFrame], dossier: Path) -> None:
     for ancien in dossier.glob("*.csv"):
         ancien.unlink()
     for nom, table in tables.items():
-        texte = table.astype(object).map(_texte_csv)
+        texte = table.astype(object).map(texte_csv)
         texte.to_csv(dossier / f"{nom}.csv", index=False, encoding="utf-8", lineterminator="\n")
 
 

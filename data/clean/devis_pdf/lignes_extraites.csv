@@ -1,0 +1,21 @@
+fichier,numero_pdf,client_pdf,ville_pdf,devis_id,ordre,type_ligne,produit_ref,designation,quantite,quantite_source,unite,prix_unitaire_ht,prix_unitaire_ht_source,remise_pct,accord_id,taux_tva,taux_tva_source,total_ht,total_ht_source
+devis_Pasquier_3.pdf,D2026-099,Mme Bertrand-Lemoine,Beaucouzé,,1,produit,VB-BOIS,Volet battant bois,2,2,u,380,,0,,5.5,5.5%,760,760.00 €
+devis_Pasquier_3.pdf,D2026-099,Mme Bertrand-Lemoine,Beaucouzé,,2,produit,VR-ELEC,Volet roulant électrique,3,3,u,495,,0,,5.5,5.5%,1485,1 485.00 €
+devis_Pasquier_3.pdf,D2026-099,Mme Bertrand-Lemoine,Beaucouzé,,3,produit,FEN-ALU-1V,Fenêtre alu 1 vantail,6,6,u,540,,0,,5.5,5.5%,3240,3 240.00 €
+devis_Pasquier_3.pdf,D2026-099,Mme Bertrand-Lemoine,Beaucouzé,,4,produit,PE-ALU,Porte d'entrée alu,4,4,u,2150,,0,,5.5,5.5%,8600,8 600.00 €
+devis_Pasquier_3.pdf,D2026-099,Mme Bertrand-Lemoine,Beaucouzé,,5,pose,,Pose et dépose,,,h,,,0,,5.5,5.5%,780,780 €
+devis_Pasquier_5.pdf,D2026-018,Mairie de Saint-Sylvain,Avrillé,,1,produit,PF-PVC,Porte-fenêtre PVC,3,3,u,890,,0,,10,10%,2670,2 670.00 €
+devis_Pasquier_5.pdf,D2026-018,Mairie de Saint-Sylvain,Avrillé,,2,pose,,Pose et dépose,,,h,,,0,,10,10%,780,780 €
+devis_Saint-Sylvain_4.pdf,D98,M. Le Goff,Montreuil-Juigné,,1,produit,FEN-ALU-1V,Fenêtre alu 1 vantail,2,2,u,540,,0,,5.5,5.5%,1080,1 080.00 €
+devis_Saint-Sylvain_4.pdf,D98,M. Le Goff,Montreuil-Juigné,,2,produit,FEN-BOIS-2V,Fenêtre bois 2 vantaux,5,5,u,780,,0,,5.5,5.5%,3900,3 900.00 €
+devis_Saint-Sylvain_4.pdf,D98,M. Le Goff,Montreuil-Juigné,,3,produit,VR-ELEC,Volet roulant électrique,4,4,u,495,,0,,5.5,5.5%,1980,1 980.00 €
+devis_Saint-Sylvain_4.pdf,D98,M. Le Goff,Montreuil-Juigné,,4,pose,,Pose et dépose,,,h,,,0,,5.5,5.5%,780,780 €
+devis_Tilleuls_1.pdf,DV90,Mme Nguyen,Brissac,,1,produit,FEN-BOIS-2V,Fenêtre bois 2 vantaux,1,1,u,780,,0,,10,10%,780,780.00 €
+devis_Tilleuls_1.pdf,DV90,Mme Nguyen,Brissac,,2,produit,FEN-PVC-2V,Fenêtre PVC 2 vantaux,6,6,u,612,,0,,10,10%,3672,3 672.00 €
+devis_Tilleuls_1.pdf,DV90,Mme Nguyen,Brissac,,3,produit,PF-PVC,Porte-fenêtre PVC,3,3,u,890,,0,,10,10%,2670,2 670.00 €
+devis_Tilleuls_1.pdf,DV90,Mme Nguyen,Brissac,,4,pose,,Pose et dépose,,,h,,,0,,10,10%,1200,1200 €
+devis_Tilleuls_2.pdf,DV31,M. Rouxel,Avrillé,,1,produit,PE-ALU,Porte d'entrée alu,1,1,u,2150,,0,,10,10%,2150,2 150.00 €
+devis_Tilleuls_2.pdf,DV31,M. Rouxel,Avrillé,,2,produit,FEN-BOIS-2V,Fenêtre bois 2 vantaux,5,5,u,780,,0,,10,10%,3900,3 900.00 €
+devis_Tilleuls_2.pdf,DV31,M. Rouxel,Avrillé,,3,produit,BAIE-ALU-240,Baie coulissante alu 240,4,4,u,2380,,0,,10,10%,9520,9 520.00 €
+devis_Tilleuls_2.pdf,DV31,M. Rouxel,Avrillé,,4,produit,VR-ELEC,Volet roulant électrique,3,3,u,495,,0,,10,10%,1485,1 485.00 €
+devis_Tilleuls_2.pdf,DV31,M. Rouxel,Avrillé,,5,pose,,Pose incluse ?,,,h,,,0,,10,10%,,-

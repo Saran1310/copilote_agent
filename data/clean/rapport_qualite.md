@@ -4,12 +4,12 @@
 
 ## 1. Synthèse
 
-- **254** anomalies dans la table `anomalies` : **191** à vérifier, **57** corrigées par hypothèse, **6** lignes écartées.
+- **268** anomalies dans la table `anomalies` : **205** à vérifier, **57** corrigées par hypothèse, **6** lignes écartées.
 - Les simples conversions de format ne sont pas des anomalies : elles sont comptées en section 3.
 
 | Table | Lignes |
 |---|---|
-| anomalies | 254 |
+| anomalies | 268 |
 | chantiers | 64 |
 | clients | 12 |
 | devis | 95 |
@@ -26,6 +26,11 @@ Anomalies par fichier et par action :
 |---|---|---|---|
 | 2-Referentiels-Ateliers-Michel.xlsx | 3 | 0 | 0 |
 | SUIVI DEVIS 2026 v3 FINAL (2).xlsx | 90 | 57 | 6 |
+| devis_Pasquier_3.pdf | 4 | 0 | 0 |
+| devis_Pasquier_5.pdf | 2 | 0 | 0 |
+| devis_Saint-Sylvain_4.pdf | 3 | 0 | 0 |
+| devis_Tilleuls_1.pdf | 2 | 0 | 0 |
+| devis_Tilleuls_2.pdf | 3 | 0 | 0 |
 | export_compta_2026_cabinet.csv | 69 | 0 | 0 |
 | planning poses 2026.xlsx | 29 | 0 | 0 |
 
@@ -46,7 +51,12 @@ Règles du contrat (section 2), appliquées sans exception :
   quand le taux est connu, NULL sinon.
 - **Doublons** : les 3 lignes marquées `DOUBLON` sont supprimées (tracées, action `ignoree`) ; les lignes
   marquées `doublon ?` sont gardées et signalées.
-- **Lignes de devis** : aucune pour le suivi, qui ne donne pas les quantités.
+- **Lignes de devis** : aucune pour le suivi, qui ne donne pas les quantités. Les vieux devis PDF donnent des
+  lignes (`3 x Porte-fenêtre PVC` → produit, quantité 3, prix unitaire = montant / quantité ; `Pose et dépose`,
+  `Pose incluse ?` → pose). Elles ne sont rattachées à un devis que si le numéro du PDF, normalisé comme dans
+  le suivi, y existe pour le même client ; sinon rien n'est rattaché (anomalie à vérifier). Toutes les lignes
+  lues sont dans `data/clean/devis_pdf/lignes_extraites.csv`. Totaux, TVA et attestation sont contrôlés,
+  jamais corrigés.
 - **Clients** : même nom à la casse, aux accents et aux espaces près = même client ; `nom_source` garde les
   variantes. `ville` reste NULL : le suivi donne la ville du chantier, pas celle du client.
 - **Chantiers** : un client dans une ville. `etage_sans_ascenseur` est vrai quand un devis du chantier porte
@@ -231,6 +241,100 @@ Valeurs nettoyées sans hypothèse ; la valeur brute reste dans la colonne `<col
 | 80 | devis | D2026-072 | statut |
 | 83 | devis | D2026-075 | statut |
 | 103 | devis | D2026-095 | statut |
+
+### devis_Pasquier_3.pdf
+
+#### TTC différent de HT + TVA (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | D2026-099 | total_ttc | 15682.57 | 15682.58 € attendus |
+
+#### TVA réduite avec attestation non fournie (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | D2026-099 | taux_tva | Attestation : NON FOURNIE | 5.5% |
+
+#### nom du fichier différent du client du PDF (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | D2026-099 | client | Mme Bertrand-Lemoine | Pasquier |
+
+#### numéro du PDF absent du suivi, aucun rattachement (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | D2026-099 | devis_id | D2026-099 / Mme Bertrand-Lemoine / Beaucouzé | D2026-099 |
+
+### devis_Pasquier_5.pdf
+
+#### nom du fichier différent du client du PDF (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | D2026-018 | client | Mairie de Saint-Sylvain | Pasquier |
+
+#### numéro du PDF présent dans le suivi pour un autre client, aucun rattachement (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | D2026-018 | devis_id | D2026-018 / Mairie de Saint-Sylvain / Avrillé | D2026-018 (Mme Pasquier) |
+
+### devis_Saint-Sylvain_4.pdf
+
+#### TVA réduite avec attestation non fournie (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | D98 | taux_tva | Attestation : NON FOURNIE | 5.5% |
+
+#### nom du fichier différent du client du PDF (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | D98 | client | M. Le Goff | Saint-Sylvain |
+
+#### numéro du PDF absent du suivi, aucun rattachement (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | D98 | devis_id | D98 / M. Le Goff / Montreuil-Juigné | D2026-098 |
+
+### devis_Tilleuls_1.pdf
+
+#### nom du fichier différent du client du PDF (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | DV90 | client | Mme Nguyen | Tilleuls |
+
+#### numéro du PDF au format inconnu, aucun rattachement au suivi (1)
+
+| Table | Id | Champ | Valeur brute |
+|---|---|---|---|
+| lignes_devis | DV90 | devis_id | DV90 / Mme Nguyen / Brissac |
+
+### devis_Tilleuls_2.pdf
+
+#### ligne sans montant (pose peut-être incluse) (1)
+
+| Ligne | Table | Id | Champ | Valeur brute |
+|---|---|---|---|---|
+| 5 | lignes_devis | DV31 | total_ht | - |
+
+#### nom du fichier différent du client du PDF (1)
+
+| Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|
+| lignes_devis | DV31 | client | M. Rouxel | Tilleuls |
+
+#### numéro du PDF au format inconnu, aucun rattachement au suivi (1)
+
+| Table | Id | Champ | Valeur brute |
+|---|---|---|---|
+| lignes_devis | DV31 | devis_id | DV31 / M. Rouxel / Avrillé |
 
 ### export_compta_2026_cabinet.csv
 
@@ -440,3 +544,8 @@ Lus en lecture seule ; empreintes SHA-256 vérifiées identiques avant et après
 | 3-Donnees-Ateliers-Michel-FICTIF/01-Tableurs-de-Bruno/planning poses 2026.xlsx | 0a0756c99b1dead3327f1b45ac73a46a48cc3777b8856eec8d03873955ee7d78 |
 | 3-Donnees-Ateliers-Michel-FICTIF/02-Comptabilite/export_compta_2026_cabinet.csv | 51ed9d9f47dd99a4e39014267de1f3f1f499e950ab89b2edc16a7d07b94aec69 |
 | 2-Referentiels-Ateliers-Michel.xlsx | ac4ed46450b1f815299cf61c82bd4186b4762535c182cd44008d39941692cc48 |
+| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Pasquier_3.pdf | cd76f376f0c6fa1bc1ecff90f9525bda5a99ac80ba41e0b66f98b339f4c27f0d |
+| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Pasquier_5.pdf | f9e1b97115214c8b286b170b8f2e93311a4492eed149dc0b59d07b7bd43a852e |
+| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Saint-Sylvain_4.pdf | e0e12c32b73de8b1782eb22da2c146d29beb04a08da18674e6a1de2c27759008 |
+| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Tilleuls_1.pdf | 8814f1db0c02fc220f34b7df29855304530761b1945ec43e22a61d5a25d91e0d |
+| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Tilleuls_2.pdf | 6a5112b4f019a150396e28f10cda03d367427a6f7761bacbca6b4303ffb36bcc |

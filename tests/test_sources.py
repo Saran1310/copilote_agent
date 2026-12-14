@@ -195,5 +195,118 @@ def test_produits_alias_variante_rattachee_ou_signalee():
 
 @pytest.mark.parametrize("valeur, attendu", [(1470.0, "1470"), (5.5, "5.5"), (379.44, "379.44"), (True, "true"),
                                              (False, "false"), (None, ""), ("N/A", "N/A")])
-def test_texte_csv_graphe(valeur, attendu):
-    assert graphe._texte_csv(valeur) == attendu
+def testtexte_csv_graphe(valeur, attendu):
+    assert graphe.texte_csv(valeur) == attendu
+
+
+# --- Vieux devis PDF ----------------------------------------------------------------
+
+from src.ingest import devis_pdf  # noqa: E402
+from src.ingest.common import RAW_DIR, trouver_dossier  # noqa: E402
+from src.ingest.normalize import cle_texte  # noqa: E402
+
+PDFS = sorted(trouver_dossier("devis_pdf", RAW_DIR).glob("*.pdf"), key=lambda p: p.name)
+
+
+@pytest.mark.parametrize("texte, attendu", [
+    ("3 x Porte-fenêtre PVC", ("3", "Porte-fenêtre PVC")), ("1 x Porte d'entrée alu", ("1", "Porte d'entrée alu")),
+    ("Pose et dépose", (None, "Pose et dépose")), ("Pose incluse ?", (None, "Pose incluse ?")),
+])
+def test_decouper_ligne_pdf(texte, attendu):
+    assert devis_pdf.decouper_ligne(texte) == attendu
+
+
+def test_est_pose():
+    assert devis_pdf.est_pose("Pose et dépose") and devis_pdf.est_pose("Pose incluse ?")
+    assert not devis_pdf.est_pose("Porte-fenêtre PVC")
+
+
+def test_analyser_par_position_et_non_par_ordre():
+    """Le montant est celui de la même hauteur, même si le texte arrive dans un autre ordre."""
+    elements = [(50, 40, "ATELIERS MICHEL"), (380, 49, "DEVIS n° D7"), (380, 67, "Client : M. Hamon"),
+                (380, 81, "Angers"), (50, 139, "3 x Porte-fenêtre PVC"), (50, 157, "Pose incluse ?"),
+                (536, 157, "-"), (492, 139, "2 670.00 €"), (300, 187, "Total HT 2670.00"),
+                (300, 202, "TVA 10% 267.00"), (300, 217, "TTC 2937.00"),
+                (50, 803, "DONNÉES FICTIVES · exercice pédagogique")]
+    pdf = devis_pdf.analyser(sorted(elements, key=lambda e: (e[1], e[0])))
+    assert (pdf["numero"], pdf["client"], pdf["ville"]) == ("D7", "M. Hamon", "Angers")
+    assert (pdf["total_ht"], pdf["tva"], pdf["ttc"], pdf["attestation"]) == ("2670.00", ("10%", "267.00"),
+                                                                             "2937.00", None)
+    assert [(l["texte"], l["montant"]) for l in pdf["lignes"]] == [("3 x Porte-fenêtre PVC", "2 670.00 €"),
+                                                                  ("Pose incluse ?", "-")]
+
+
+SUIVI_TEST = {"D2026-018": "Mme Pasquier", "D2026-007": "M. HAMON"}
+
+
+@pytest.mark.parametrize("numero, client, attendu, debut", [
+    ("D7", "M. Hamon", "D2026-007", None),                       # même règle que le suivi, client identique
+    ("D2026-018", "Mairie de Saint-Sylvain", None, "numéro du PDF présent dans le suivi pour un autre client"),
+    ("D98", "M. Le Goff", None, "numéro du PDF absent du suivi"),
+    ("DV31", "M. Rouxel", None, "numéro du PDF au format inconnu"),
+])
+def test_rattachement_sans_deduction(numero, client, attendu, debut):
+    devis_id, probleme = devis_pdf._rattacher({"numero": numero, "client": client}, SUIVI_TEST)
+    assert devis_id == attendu
+    assert (probleme is None) if debut is None else probleme.startswith(debut)
+
+
+def _pdf_test(**changements):
+    pdf = {"numero": "D7", "client": "M. Hamon", "ville": "Angers", "total_ht": "2670.00",
+           "tva": ("10%", "267.00"), "ttc": "2937.00", "attestation": None,
+           "lignes": [{"ordre": 1, "texte": "3 x Porte-fenêtre PVC", "montant": "2 670.00 €"}]}
+    pdf.update(changements)
+    return pdf
+
+
+def _problemes(pdf, fichier="devis_Hamon_1.pdf", total_suivi=None):
+    journal = JournalAnomalies()
+    lignes = devis_pdf.construire(pdf, fichier, None, {cle_texte("Porte-fenêtre PVC"): "PF-PVC"}, {"PF-PVC": 890.0}, journal)
+    devis_pdf.controler_totaux(pdf, lignes, fichier, journal, total_suivi)
+    return lignes, journal.dataframe()["probleme"].tolist()
+
+
+def test_pdf_coherent_sans_anomalie():
+    lignes, problemes = _problemes(_pdf_test())
+    assert problemes == []
+    ligne = lignes[0]
+    assert (ligne["type_ligne"], ligne["produit_ref"], ligne["quantite"], ligne["unite"],
+            ligne["prix_unitaire_ht"], ligne["total_ht"], ligne["taux_tva"]) == ("produit", "PF-PVC", 3, "u",
+                                                                                890.0, 2670.0, 10.0)
+
+
+def test_pdf_incoherences_signalees_sans_correction():
+    pdf = _pdf_test(total_ht="2700.00", tva=("5.5%", "150.00"), ttc="3000.00", attestation="NON FOURNIE",
+                    lignes=[{"ordre": 1, "texte": "3 x Porte-fenêtre PVC", "montant": "2 700.00 €"},
+                            {"ordre": 2, "texte": "Pose incluse ?", "montant": "-"}])
+    lignes, problemes = _problemes(pdf, fichier="devis_Tilleuls_1.pdf", total_suivi=2500.0)
+    assert set(problemes) == {
+        "prix unitaire différent du tarif perso : 890.00 € au tarif",
+        "ligne sans montant (pose peut-être incluse)",
+        "total HT différent du suivi : 2500.00 € au suivi",
+        "montant de TVA différent de total HT × taux : 148.50 € attendus",
+        "TTC différent de HT + TVA : 2850.00 € attendus",
+        "TVA réduite avec attestation non fournie : 5.5%",
+        "nom du fichier différent du client du PDF : Tilleuls",
+    }
+    assert lignes[0]["total_ht"] == 2700.0 and lignes[0]["prix_unitaire_ht"] == 900.0  # rien n'est corrigé
+    assert (lignes[1]["type_ligne"], lignes[1]["unite"], lignes[1]["total_ht"]) == ("pose", "h", None)
+
+
+def test_pdf_somme_des_lignes():
+    _, problemes = _problemes(_pdf_test(total_ht="3000.00", tva=("10%", "300.00"), ttc="3300.00"))
+    assert problemes == ["somme des lignes différente du total HT : 2670.00 €"]
+
+
+def test_extraire_rattache_si_numero_et_client_concordent():
+    produits = pd.DataFrame([{"ref": r, "nom": n, "catalogue": "bruno", "prix_vente_ht": p} for r, n, p in [
+        ("VB-BOIS", "Volet battant bois", 380.0), ("VR-ELEC", "Volet roulant électrique", 495.0),
+        ("FEN-ALU-1V", "Fenêtre alu 1 vantail", 540.0), ("PE-ALU", "Porte d'entrée alu", 2150.0)]])
+    devis = pd.DataFrame([{"id": "D2026-099", "client_source": "MME BERTRAND-LEMOINE", "total_ht": 14865.0}])
+    pasquier_3 = [p for p in PDFS if p.name == "devis_Pasquier_3.pdf"]
+    journal = JournalAnomalies()
+    extraites = devis_pdf.extraire(pasquier_3, devis, produits, journal)
+    table = devis_pdf.lignes_devis(extraites)
+    assert len(table) == 5 and set(table["devis_id"]) == {"D2026-099"}
+    assert table["type_ligne"].tolist() == ["produit"] * 4 + ["pose"]
+    assert "devis_id" not in journal.dataframe()["champ"].tolist()

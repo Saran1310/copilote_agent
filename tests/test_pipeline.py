@@ -277,3 +277,55 @@ def test_devis_sans_reponse_dans_la_base(con):
     lignes = con.execute("SELECT id, client, jours_sans_reponse FROM v_devis_sans_reponse").fetchall()
     assert {r[0] for r in lignes} == attendus
     assert all(r[1] and r[2] >= 15 for r in lignes)
+
+
+# --- Étape 5 : vieux devis PDF ------------------------------------------------------
+
+def _extraites(sortie):
+    with open(sortie["db"].parent / "devis_pdf" / "lignes_extraites.csv", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_pdf_aucun_rattachement_par_deduction(con):
+    # Aucun des 5 PDF n'a un numéro du suivi avec le même client : lignes_devis reste vide.
+    assert _un(con, "SELECT COUNT(*) FROM lignes_devis") == 0
+    rattachement = con.execute(
+        "SELECT fichier_source, id_cible, probleme FROM anomalies WHERE table_cible = 'lignes_devis' "
+        "AND champ = 'devis_id' AND action = 'a_verifier' ORDER BY fichier_source").fetchall()
+    assert [(f, i) for f, i, _ in rattachement] == [
+        ("devis_Pasquier_3.pdf", "D2026-099"), ("devis_Pasquier_5.pdf", "D2026-018"),
+        ("devis_Saint-Sylvain_4.pdf", "D98"), ("devis_Tilleuls_1.pdf", "DV90"), ("devis_Tilleuls_2.pdf", "DV31")]
+    assert rattachement[1][2].endswith("D2026-018 (Mme Pasquier)")  # numéro connu, autre client
+
+
+def test_pdf_lignes_extraites(sortie):
+    lignes = _extraites(sortie)
+    assert len(lignes) == 20 and all(l["devis_id"] == "" for l in lignes)
+    poses = [l for l in lignes if l["type_ligne"] == "pose"]
+    assert [(l["designation"], l["total_ht"], l["unite"]) for l in poses] == [
+        ("Pose et dépose", "780", "h"), ("Pose et dépose", "780", "h"), ("Pose et dépose", "780", "h"),
+        ("Pose et dépose", "1200", "h"), ("Pose incluse ?", "", "h")]
+    produits = [l for l in lignes if l["type_ligne"] == "produit"]
+    assert all(l["produit_ref"] and l["unite"] == "u" for l in produits)
+    baie = next(l for l in produits if l["produit_ref"] == "BAIE-ALU-240")
+    assert (baie["quantite"], baie["prix_unitaire_ht"], baie["total_ht"], baie["total_ht_source"]) == \
+        ("4", "2380", "9520", "9 520.00 €")  # lu à la bonne hauteur (pdftotext le décale)
+    for fichier in {l["fichier"] for l in lignes}:  # la somme des lignes égale le total HT de chaque PDF
+        assert sum(float(l["total_ht"] or 0) for l in lignes if l["fichier"] == fichier) in \
+            {14865, 3450, 7740, 8322, 17055}
+
+
+def test_pdf_incoherences(con):
+    lignes = con.execute("SELECT fichier_source, probleme FROM anomalies "
+                         "WHERE fichier_source LIKE '%.pdf' AND champ <> 'devis_id'").fetchall()
+    assert ("devis_Pasquier_3.pdf", "TTC différent de HT + TVA : 15682.58 € attendus") in lignes
+    assert ("devis_Tilleuls_2.pdf", "ligne sans montant (pose peut-être incluse)") in lignes
+    attestation = {f for f, p in lignes if p.startswith("TVA réduite avec attestation non fournie")}
+    assert attestation == {"devis_Pasquier_3.pdf", "devis_Saint-Sylvain_4.pdf"}
+    assert sum(p.startswith("nom du fichier différent du client") for _, p in lignes) == 5
+    assert not any(p.startswith("prix unitaire différent") for _, p in lignes)
+
+
+def test_pdf_empreintes_dans_le_rapport(sortie):
+    texte = (sortie["db"].parent / "rapport_qualite.md").read_text(encoding="utf-8")
+    assert texte.count("04-Devis-anciens/devis_") == 5

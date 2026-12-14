@@ -22,6 +22,10 @@ FICHIERS = {
     "referentiel": "2-Referentiels-Ateliers-Michel.xlsx",
 }
 
+DOSSIERS = {
+    "devis_pdf": "04-Devis-anciens",
+}
+
 ACTIONS = ("ignoree", "corrigee", "a_verifier")
 
 
@@ -31,6 +35,15 @@ def trouver_fichier(cle: str, raw_dir: Path = RAW_DIR) -> Path:
     trouves = [p for p in raw_dir.rglob(nom) if "__MACOSX" not in p.parts]
     if len(trouves) != 1:
         raise FileNotFoundError(f"{nom} : {len(trouves)} fichier(s) trouvé(s) sous {raw_dir}")
+    return trouves[0]
+
+
+def trouver_dossier(cle: str, raw_dir: Path = RAW_DIR) -> Path:
+    """Le dossier DOSSIERS[cle] sous raw_dir (un seul attendu, hors __MACOSX)."""
+    nom = DOSSIERS[cle]
+    trouves = [p for p in raw_dir.rglob(nom) if p.is_dir() and "__MACOSX" not in p.parts]
+    if len(trouves) != 1:
+        raise FileNotFoundError(f"{nom} : {len(trouves)} dossier(s) trouvé(s) sous {raw_dir}")
     return trouves[0]
 
 
