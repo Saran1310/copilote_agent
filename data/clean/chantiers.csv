@@ -1,0 +1,87 @@
+chantier_id,client_id,ville
+1,1,Angers
+2,1,Avrillé
+3,1,Beaucouzé
+4,1,Brissac
+5,1,Les Ponts-de-Cé
+6,1,Montreuil-Juigné
+7,1,Saint-Barthélemy-d'Anjou
+8,1,Trélazé
+9,2,Angers
+10,2,Avrillé
+11,2,Beaucouzé
+12,2,Brissac
+13,2,Les Ponts-de-Cé
+14,2,Montreuil-Juigné
+15,2,Saint-Barthélemy-d'Anjou
+16,2,Trélazé
+17,3,Angers
+18,3,Beaucouzé
+19,3,Brissac
+20,3,Les Ponts-de-Cé
+21,3,Montreuil-Juigné
+22,3,Saint-Barthélemy-d'Anjou
+23,4,Angers
+24,4,Avrillé
+25,4,Beaucouzé
+26,4,Brissac
+27,4,Les Ponts-de-Cé
+28,4,Montreuil-Juigné
+29,4,Saint-Barthélemy-d'Anjou
+30,4,Trélazé
+31,5,Angers
+32,5,Avrillé
+33,5,Beaucouzé
+34,5,Brissac
+35,5,Montreuil-Juigné
+36,5,Saint-Barthélemy-d'Anjou
+37,6,Avrillé
+38,6,Beaucouzé
+39,6,Brissac
+40,6,Les Ponts-de-Cé
+41,6,Montreuil-Juigné
+42,6,Saint-Barthélemy-d'Anjou
+43,6,Trélazé
+44,7,Angers
+45,7,Beaucouzé
+46,7,Brissac
+47,7,Les Ponts-de-Cé
+48,7,Montreuil-Juigné
+49,7,Trélazé
+50,8,Angers
+51,8,Avrillé
+52,8,Beaucouzé
+53,8,Brissac
+54,8,Les Ponts-de-Cé
+55,8,Montreuil-Juigné
+56,8,Saint-Barthélemy-d'Anjou
+57,8,Trélazé
+58,9,Angers
+59,9,Avrillé
+60,9,Beaucouzé
+61,9,Brissac
+62,9,Les Ponts-de-Cé
+63,9,Saint-Barthélemy-d'Anjou
+64,9,Trélazé
+65,10,Angers
+66,10,Avrillé
+67,10,Beaucouzé
+68,10,Brissac
+69,10,Les Ponts-de-Cé
+70,10,Montreuil-Juigné
+71,10,Saint-Barthélemy-d'Anjou
+72,10,Trélazé
+73,11,Angers
+74,11,Avrillé
+75,11,Beaucouzé
+76,11,Brissac
+77,11,Les Ponts-de-Cé
+78,11,Montreuil-Juigné
+79,11,Saint-Barthélemy-d'Anjou
+80,11,Trélazé
+81,12,Avrillé
+82,12,Beaucouzé
+83,12,Brissac
+84,12,Les Ponts-de-Cé
+85,12,Saint-Barthélemy-d'Anjou
+86,12,Trélazé

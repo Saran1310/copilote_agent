@@ -1,0 +1,183 @@
+devis_id,position,ouvrage_source,produit_id
+1,1,Porte d'entrée alu,19
+1,2,Fenêtre alu 1 vantail,16
+1,3,Volet battant bois,21
+2,1,Porte d'entrée alu,19
+2,2,Volet battant bois,21
+3,1,Fenêtre bois 2 vantaux,22
+3,2,Porte d'entrée alu,19
+3,3,Fenêtre PVC 2 vantaux,15
+4,1,Volet roulant électrique,20
+4,2,Fenêtre alu 1 vantail,16
+4,3,Baie coulissante alu 240,17
+5,1,Porte-fenêtre PVC,18
+6,1,Baie coulissante alu 240,17
+6,2,Fenêtre alu 1 vantail,16
+7,1,Baie coulissante alu 240,17
+7,2,Volet battant bois,21
+7,3,Volet roulant électrique,20
+8,1,Porte d'entrée alu,19
+9,1,Fenêtre PVC 2 vantaux,15
+10,1,Baie coulissante alu 240,17
+11,1,Porte-fenêtre PVC,18
+12,1,Porte-fenêtre PVC,18
+13,1,Fenêtre bois 2 vantaux,22
+13,2,Volet battant bois,21
+14,1,Fenêtre alu 1 vantail,16
+14,2,Fenêtre PVC 2 vantaux,15
+15,1,Porte d'entrée alu,19
+15,2,Porte-fenêtre PVC,18
+16,1,Fenêtre alu 1 vantail,16
+17,1,Porte-fenêtre PVC,18
+17,2,Volet roulant électrique,20
+18,1,Porte-fenêtre PVC,18
+18,2,Porte d'entrée alu,19
+18,3,Baie coulissante alu 240,17
+19,1,Fenêtre alu 1 vantail,16
+20,1,Fenêtre PVC 2 vantaux,15
+20,2,Fenêtre bois 2 vantaux,22
+21,1,Baie coulissante alu 240,17
+21,2,Porte-fenêtre PVC,18
+22,1,Baie coulissante alu 240,17
+23,1,Volet roulant électrique,20
+23,2,Baie coulissante alu 240,17
+24,1,Porte d'entrée alu,19
+25,1,Fenêtre PVC 2 vantaux,15
+25,2,Volet roulant électrique,20
+26,1,Volet battant bois,21
+26,2,Volet roulant électrique,20
+27,1,Volet battant bois,21
+27,2,Volet roulant électrique,20
+28,1,Volet roulant électrique,20
+28,2,Porte-fenêtre PVC,18
+28,3,Volet battant bois,21
+29,1,Porte-fenêtre PVC,18
+30,1,Fenêtre PVC 2 vantaux,15
+30,2,Volet battant bois,21
+30,3,Fenêtre bois 2 vantaux,22
+31,1,Volet battant bois,21
+31,2,Fenêtre bois 2 vantaux,22
+31,3,Porte d'entrée alu,19
+32,1,Volet roulant électrique,20
+32,2,Porte d'entrée alu,19
+33,1,Fenêtre PVC 2 vantaux,15
+33,2,Volet battant bois,21
+33,3,Porte d'entrée alu,19
+34,1,Baie coulissante alu 240,17
+34,2,Porte d'entrée alu,19
+35,1,Volet battant bois,21
+35,2,Baie coulissante alu 240,17
+36,1,Volet battant bois,21
+36,2,Baie coulissante alu 240,17
+37,1,Fenêtre alu 1 vantail,16
+37,2,Porte d'entrée alu,19
+38,1,Porte-fenêtre PVC,18
+38,2,Fenêtre PVC 2 vantaux,15
+39,1,Volet battant bois,21
+40,1,Porte d'entrée alu,19
+40,2,Baie coulissante alu 240,17
+40,3,Fenêtre alu 1 vantail,16
+41,1,Porte d'entrée alu,19
+41,2,Fenêtre bois 2 vantaux,22
+41,3,Fenêtre PVC 2 vantaux,15
+42,1,Porte d'entrée alu,19
+42,2,Fenêtre bois 2 vantaux,22
+42,3,Fenêtre PVC 2 vantaux,15
+43,1,Porte-fenêtre PVC,18
+43,2,Baie coulissante alu 240,17
+43,3,Volet roulant électrique,20
+44,1,Baie coulissante alu 240,17
+44,2,Fenêtre alu 1 vantail,16
+44,3,Volet battant bois,21
+45,1,Porte d'entrée alu,19
+45,2,Volet roulant électrique,20
+45,3,Fenêtre alu 1 vantail,16
+46,1,Fenêtre alu 1 vantail,16
+46,2,Porte d'entrée alu,19
+47,1,Volet battant bois,21
+47,2,Porte-fenêtre PVC,18
+47,3,Fenêtre bois 2 vantaux,22
+48,1,Fenêtre bois 2 vantaux,22
+48,2,Baie coulissante alu 240,17
+49,1,Fenêtre PVC 2 vantaux,15
+50,1,Volet roulant électrique,20
+50,2,Porte d'entrée alu,19
+51,1,Fenêtre bois 2 vantaux,22
+52,1,Volet roulant électrique,20
+53,1,Porte-fenêtre PVC,18
+54,1,Porte-fenêtre PVC,18
+55,1,Porte-fenêtre PVC,18
+55,2,Porte d'entrée alu,19
+56,1,Fenêtre bois 2 vantaux,22
+57,1,Volet roulant électrique,20
+58,1,Baie coulissante alu 240,17
+59,1,Fenêtre bois 2 vantaux,22
+59,2,Volet battant bois,21
+59,3,Porte d'entrée alu,19
+60,1,Porte d'entrée alu,19
+61,1,Baie coulissante alu 240,17
+61,2,Fenêtre alu 1 vantail,16
+62,1,Porte d'entrée alu,19
+62,2,Porte-fenêtre PVC,18
+62,3,Baie coulissante alu 240,17
+63,1,Fenêtre PVC 2 vantaux,15
+63,2,Porte d'entrée alu,19
+63,3,Volet roulant électrique,20
+64,1,Porte d'entrée alu,19
+65,1,Fenêtre bois 2 vantaux,22
+66,1,Volet battant bois,21
+66,2,Fenêtre bois 2 vantaux,22
+66,3,Volet roulant électrique,20
+67,1,Baie coulissante alu 240,17
+68,1,Fenêtre alu 1 vantail,16
+68,2,Volet battant bois,21
+69,1,Volet battant bois,21
+70,1,Porte-fenêtre PVC,18
+71,1,Fenêtre PVC 2 vantaux,15
+72,1,Fenêtre alu 1 vantail,16
+72,2,Porte-fenêtre PVC,18
+72,3,Porte d'entrée alu,19
+73,1,Baie coulissante alu 240,17
+73,2,Fenêtre PVC 2 vantaux,15
+74,1,Fenêtre bois 2 vantaux,22
+74,2,Fenêtre alu 1 vantail,16
+75,1,Fenêtre alu 1 vantail,16
+76,1,Porte d'entrée alu,19
+76,2,Baie coulissante alu 240,17
+77,1,Porte d'entrée alu,19
+77,2,Fenêtre PVC 2 vantaux,15
+77,3,Fenêtre alu 1 vantail,16
+78,1,Volet battant bois,21
+78,2,Porte-fenêtre PVC,18
+79,1,Porte d'entrée alu,19
+79,2,Fenêtre alu 1 vantail,16
+80,1,Porte-fenêtre PVC,18
+80,2,Volet battant bois,21
+81,1,Volet battant bois,21
+82,1,Baie coulissante alu 240,17
+82,2,Volet battant bois,21
+83,1,Fenêtre alu 1 vantail,16
+84,1,Fenêtre bois 2 vantaux,22
+84,2,Volet roulant électrique,20
+85,1,Fenêtre bois 2 vantaux,22
+85,2,Porte-fenêtre PVC,18
+86,1,Baie coulissante alu 240,17
+86,2,Fenêtre PVC 2 vantaux,15
+86,3,Porte-fenêtre PVC,18
+87,1,Fenêtre PVC 2 vantaux,15
+87,2,Volet battant bois,21
+87,3,Volet roulant électrique,20
+88,1,Fenêtre alu 1 vantail,16
+89,1,Porte-fenêtre PVC,18
+90,1,Fenêtre bois 2 vantaux,22
+90,2,Fenêtre PVC 2 vantaux,15
+90,3,Porte-fenêtre PVC,18
+91,1,Volet battant bois,21
+91,2,Porte d'entrée alu,19
+92,1,Porte d'entrée alu,19
+93,1,Volet roulant électrique,20
+94,1,Fenêtre PVC 2 vantaux,15
+95,1,Fenêtre bois 2 vantaux,22
+96,1,Fenêtre PVC 2 vantaux,15
+97,1,Fenêtre PVC 2 vantaux,15
+98,1,Porte-fenêtre PVC,18
