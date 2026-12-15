@@ -252,9 +252,13 @@ def exporter_cypher(G, chemin=DOSSIER / "graphe_neo4j.cypher"):
     def val(v):
         return json.dumps(v, ensure_ascii=False)
 
+    # Dans networkx, "type" sert au label du nœud. Dans Neo4j, le label est à part :
+    # le type de règle reprend donc son nom du contrat, `type` (RGE, TVA, MAJORATION).
+    renommer = {"type_regle": "type"}
     lignes = []
     for n, d in G.nodes(data=True):
-        props = ", ".join(f"`{k}`: {val(v)}" for k, v in d.items() if k != "type" and v is not None)
+        props = ", ".join(f"`{renommer.get(k, k)}`: {val(v)}" for k, v in d.items()
+                          if k != "type" and v is not None)
         lignes.append(f"CREATE (:{d['type']} {{cle: {val(n)}, {props}}});")
     for a, b, d in G.edges(data=True):
         lignes.append(

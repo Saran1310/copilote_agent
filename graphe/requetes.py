@@ -76,14 +76,22 @@ def equivalent_referentiel(G, ref):
 
 # ---------------------------------------------------------------------------
 # Question 2 : quelle TVA pour tel produit dans tel logement ?
+#   On décrit le logement de l'une de ces façons :
+#   - annee_construction=1978 (tiré d'une note : « maison 1978 ») ;
+#   - logement_plus_2_ans=True / False (colonne de la table SQL chantiers) ;
+#   - rien du tout : contrat §4, on suppose « plus de 2 ans » et on le signale
+#     dans points_a_verifier.
+#   Ordre du contrat §4 : 20 % (local pro, logement récent, agencement),
+#   sinon 5,5 % (règle RGE dont le seuil est respecté), sinon 10 %.
 # ---------------------------------------------------------------------------
-def quelle_tva(G, ref, annee_construction, usage="habitation", annee=ANNEE_EN_COURS):
+def quelle_tva(G, ref, annee_construction=None, usage="habitation", annee=ANNEE_EN_COURS,
+               logement_plus_2_ans=None):
     p = produit(G, ref)
     pd = G.nodes[p]
     cat = voisins(G, p, "EST_UN")[0]
-    age = annee - annee_construction
+    a_verifier = []
 
-    def reponse(regle, raison, chemin, points_a_verifier=()):
+    def reponse(regle, raison, chemin):
         r = G.nodes[regle]
         return {
             "produit": ref,
@@ -93,7 +101,7 @@ def quelle_tva(G, ref, annee_construction, usage="habitation", annee=ANNEE_EN_CO
             "mention_obligatoire": r["mention_obligatoire"],
             "source": r["source"],
             "chemin": chemin,
-            "points_a_verifier": list(points_a_verifier),
+            "points_a_verifier": list(a_verifier),
         }
 
     neuf = "regle:TVA-NEUF-AGENC-06"
@@ -102,18 +110,31 @@ def quelle_tva(G, ref, annee_construction, usage="habitation", annee=ANNEE_EN_CO
     if neuf in voisins(G, cat, "SOUMISE_A"):
         return reponse(neuf, "Agencement mobilier sur mesure : taux normal.", [p, cat, neuf])
 
-    # Cas B : logement de 2 ans ou moins, ou local professionnel -> 20 %
-    #   (l'âge minimum vient de la règle RGE / rénovation : age_min_logement)
+    # L'âge du logement, comparé à age_min_logement de la règle (2 ans)
     sinon = voisins(G, cat, "SINON")[0]
     age_min = G.nodes[sinon]["age_min_logement"]
-    if age <= age_min or usage != "habitation":
-        raison = (f"Logement de {age} an(s), pas plus de {age_min} ans." if age <= age_min
-                  else "Local professionnel, pas un logement.")
+    if annee_construction is not None:
+        age = annee - annee_construction
+        assez_ancien = age > age_min
+        logement = f"logement de {annee_construction} ({age} ans)"
+    elif logement_plus_2_ans is not None:
+        assez_ancien = bool(logement_plus_2_ans)
+        logement = (f"logement de plus de {age_min} ans" if assez_ancien
+                    else f"logement de {age_min} ans ou moins")
+    else:
+        assez_ancien = True
+        logement = f"logement supposé de plus de {age_min} ans"
+        a_verifier.append(f"Âge du logement inconnu : TVA calculée en supposant "
+                          f"qu'il a plus de {age_min} ans, à confirmer avec le client.")
+
+    # Cas B : logement récent, ou local professionnel -> 20 %
+    if not assez_ancien or usage != "habitation":
+        raison = (f"Local professionnel, pas un logement." if usage != "habitation"
+                  else f"{logement.capitalize()} : pas plus de {age_min} ans.")
         return reponse(neuf, raison, [p, neuf])
 
     # Cas C : produit performant -> règle RGE -> 5,5 %
     rate = ""
-    a_verifier = []
     for regle in voisins(G, cat, "PEUT_BENEFICIER_DE"):
         r = G.nodes[regle]
         v = pd["coef_thermique"]
@@ -125,14 +146,13 @@ def quelle_tva(G, ref, annee_construction, usage="habitation", annee=ANNEE_EN_CO
             continue
         if respecte_seuil(v, r["comparaison"], r["seuil_valeur"]):
             raison = (f"{r['grandeur']} {v:g} {r['comparaison']} {r['seuil_valeur']:g}, "
-                      f"logement de {annee_construction} ({age} ans).")
+                      f"{logement}.")
             return reponse(regle, raison, [p, cat, regle])
         rate = (f"{r['grandeur']} {v:g} ne respecte pas "
                 f"{r['comparaison']} {r['seuil_valeur']:g} ({r['id']}).")
 
     # Cas D : rénovation sans critère RGE -> 10 %
-    return reponse(sinon, f"Rénovation d'un logement de {age} ans. {rate}".strip(),
-                   [p, cat, sinon], a_verifier)
+    return reponse(sinon, f"Rénovation, {logement}. {rate}".strip(), [p, cat, sinon])
 
 
 # ---------------------------------------------------------------------------
@@ -183,10 +203,11 @@ def majorations(G, conditions):
 #   Pour un produit de Bruno, le temps de pose et le taux horaire ne sont pas
 #   connus : la pose n'est pas chiffrée et c'est dit dans points_a_verifier.
 # ---------------------------------------------------------------------------
-def ligne_pre_devis(G, ref, quantite, annee_construction, conditions=(),
-                    usage="habitation", aujourd_hui=None):
+def ligne_pre_devis(G, ref, quantite, annee_construction=None, conditions=(),
+                    usage="habitation", aujourd_hui=None, logement_plus_2_ans=None):
     pd = G.nodes[produit(G, ref)]
-    tva = quelle_tva(G, ref, annee_construction, usage)
+    tva = quelle_tva(G, ref, annee_construction, usage,
+                     logement_plus_2_ans=logement_plus_2_ans)
     majs = majorations(G, conditions)
     a_verifier = list(tva["points_a_verifier"])
     coef_pose = 1 + sum(m["pct"] for m in majs) / 100

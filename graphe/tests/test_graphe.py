@@ -136,3 +136,28 @@ def test_alertes(G):
     assert accords["ACC-MILLETPORTESFENETRES"] == "expiré"
     assert accords["ACC-KLINE"] == "expire bientôt"
     assert len(accords) == 5  # les fournisseurs sans accord ne font pas d'alerte
+
+
+# --- Le logement décrit autrement qu'avec une année (contrat §4) -----------
+def test_age_inconnu_on_suppose_plus_de_2_ans(G):
+    tva = q.quelle_tva(G, "PVC-FEN-CONF-04")
+    assert tva["taux"] == 5.5 and tva["regle"] == "RGE-FEN-01"
+    assert any("Âge du logement inconnu" in p for p in tva["points_a_verifier"])
+
+
+def test_logement_plus_2_ans_comme_dans_le_sql(G):
+    assert q.quelle_tva(G, "PVC-FEN-CONF-04", logement_plus_2_ans=True)["taux"] == 5.5
+    assert q.quelle_tva(G, "PVC-FEN-CONF-04", logement_plus_2_ans=False)["taux"] == 20.0
+    assert q.quelle_tva(G, "PVC-FEN-CONF-04", logement_plus_2_ans=True)["points_a_verifier"] == []
+
+
+def test_ligne_pre_devis_age_inconnu(G):
+    ligne = q.ligne_pre_devis(G, "KL-BAIE-ALU-02", 1, aujourd_hui=AUJOURDHUI)
+    assert ligne["tva"]["taux"] == 5.5
+    assert any("Âge du logement inconnu" in p for p in ligne["points_a_verifier"])
+
+
+def test_export_neo4j_type_de_regle(G, tmp_path):
+    from construire_graphe import exporter_cypher
+    texte = exporter_cypher(G, tmp_path / "g.cypher").read_text(encoding="utf-8")
+    assert '`type`: "RGE"' in texte and "type_regle" not in texte
