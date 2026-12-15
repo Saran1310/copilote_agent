@@ -1,0 +1,47 @@
+/* Couleurs, typographie et éléments de base. */
+:root {
+  --fond: #f5f3ef;          /* blanc cassé, chaleureux */
+  --carte: #ffffff;
+  --bord: #e2ddd5;
+  --texte: #1f2a33;
+  --discret: #5b6670;
+  --bleu: #1f4e6e;          /* bleu profond */
+  --bleu-clair: #e6eef4;
+  --vert: #2f6b4a;          /* vert discret */
+  --vert-clair: #e5f1ea;
+  --ambre: #8a5a00;
+  --ambre-clair: #fbf1dc;
+  --rouge: #a3321f;
+  --rouge-clair: #f9e7e3;
+  --rayon: 10px;
+  --ombre: 0 1px 2px rgba(31, 42, 51, 0.06);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.25rem; margin: 2rem 0 0.75rem; }
+h3 { font-size: 1.05rem; margin: 0 0 0.75rem; }
+p { margin: 0 0 0.5rem; }
+a { color: var(--bleu); }
+ul { padding-left: 1.2rem; margin: 0.25rem 0; }
+
+:focus-visible { outline: 3px solid #f0a92f; outline-offset: 2px; border-radius: 4px; }
+
+label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+input, textarea {
+  width: 100%; font: inherit; color: inherit; padding: 0.7rem 0.85rem;
+  border: 1px solid #c9c2b6; border-radius: 8px; background: #fff;
+}
+textarea { resize: vertical; min-height: 10rem; }
+input:disabled, textarea:disabled { background: #f1eee9; }
+
+.ref { color: var(--discret); font-size: 0.88rem; }
+.aide { color: var(--discret); font-size: 0.93rem; }
+.vide { color: var(--discret); font-style: italic; }
+.nombre { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
