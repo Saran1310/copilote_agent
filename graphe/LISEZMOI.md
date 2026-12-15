@@ -7,24 +7,45 @@ Des **points** (les choses : un produit, un fournisseur, une règle) reliés par
 ## Pourquoi networkx (et pas Neo4j) ?
 
 - **networkx** est une simple bibliothèque Python. Pas de serveur à installer, pas de mot de passe, pas de compte cloud. Le camarade de l'API (FastAPI) peut l'importer en une ligne, et ça se déploie partout.
-- Le graphe est petit (44 points, 52 flèches) : pas besoin d'une base de données lourde.
+- Le graphe est petit (56 points, 116 flèches) : pas besoin d'une base de données lourde.
 - Si le prof veut voir du Neo4j, le fichier `graphe_neo4j.cypher` contient **le même graphe** en langage Neo4j : on le colle dans Neo4j et c'est fini.
+
+## D'où viennent les données ?
+
+Des CSV propres préparés par P1 (Hamed) dans `data/clean/graphe/` :
+
+| Fichier | Lignes | Ce qu'il contient |
+|---|---|---|
+| `produits.csv` | 22 | 14 produits du référentiel + 8 produits de Bruno (`catalogue = bruno`) |
+| `fournisseurs.csv` | 9 | 6 du référentiel + FenêtrAlu, Kpro, Menuiz'Ouest |
+| `regles.csv` | 9 | règles RGE, TVA et majorations |
+| `accords.csv` | 5 | accords fournisseurs (`ACC-KLINE`…) |
+
+Ces 4 fichiers sont copiés tels quels dans cette branche, pour que le graphe marche avant la fusion de la PR de Hamed (même contenu : pas de conflit).
+
+Les noms suivent `docs/contrats.md` : un fournisseur s'appelle `KLINE`, un accord `ACC-KLINE`, comme dans les tables SQL.
+
+Le graphe ajoute ce que les CSV ne disent pas (dans `construire_graphe.py`) :
+- quelle catégorie va avec quelle règle RGE ;
+- la catégorie des 8 produits de Bruno (déduite de leur nom) ;
+- `age_min_logement` et `travaux_energetiques` de chaque règle (le contrat les confie à P2) ;
+- les équivalences évidentes entre un produit de Bruno et un produit du référentiel.
 
 ## Le modèle : 6 sortes de points
 
 | Point | Combien | Exemple |
 |---|---|---|
-| Produit | 14 | KL-BAIE-ALU-02 (baie coulissante alu, Uw 1,40) |
-| Catégorie | 7 | Baies Vitrées |
-| Fournisseur | 6 | K-Line |
-| Accord | 5 | Accord K-Line : -8 %, jusqu'au 31/12/2026 |
+| Produit | 22 | KL-BAIE-ALU-02 (baie coulissante alu, Uw 1,40), FEN-PVC-2V (Bruno) |
+| Catégorie | 8 | Baies Vitrées |
+| Fournisseur | 9 | KLINE (K-Line) |
+| Accord | 5 | ACC-KLINE : -8 %, jusqu'au 31/12/2026 |
 | Règle | 9 | RGE-BAIE-02 : baie avec Uw ≤ 1,40 |
 | Taux TVA | 3 | 5,5 %, 10 %, 20 % |
 
 ## Les flèches (les relations)
 
 ```
-Accord ◄─A_UN_ACCORD── Fournisseur ◄─FOURNI_PAR── Produit ──EST_UN──► Catégorie
+Accord ◄─ACCORDE── Fournisseur ──FOURNIT──► Produit ──EST_UN──► Catégorie
                                                                          │
                                        PEUT_BENEFICIER_DE (si assez isolant)
                                        SINON (sinon)
@@ -32,6 +53,10 @@ Accord ◄─A_UN_ACCORD── Fournisseur ◄─FOURNI_PAR── Produit ──
                                                                          ▼
                                                                        Règle ──DONNE_TAUX──► Taux TVA
 ```
+
+Deux flèches du contrat en plus :
+- `S_APPLIQUE_A` : Règle → Produit, un raccourci du chemin par la catégorie (pas dessiné sur l'image, pour qu'elle reste lisible).
+- `EQUIVALENT_A` : produit de Bruno → produit du référentiel, seulement quand c'est évident : FEN-PVC-2V → PVC-FEN-CONF-04, PF-PVC → PVC-PORTE-FEN-05, PE-ALU → KL-PORTE-ALU-03, VR-ELEC → VR-ELEC-SOMFY-09. Pas d'équivalent sûr pour FEN-ALU-1V, BAIE-ALU-240, FEN-BOIS-2V et VB-BOIS.
 
 Les 3 règles de **majoration** (dépose, étage sans ascenseur, hyper-centre) concernent un **chantier**, pas un produit. Elles seront reliées quand on ajoutera les chantiers (étape 4).
 
@@ -65,6 +90,8 @@ Chaque réponse rend aussi le **chemin** suivi dans le graphe et la **source** (
 - Les portes ont un **Ud** et les volets un **Delta R**, rangés dans la colonne « Coef_Uw » de l'Excel.
 - La règle RGE-FEN-01 demande aussi **Sw ≥ 0,3** : l'Excel ne donne pas le Sw, il faudra le vérifier.
 - « baie 240 » : la baie du catalogue fait 215 cm. Sur-mesure à chiffrer par Bruno.
+- Les **produits de Bruno** n'ont ni Uw, ni temps de pose : le graphe donne 10 % et ne chiffre pas la pose, et il le dit dans `points_a_verifier` au lieu d'inventer.
+- Les fournisseurs de Bruno (FenêtrAlu, Kpro, Menuiz'Ouest) n'ont **pas d'accord**. Le lien entre Kpro et K-Line n'est pas prouvé : on ne le suppose pas.
 
 ## Comment l'utiliser
 
@@ -72,7 +99,7 @@ Chaque réponse rend aussi le **chemin** suivi dans le graphe et la **source** (
 pip install -r requirements.txt
 python construire_graphe.py     # construit le graphe -> graphe.json + graphe_neo4j.cypher
 python dessiner_graphe.py       # dessin -> graphe.png
-python -m pytest -v             # 14 tests, dont l'exemple Gaudin
+python -m pytest -v             # 21 tests, dont l'exemple Gaudin
 ```
 
 Dans Python (ou dans l'API FastAPI) :
@@ -91,10 +118,10 @@ q.alertes(G)
 
 | Fichier | Rôle |
 |---|---|
-| `construire_graphe.py` | Lit l'Excel et fabrique le graphe |
+| `construire_graphe.py` | Lit les CSV de `data/clean/graphe/` et fabrique le graphe |
 | `requetes.py` | Les questions : TVA, accord, majorations, ligne de pré-devis, alertes |
 | `dessiner_graphe.py` | Fait l'image `graphe.png` |
-| `tests/test_graphe.py` | 14 tests qu'on peut rejouer |
+| `tests/test_graphe.py` | 21 tests qu'on peut rejouer |
 | `graphe.json` | Le graphe enregistré, pour l'API et le front |
 | `graphe_neo4j.cypher` | Le même graphe pour Neo4j (bonus) |
 

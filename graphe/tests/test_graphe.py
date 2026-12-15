@@ -17,17 +17,67 @@ def G():
     return construire_graphe()
 
 
-def test_le_referentiel_est_bien_charge(G):
+def test_les_csv_de_p1_sont_bien_charges(G):
     types = [d["type"] for _, d in G.nodes(data=True)]
-    assert types.count("Produit") == 14
+    assert types.count("Produit") == 22  # 14 du référentiel + 8 de Bruno
+    assert types.count("Fournisseur") == 9
     assert types.count("Regle") == 9
     assert types.count("Accord") == 5
+    catalogues = [d["catalogue"] for _, d in G.nodes(data=True) if d["type"] == "Produit"]
+    assert catalogues.count("bruno") == 8
+
+
+# --- Les noms du contrat (docs/contrats.md §1 et §3) -----------------------
+def test_ids_du_contrat(G):
+    assert G.nodes["fournisseur:KLINE"]["nom"] == "K-Line"
+    assert G.nodes["accord:ACC-KLINE"]["remise_pct"] == 8.0
+    assert ("fournisseur:KLINE", "accord:ACC-KLINE") in G.edges()
+    assert ("fournisseur:KLINE", "produit:KL-BAIE-ALU-02") in G.edges()  # FOURNIT
+
+
+def test_regles_conditions_remplies_par_p2(G):
+    r = G.nodes["regle:RGE-FEN-01"]
+    assert r["type_regle"] == "RGE"
+    assert r["age_min_logement"] == 2 and r["travaux_energetiques"] is True
+    assert G.nodes["regle:TVA-RENO-STD-05"]["travaux_energetiques"] is False
+
+
+def test_s_applique_a(G):
+    regles = {a for a, _, d in G.in_edges("produit:KL-BAIE-ALU-02", data=True)
+              if d["type"] == "S_APPLIQUE_A"}
+    assert regles == {"regle:RGE-BAIE-02", "regle:TVA-RENO-STD-05"}
+
+
+# --- Les 8 produits de Bruno -----------------------------------------------
+def test_produit_bruno_equivalent(G):
+    assert q.equivalent_referentiel(G, "FEN-PVC-2V") == "PVC-FEN-CONF-04"
+    assert q.equivalent_referentiel(G, "BAIE-ALU-240") is None  # 240 cm contre 215 cm
+
+
+def test_produit_bruno_fournisseur_sans_accord(G):
+    s = q.accord_du_produit(G, "BAIE-ALU-240", AUJOURDHUI)
+    assert s["fournisseur_id"] == "KPRO" and s["statut"] == "aucun accord"
+
+
+def test_produit_bruno_tva_a_verifier(G):
+    # Pas de Uw pour les produits de Bruno : 10 %, et on le signale au lieu d'inventer
+    tva = q.quelle_tva(G, "FEN-PVC-2V", 1978)
+    assert tva["taux"] == 10.0
+    assert tva["points_a_verifier"]
+
+
+def test_produit_bruno_ligne_sans_pose(G):
+    ligne = q.ligne_pre_devis(G, "FEN-PVC-2V", 2, 1978, aujourd_hui=AUJOURDHUI)
+    assert ligne["fourniture_ht"] == 1224.0 and ligne["pose_ht"] == 0.0
+    assert any("pose" in p for p in ligne["points_a_verifier"])
 
 
 # --- L'exemple de la note Gaudin -------------------------------------------
 # "baie 240 alu ... dépose ok ... maison 1978 -> tva réduite normalement"
 def test_gaudin_on_trouve_la_baie_alu(G):
-    assert q.chercher_produits(G, "baie", "alu")[0] == "KL-BAIE-ALU-02"
+    trouves = q.chercher_produits(G, "baie", "alu")
+    assert trouves[0] == "KL-BAIE-ALU-02"  # le référentiel passe en premier
+    assert "BAIE-ALU-240" in trouves      # la baie de Bruno est trouvée aussi
 
 
 def test_gaudin_baie_tva_reduite(G):
@@ -82,6 +132,7 @@ def test_etage_sans_ascenseur_pasquier(G):
 
 
 def test_alertes(G):
-    fournisseurs = {a["fournisseur"]: a["statut"] for a in q.alertes(G, AUJOURDHUI)}
-    assert fournisseurs["Millet Portes & Fenêtres"] == "expiré"
-    assert fournisseurs["K-Line"] == "expire bientôt"
+    accords = {a["accord_id"]: a["statut"] for a in q.alertes(G, AUJOURDHUI)}
+    assert accords["ACC-MILLETPORTESFENETRES"] == "expiré"
+    assert accords["ACC-KLINE"] == "expire bientôt"
+    assert len(accords) == 5  # les fournisseurs sans accord ne font pas d'alerte

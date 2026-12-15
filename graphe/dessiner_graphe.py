@@ -19,7 +19,10 @@ plt.figure(figsize=(18, 11))
 for t, c in COULEURS.items():
     noeuds = [n for n, d in G.nodes(data=True) if d["type"] == t]
     nx.draw_networkx_nodes(G, pos, nodelist=noeuds, node_color=c, node_size=500, label=t)
-nx.draw_networkx_edges(G, pos, alpha=0.3, arrows=True, arrowsize=10)
+# S_APPLIQUE_A est un raccourci Règle -> Produit qui double le chemin par la
+# catégorie : on ne le dessine pas, sinon l'image devient illisible.
+liens = [(a, b) for a, b, d in G.edges(data=True) if d["type"] != "S_APPLIQUE_A"]
+nx.draw_networkx_edges(G, pos, edgelist=liens, alpha=0.3, arrows=True, arrowsize=10)
 nx.draw_networkx_labels(G, pos, {n: d["label"] for n, d in G.nodes(data=True)}, font_size=8)
 plt.legend(scatterpoints=1, fontsize=11, loc="upper left")
 plt.title("Graphe de connaissances des Ateliers Michel", fontsize=15)
