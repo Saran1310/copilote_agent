@@ -222,6 +222,11 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+__MACOSX/
+.DS_Store
+
+*.db
+.pytest_cache/
 # Claude Code : réglages personnels
 .claude/settings.local.json
 CLAUDE.local.md

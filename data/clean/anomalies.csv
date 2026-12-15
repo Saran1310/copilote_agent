@@ -1,0 +1,269 @@
+id,fichier_source,ligne_source,table_cible,id_cible,champ,valeur_brute,probleme,action
+1,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,7,produits,PE-ALU,prix_vente_ht,~2150,prix approximatif (« ~ ») pris tel quel,corrigee
+2,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,8,produits,VR-ELEC,prix_vente_ht,~495,prix approximatif (« ~ ») pris tel quel,corrigee
+3,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,9,produits,VB-BOIS,prix_vente_ht,~380,prix approximatif (« ~ ») pris tel quel,corrigee
+4,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,10,produits,FEN-BOIS-2V,fournisseur,Kpro (nouveau tarif?),note retirée du nom du fournisseur,corrigee
+5,2-Referentiels-Ateliers-Michel.xlsx,8,regles,MAJ-CHNT-DEPOSE-07,taux_tva,"5,5%",règle de majoration portant un taux de TVA,a_verifier
+6,2-Referentiels-Ateliers-Michel.xlsx,9,regles,MAJ-CHNT-ACCES-08,taux_tva,"5,5%",règle de majoration portant un taux de TVA,a_verifier
+7,2-Referentiels-Ateliers-Michel.xlsx,10,regles,MAJ-CHNT-CENTRE-09,taux_tva,"5,5%",règle de majoration portant un taux de TVA,a_verifier
+8,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,20,devis,,,,ligne vide,ignoree
+9,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,48,devis,,,,ligne vide,ignoree
+10,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,67,devis,,,,ligne vide,ignoree
+11,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,30,devis,D2026-026,remarque,D26,"doublon : ligne marquée DOUBLON supprimée, identique à la ligne 29",ignoree
+12,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,39,devis,D2026-034,remarque,D2026-034,"doublon : ligne marquée DOUBLON supprimée, identique à la ligne 38",ignoree
+13,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,45,devis,D2026-039,remarque,D39,"doublon : ligne marquée DOUBLON supprimée, identique à la ligne 44",ignoree
+14,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,4,devis,D2026-002,date_creation,11/10,date sans année : 2026 ajoutée,corrigee
+15,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,5,devis,D2026-003,date_creation,10/11,date sans année : 2026 ajoutée,corrigee
+16,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,6,devis,D2026-004,statut,,statut vide (inconnu),a_verifier
+17,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,8,devis,D2026-006,statut,,statut vide (inconnu),a_verifier
+18,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,8,devis,D2026-006,date_creation,30/11,date sans année : 2026 ajoutée,corrigee
+19,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,9,devis,D2026-007,taux_tva,,TVA absente,a_verifier
+20,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,9,devis,D2026-007,statut,,statut vide (inconnu),a_verifier
+21,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,10,devis,D2026-008,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+22,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,11,devis,D2026-009,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+23,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,12,devis,D2026-010,statut,,statut vide (inconnu),a_verifier
+24,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,13,devis,D2026-011,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+25,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,13,devis,D2026-011,statut,,statut vide (inconnu),a_verifier
+26,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,13,devis,D2026-011,date_creation,15/07,date sans année : 2026 ajoutée,corrigee
+27,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,14,devis,D2026-012,statut,,statut vide (inconnu),a_verifier
+28,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,15,devis,D2026-013,nb_relances,relance=x ; statut=relancé 2x,relances différentes entre la colonne et le statut (la colonne fait foi),a_verifier
+29,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,19,devis,D2026-017,date_creation,30/10,date sans année : 2026 ajoutée,corrigee
+30,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,21,devis,D2026-018,date_creation,20/10,date sans année : 2026 ajoutée,corrigee
+31,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,23,devis,D2026-020,taux_tva,,TVA absente,a_verifier
+32,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,23,devis,D2026-020,statut,,statut vide (inconnu),a_verifier
+33,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,24,devis,D2026-021,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+34,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,24,devis,D2026-021,date_creation,22/03,date sans année : 2026 ajoutée,corrigee
+35,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,25,devis,D2026-022,nb_relances,relancé 2x,relances lues dans le statut (colonne relance vide),corrigee
+36,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,25,devis,D2026-022,date_creation,2026-08-01 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+37,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,27,devis,D2026-024,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+38,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,27,devis,D2026-024,date_creation,06/10,date sans année : 2026 ajoutée,corrigee
+39,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,28,devis,D2026-025,taux_tva,?,TVA inconnue (?),a_verifier
+40,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,32,devis,D2026-028,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+41,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,33,devis,D2026-029,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+42,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,33,devis,D2026-029,statut,,statut vide (inconnu),a_verifier
+43,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,36,devis,D2026-032,date_creation,20/04,date sans année : 2026 ajoutée,corrigee
+44,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,37,devis,D2026-033,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+45,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,38,devis,D2026-034,taux_tva,?,TVA inconnue (?),a_verifier
+46,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,40,devis,D2026-035,statut,,statut vide (inconnu),a_verifier
+47,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,40,devis,D2026-035,date_creation,24/03,date sans année : 2026 ajoutée,corrigee
+48,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,41,devis,D2026-036,statut,,statut vide (inconnu),a_verifier
+49,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,42,devis,D2026-037,taux_tva,?,TVA inconnue (?),a_verifier
+50,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,42,devis,D2026-037,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+51,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,43,devis,D2026-038,nb_relances,relance=oui ; statut=relancé 2x,relances différentes entre la colonne et le statut (la colonne fait foi),a_verifier
+52,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,44,devis,D2026-039,taux_tva,,TVA absente,a_verifier
+53,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,44,devis,D2026-039,statut,,statut vide (inconnu),a_verifier
+54,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,46,devis,D2026-040,statut,,statut vide (inconnu),a_verifier
+55,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,46,devis,D2026-040,date_creation,04/06,date sans année : 2026 ajoutée,corrigee
+56,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,47,devis,D2026-041,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+57,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,47,devis,D2026-041,date_creation,13/04,date sans année : 2026 ajoutée,corrigee
+58,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,49,devis,D2026-042,taux_tva,,TVA absente,a_verifier
+59,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,49,devis,D2026-042,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+60,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,49,devis,D2026-042,date_creation,25/05,date sans année : 2026 ajoutée,corrigee
+61,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,50,devis,D2026-043,statut,,statut vide (inconnu),a_verifier
+62,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,51,devis,D2026-044,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+63,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,51,devis,D2026-044,date_creation,2026-11-06 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+64,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,52,devis,D2026-045,taux_tva,,TVA absente,a_verifier
+65,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,52,devis,D2026-045,date_creation,26/03,date sans année : 2026 ajoutée,corrigee
+66,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,53,devis,D2026-046,taux_tva,,TVA absente,a_verifier
+67,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,53,devis,D2026-046,date_creation,22/03,date sans année : 2026 ajoutée,corrigee
+68,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,54,devis,D2026-047,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+69,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,55,devis,D2026-048,taux_tva,?,TVA inconnue (?),a_verifier
+70,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,55,devis,D2026-048,date_creation,31/10,date sans année : 2026 ajoutée,corrigee
+71,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,56,devis,D2026-049,statut,,statut vide (inconnu),a_verifier
+72,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,57,devis,D2026-050,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+73,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,58,devis,D2026-051,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+74,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,58,devis,D2026-051,date_creation,2026-01-12 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+75,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,59,devis,D2026-052,date_creation,2026-05-09 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+76,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,60,devis,D2026-053,taux_tva,?,TVA inconnue (?),a_verifier
+77,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,60,devis,D2026-053,statut,,statut vide (inconnu),a_verifier
+78,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,60,devis,D2026-053,date_creation,01/11,date sans année : 2026 ajoutée,corrigee
+79,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,62,devis,D2026-055,taux_tva,,TVA absente,a_verifier
+80,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,63,devis,D2026-056,date_creation,05/10,date sans année : 2026 ajoutée,corrigee
+81,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,66,devis,D2026-059,statut,,statut vide (inconnu),a_verifier
+82,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,68,devis,D2026-060,date_creation,26/07,date sans année : 2026 ajoutée,corrigee
+83,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,70,devis,D2026-062,statut,,statut vide (inconnu),a_verifier
+84,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,71,devis,D2026-063,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+85,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,71,devis,D2026-063,statut,,statut vide (inconnu),a_verifier
+86,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,72,devis,D2026-064,taux_tva,,TVA absente,a_verifier
+87,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,72,devis,D2026-064,date_creation,08/06,date sans année : 2026 ajoutée,corrigee
+88,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,73,devis,D2026-065,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+89,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,73,devis,D2026-065,nb_relances,relance=oui ; statut=relancé 2x,relances différentes entre la colonne et le statut (la colonne fait foi),a_verifier
+90,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,73,devis,D2026-065,date_creation,08/10,date sans année : 2026 ajoutée,corrigee
+91,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,74,devis,D2026-066,taux_tva,,TVA absente,a_verifier
+92,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,74,devis,D2026-066,date_creation,2026-07-12 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+93,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,75,devis,D2026-067,taux_tva,?,TVA inconnue (?),a_verifier
+94,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,76,devis,D2026-068,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+95,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,76,devis,D2026-068,date_creation,04/04,date sans année : 2026 ajoutée,corrigee
+96,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,77,devis,D2026-069,taux_tva,,TVA absente,a_verifier
+97,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,77,devis,D2026-069,date_creation,05/09,date sans année : 2026 ajoutée,corrigee
+98,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,78,devis,D2026-070,statut,,statut vide (inconnu),a_verifier
+99,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,78,devis,D2026-070,date_creation,20/08,date sans année : 2026 ajoutée,corrigee
+100,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,80,devis,D2026-072,statut,,statut vide (inconnu),a_verifier
+101,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,80,devis,D2026-072,date_creation,04/09,date sans année : 2026 ajoutée,corrigee
+102,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,81,devis,D2026-073,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+103,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,82,devis,D2026-074,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+104,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,82,devis,D2026-074,date_creation,30/04,date sans année : 2026 ajoutée,corrigee
+105,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,83,devis,D2026-075,taux_tva,?,TVA inconnue (?),a_verifier
+106,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,83,devis,D2026-075,statut,,statut vide (inconnu),a_verifier
+107,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,83,devis,D2026-075,date_creation,20/01,date sans année : 2026 ajoutée,corrigee
+108,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,84,devis,D2026-076,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+109,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,85,devis,D2026-077,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+110,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,85,devis,D2026-077,date_creation,02/02,date sans année : 2026 ajoutée,corrigee
+111,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,86,devis,D2026-078,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+112,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,86,devis,D2026-078,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+113,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,87,devis,D2026-079,date_creation,2026-03-04 00:00:00,"date Excel, jour et mois peut-être inversés",a_verifier
+114,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,88,devis,D2026-080,taux_tva,?,TVA inconnue (?),a_verifier
+115,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,89,devis,D2026-081,taux_tva,?,TVA inconnue (?),a_verifier
+116,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,89,devis,D2026-081,date_creation,12/02,date sans année : 2026 ajoutée,corrigee
+117,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,90,devis,D2026-082,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+118,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,90,devis,D2026-082,date_creation,04/07,date sans année : 2026 ajoutée,corrigee
+119,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,91,devis,D2026-083,taux_tva,"5,5","TVA 5,5 % sans mention RGE",a_verifier
+120,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,93,devis,D2026-085,taux_tva,?,TVA inconnue (?),a_verifier
+121,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,95,devis,D2026-087,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+122,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,98,devis,D2026-090,taux_tva,5.5%,"TVA 5,5 % sans mention RGE",a_verifier
+123,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,98,devis,D2026-090,nb_relances,relance=x ; statut=relancé 2x,relances différentes entre la colonne et le statut (la colonne fait foi),a_verifier
+124,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,98,devis,D2026-090,date_creation,15/07,date sans année : 2026 ajoutée,corrigee
+125,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,101,devis,D2026-093,nb_relances,relancé 2x,relances lues dans le statut (colonne relance vide),corrigee
+126,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,102,devis,D2026-094,statut,ok,statut « ok » pris pour signé (à confirmer),corrigee
+127,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,102,devis,D2026-094,date_creation,22/11,date sans année : 2026 ajoutée,corrigee
+128,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,103,devis,D2026-095,statut,,statut vide (inconnu),a_verifier
+129,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,103,devis,D2026-095,date_creation,23/01,date sans année : 2026 ajoutée,corrigee
+130,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,10,devis,D2026-008,remarque,a rappelé,"doublon possible : même client, objet et montant que D2026-089",a_verifier
+131,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,16,devis,D2026-014,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+132,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,19,devis,D2026-017,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+133,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,32,devis,D2026-028,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+134,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,36,devis,D2026-032,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+135,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,37,devis,D2026-033,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+136,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,43,devis,D2026-038,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+137,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,44,devis,D2026-039,remarque,doublon ?,"doublon ? signalé par Bruno : sa jumelle (ligne 45, marquée DOUBLON) a été supprimée",a_verifier
+138,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,60,devis,D2026-053,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+139,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,73,devis,D2026-065,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+140,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,76,devis,D2026-068,remarque,,"doublon possible : même client, objet et montant que D2026-094",a_verifier
+141,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,77,devis,D2026-069,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+142,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,78,devis,D2026-070,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+143,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,90,devis,D2026-082,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+144,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,91,devis,D2026-083,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+145,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,96,devis,D2026-088,remarque,doublon ?,"doublon ? signalé par Bruno : aucune ligne avec même client, objet et montant",a_verifier
+146,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,97,devis,D2026-089,remarque,doublon ?,"doublon possible : même client, objet et montant que D2026-008 (remarque « doublon ? » de Bruno)",a_verifier
+147,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,102,devis,D2026-094,remarque,voir avec fournisseur,"doublon possible : même client, objet et montant que D2026-068",a_verifier
+148,planning poses 2026.xlsx,4,poses,2,heures_reelles,,heures réelles absentes,a_verifier
+149,planning poses 2026.xlsx,5,poses,3,heures_reelles,,heures réelles absentes,a_verifier
+150,planning poses 2026.xlsx,10,poses,8,heures_reelles,,heures réelles absentes,a_verifier
+151,planning poses 2026.xlsx,23,poses,21,heures_reelles,,heures réelles absentes,a_verifier
+152,planning poses 2026.xlsx,25,poses,23,heures_reelles,,heures réelles absentes,a_verifier
+153,planning poses 2026.xlsx,27,poses,25,heures_reelles,,heures réelles absentes,a_verifier
+154,planning poses 2026.xlsx,28,poses,26,heures_reelles,,heures réelles absentes,a_verifier
+155,planning poses 2026.xlsx,30,poses,28,heures_reelles,,heures réelles absentes,a_verifier
+156,planning poses 2026.xlsx,32,poses,30,heures_reelles,,heures réelles absentes,a_verifier
+157,planning poses 2026.xlsx,34,poses,32,heures_reelles,,heures réelles absentes,a_verifier
+158,planning poses 2026.xlsx,58,poses,56,heures_reelles,,heures réelles absentes,a_verifier
+159,planning poses 2026.xlsx,65,poses,63,heures_reelles,,heures réelles absentes,a_verifier
+160,planning poses 2026.xlsx,67,poses,65,heures_reelles,,heures réelles absentes,a_verifier
+161,planning poses 2026.xlsx,78,poses,76,heures_reelles,,heures réelles absentes,a_verifier
+162,planning poses 2026.xlsx,79,poses,77,heures_reelles,,heures réelles absentes,a_verifier
+163,planning poses 2026.xlsx,88,poses,86,heures_reelles,,heures réelles absentes,a_verifier
+164,planning poses 2026.xlsx,97,poses,95,heures_reelles,,heures réelles absentes,a_verifier
+165,planning poses 2026.xlsx,11,poses,9,equipe,Bruno,"poseur sur deux chantiers le même jour : Bruno le 2026-01-26, aussi pose 10",a_verifier
+166,planning poses 2026.xlsx,12,poses,10,equipe,Bruno,"poseur sur deux chantiers le même jour : Bruno le 2026-01-26, aussi pose 9",a_verifier
+167,planning poses 2026.xlsx,18,poses,16,equipe,Kevin,"poseur sur deux chantiers le même jour : Kevin le 2026-02-17, aussi pose 17",a_verifier
+168,planning poses 2026.xlsx,19,poses,17,equipe,Kevin,"poseur sur deux chantiers le même jour : Kevin le 2026-02-17, aussi pose 16",a_verifier
+169,planning poses 2026.xlsx,24,poses,22,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-03-02, aussi pose 23",a_verifier
+170,planning poses 2026.xlsx,25,poses,23,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-03-02, aussi pose 22",a_verifier
+171,planning poses 2026.xlsx,28,poses,26,equipe,Kevin,"poseur sur deux chantiers le même jour : Kevin le 2026-03-17, aussi pose 27",a_verifier
+172,planning poses 2026.xlsx,29,poses,27,equipe,Kevin,"poseur sur deux chantiers le même jour : Kevin le 2026-03-17, aussi pose 26",a_verifier
+173,planning poses 2026.xlsx,47,poses,45,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-05-15, aussi pose 46",a_verifier
+174,planning poses 2026.xlsx,48,poses,46,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-05-15, aussi pose 45",a_verifier
+175,planning poses 2026.xlsx,81,poses,79,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-08-18, aussi pose 81",a_verifier
+176,planning poses 2026.xlsx,83,poses,81,equipe,Théo,"poseur sur deux chantiers le même jour : Théo le 2026-08-18, aussi pose 79",a_verifier
+177,export_compta_2026_cabinet.csv,4,ecritures_compta,FA2284,debit,"Debit=3503,91 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+178,export_compta_2026_cabinet.csv,8,ecritures_compta,FA7227,debit,"Debit=3932,08 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+179,export_compta_2026_cabinet.csv,11,ecritures_compta,REL9,debit,"Debit=896,36 ; Credit=896,36",débit et crédit remplis sur la même écriture (même montant),a_verifier
+180,export_compta_2026_cabinet.csv,15,ecritures_compta,FA4977,debit,"Debit=3771,19 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+181,export_compta_2026_cabinet.csv,27,ecritures_compta,FA1440,debit,"Debit=5362,67 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+182,export_compta_2026_cabinet.csv,33,ecritures_compta,REL31,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+183,export_compta_2026_cabinet.csv,33,ecritures_compta,REL31,credit,"Debit= ; Credit=6338,58","banque, sens inhabituel : VIR CLIENT au crédit, attendu au débit",a_verifier
+184,export_compta_2026_cabinet.csv,35,ecritures_compta,REL33,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+185,export_compta_2026_cabinet.csv,37,ecritures_compta,FA9499,debit,"Debit=2387,95 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+186,export_compta_2026_cabinet.csv,45,ecritures_compta,FA9454,debit,"Debit=8374,91 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+187,export_compta_2026_cabinet.csv,48,ecritures_compta,REL46,debit,"Debit=6657,50 ; Credit=6657,50",débit et crédit remplis sur la même écriture (même montant),a_verifier
+188,export_compta_2026_cabinet.csv,51,ecritures_compta,REL49,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+189,export_compta_2026_cabinet.csv,51,ecritures_compta,REL49,credit,"Debit= ; Credit=2420,19","banque, sens inhabituel : VIR CLIENT au crédit, attendu au débit",a_verifier
+190,export_compta_2026_cabinet.csv,53,ecritures_compta,FA5873,debit,"Debit=1618,95 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+191,export_compta_2026_cabinet.csv,60,ecritures_compta,REL58,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+192,export_compta_2026_cabinet.csv,63,ecritures_compta,FA9115,debit,"Debit=1580,42 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+193,export_compta_2026_cabinet.csv,66,ecritures_compta,REL64,debit,"Debit=993,55 ; Credit=","banque, sens inhabituel : LOYER ATELIER au débit, attendu au crédit",a_verifier
+194,export_compta_2026_cabinet.csv,67,ecritures_compta,REL65,debit,"Debit=2424,31 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+195,export_compta_2026_cabinet.csv,68,ecritures_compta,FA6744,debit,"Debit=1952,11 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+196,export_compta_2026_cabinet.csv,70,ecritures_compta,FA9720,debit,"Debit=7264,53 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+197,export_compta_2026_cabinet.csv,71,ecritures_compta,REL69,debit,"Debit=1581,93 ; Credit=1581,93",débit et crédit remplis sur la même écriture (même montant),a_verifier
+198,export_compta_2026_cabinet.csv,74,ecritures_compta,REL72,debit,"Debit=6425,64 ; Credit=6425,64",débit et crédit remplis sur la même écriture (même montant),a_verifier
+199,export_compta_2026_cabinet.csv,76,ecritures_compta,REL74,debit,"Debit=5731,96 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+200,export_compta_2026_cabinet.csv,77,ecritures_compta,FA1040,debit,"Debit=4135,89 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+201,export_compta_2026_cabinet.csv,81,ecritures_compta,FA1752,debit,"Debit=8055,86 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+202,export_compta_2026_cabinet.csv,82,ecritures_compta,REL80,debit,"Debit=225,23 ; Credit=225,23",débit et crédit remplis sur la même écriture (même montant),a_verifier
+203,export_compta_2026_cabinet.csv,85,ecritures_compta,FA1848,debit,"Debit=6007,42 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+204,export_compta_2026_cabinet.csv,86,ecritures_compta,FA8032,debit,"Debit=6555,82 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+205,export_compta_2026_cabinet.csv,89,ecritures_compta,REL87,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+206,export_compta_2026_cabinet.csv,93,ecritures_compta,FA8210,debit,"Debit=155,59 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+207,export_compta_2026_cabinet.csv,98,ecritures_compta,FA5668,debit,"Debit=2293,65 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+208,export_compta_2026_cabinet.csv,100,ecritures_compta,REL98,debit,"Debit=566,76 ; Credit=566,76",débit et crédit remplis sur la même écriture (même montant),a_verifier
+209,export_compta_2026_cabinet.csv,109,ecritures_compta,FA2083,debit,"Debit=2994,61 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+210,export_compta_2026_cabinet.csv,110,ecritures_compta,REL108,debit,"Debit=6591,23 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+211,export_compta_2026_cabinet.csv,113,ecritures_compta,REL111,debit,"Debit=4693,63 ; Credit=4693,63",débit et crédit remplis sur la même écriture (même montant),a_verifier
+212,export_compta_2026_cabinet.csv,119,ecritures_compta,REL117,debit,"Debit=102,91 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+213,export_compta_2026_cabinet.csv,122,ecritures_compta,FA5444,debit,"Debit=3793,01 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+214,export_compta_2026_cabinet.csv,124,ecritures_compta,REL122,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+215,export_compta_2026_cabinet.csv,127,ecritures_compta,FA9083,debit,"Debit=4218,23 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+216,export_compta_2026_cabinet.csv,130,ecritures_compta,FA2703,debit,"Debit=7653,13 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+217,export_compta_2026_cabinet.csv,132,ecritures_compta,FA7102,debit,"Debit=8083,80 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+218,export_compta_2026_cabinet.csv,133,ecritures_compta,FA7461,debit,"Debit=5260,47 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+219,export_compta_2026_cabinet.csv,135,ecritures_compta,REL133,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+220,export_compta_2026_cabinet.csv,146,ecritures_compta,REL144,debit,"Debit=7486,92 ; Credit=","banque, sens inhabituel : LOYER ATELIER au débit, attendu au crédit",a_verifier
+221,export_compta_2026_cabinet.csv,150,ecritures_compta,REL148,debit,"Debit=8153,30 ; Credit=","banque, sens inhabituel : URSSAF au débit, attendu au crédit",a_verifier
+222,export_compta_2026_cabinet.csv,156,ecritures_compta,FA9614,debit,"Debit=3819,57 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+223,export_compta_2026_cabinet.csv,157,ecritures_compta,REL155,debit,"Debit=7170,03 ; Credit=","banque, sens inhabituel : FRAIS BANCAIRES au débit, attendu au crédit",a_verifier
+224,export_compta_2026_cabinet.csv,162,ecritures_compta,REL160,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+225,export_compta_2026_cabinet.csv,162,ecritures_compta,REL160,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+226,export_compta_2026_cabinet.csv,163,ecritures_compta,REL161,debit,"Debit=8422,04 ; Credit=","banque, sens inhabituel : LOYER ATELIER au débit, attendu au crédit",a_verifier
+227,export_compta_2026_cabinet.csv,165,ecritures_compta,FA4084,debit,"Debit=8532,22 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+228,export_compta_2026_cabinet.csv,168,ecritures_compta,FA3137,debit,"Debit=3039,07 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+229,export_compta_2026_cabinet.csv,169,ecritures_compta,REL167,debit,"Debit=8275,52 ; Credit=8275,52",débit et crédit remplis sur la même écriture (même montant),a_verifier
+230,export_compta_2026_cabinet.csv,172,ecritures_compta,FA8157,debit,"Debit=8784,68 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+231,export_compta_2026_cabinet.csv,173,ecritures_compta,REL171,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+232,export_compta_2026_cabinet.csv,176,ecritures_compta,REL174,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+233,export_compta_2026_cabinet.csv,178,ecritures_compta,REL176,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+234,export_compta_2026_cabinet.csv,181,ecritures_compta,REL179,debit,"Debit=6614,65 ; Credit=6614,65",débit et crédit remplis sur la même écriture (même montant),a_verifier
+235,export_compta_2026_cabinet.csv,182,ecritures_compta,REL180,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+236,export_compta_2026_cabinet.csv,182,ecritures_compta,REL180,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+237,export_compta_2026_cabinet.csv,186,ecritures_compta,REL184,debit,"Debit=8481,16 ; Credit=","banque, sens inhabituel : URSSAF au débit, attendu au crédit",a_verifier
+238,export_compta_2026_cabinet.csv,189,ecritures_compta,REL187,debit,Debit= ; Credit=,écriture sans montant,a_verifier
+239,export_compta_2026_cabinet.csv,201,ecritures_compta,REL199,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+240,export_compta_2026_cabinet.csv,203,ecritures_compta,REL201,debit,"Debit=3601,65 ; Credit=","banque, sens inhabituel : CB CARBURANT au débit, attendu au crédit",a_verifier
+241,export_compta_2026_cabinet.csv,205,ecritures_compta,REL203,debit,"Debit=8751,71 ; Credit=8751,71",débit et crédit remplis sur la même écriture (même montant),a_verifier
+242,export_compta_2026_cabinet.csv,207,ecritures_compta,FA6343,debit,"Debit=856,28 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+243,export_compta_2026_cabinet.csv,210,ecritures_compta,FA2641,debit,"Debit=5134,02 ; Credit=",avoir fournisseur passé au débit comme un achat,a_verifier
+244,export_compta_2026_cabinet.csv,220,ecritures_compta,REL218,libelle,VIR CLIENT ?,virement sans client identifié (« ? »),a_verifier
+245,export_compta_2026_cabinet.csv,220,ecritures_compta,REL218,credit,"Debit= ; Credit=7815,33","banque, sens inhabituel : VIR CLIENT au crédit, attendu au débit",a_verifier
+246,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,4,chantiers,CHA-004,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+247,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,8,chantiers,CHA-054,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+248,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,22,chantiers,CHA-064,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+249,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,27,chantiers,CHA-017,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+250,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,46,chantiers,CHA-030,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+251,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,49,chantiers,CHA-012,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+252,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,55,chantiers,CHA-003,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+253,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,86,chantiers,CHA-008,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+254,SUIVI DEVIS 2026 v3 FINAL (2).xlsx,94,chantiers,CHA-019,etage_sans_ascenseur,3e étage sans asc.,étage sans ascenseur déduit de la remarque du devis,corrigee
+255,devis_Pasquier_3.pdf,,lignes_devis,D2026-099,devis_id,D2026-099 / Mme Bertrand-Lemoine / Beaucouzé,"numéro du PDF absent du suivi, aucun rattachement : D2026-099",a_verifier
+256,devis_Pasquier_3.pdf,,lignes_devis,D2026-099,total_ttc,15682.57,TTC différent de HT + TVA : 15682.58 € attendus,a_verifier
+257,devis_Pasquier_3.pdf,,lignes_devis,D2026-099,taux_tva,Attestation : NON FOURNIE,TVA réduite avec attestation non fournie : 5.5%,a_verifier
+258,devis_Pasquier_3.pdf,,lignes_devis,D2026-099,client,Mme Bertrand-Lemoine,nom du fichier différent du client du PDF : Pasquier,a_verifier
+259,devis_Pasquier_5.pdf,,lignes_devis,D2026-018,devis_id,D2026-018 / Mairie de Saint-Sylvain / Avrillé,"numéro du PDF présent dans le suivi pour un autre client, aucun rattachement : D2026-018 (Mme Pasquier)",a_verifier
+260,devis_Pasquier_5.pdf,,lignes_devis,D2026-018,client,Mairie de Saint-Sylvain,nom du fichier différent du client du PDF : Pasquier,a_verifier
+261,devis_Saint-Sylvain_4.pdf,,lignes_devis,D98,devis_id,D98 / M. Le Goff / Montreuil-Juigné,"numéro du PDF absent du suivi, aucun rattachement : D2026-098",a_verifier
+262,devis_Saint-Sylvain_4.pdf,,lignes_devis,D98,taux_tva,Attestation : NON FOURNIE,TVA réduite avec attestation non fournie : 5.5%,a_verifier
+263,devis_Saint-Sylvain_4.pdf,,lignes_devis,D98,client,M. Le Goff,nom du fichier différent du client du PDF : Saint-Sylvain,a_verifier
+264,devis_Tilleuls_1.pdf,,lignes_devis,DV90,devis_id,DV90 / Mme Nguyen / Brissac,"numéro du PDF au format inconnu, aucun rattachement au suivi",a_verifier
+265,devis_Tilleuls_1.pdf,,lignes_devis,DV90,client,Mme Nguyen,nom du fichier différent du client du PDF : Tilleuls,a_verifier
+266,devis_Tilleuls_2.pdf,,lignes_devis,DV31,devis_id,DV31 / M. Rouxel / Avrillé,"numéro du PDF au format inconnu, aucun rattachement au suivi",a_verifier
+267,devis_Tilleuls_2.pdf,5,lignes_devis,DV31,total_ht,-,ligne sans montant (pose peut-être incluse),a_verifier
+268,devis_Tilleuls_2.pdf,,lignes_devis,DV31,client,M. Rouxel,nom du fichier différent du client du PDF : Tilleuls,a_verifier

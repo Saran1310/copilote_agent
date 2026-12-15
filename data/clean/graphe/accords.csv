@@ -1,0 +1,6 @@
+id,fournisseur_id,actif,remise_pct,date_fin,note
+ACC-KLINE,KLINE,true,8,2026-12-31,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno
+ACC-DECEUNINCK,DECEUNINCK,true,5,2026-12-31,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno
+ACC-BUBENDORFF,BUBENDORFF,true,6,2026-12-31,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno
+ACC-SOMFYBUBENDORFF,SOMFYBUBENDORFF,true,6,2026-12-31,DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno
+ACC-MILLETPORTESFENETRES,MILLETPORTESFENETRES,false,0,2026-06-30,"DONNÉES DE DÉMO — accord expiré, sert à montrer l'alerte hors accord"

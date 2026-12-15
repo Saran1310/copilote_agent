@@ -1,0 +1,110 @@
+id,semaine,semaine_source,jour,jour_source,equipe,client_id,client_source,ville,ouvrage,heures_prevues,heures_reelles,note
+1,2,S2,mercredi,mer,Kevin + Théo,CLI-011,Mme Pasquier,Beaucouzé,Porte d'entrée alu,8,12,client absent
+2,2,S2,lundi,lundi,Bruno,CLI-012,SCI Les Tilleuls,Brissac,Volet roulant électrique,16,,
+3,2,S2,vendredi,ven,Bruno,CLI-008,Mme Bertrand-Lemoine,Angers,Fenêtre alu 1 vantail,8,,manque joint
+4,3,S3,lundi,lun,Kevin,CLI-007,Mairie de Saint-Sylvain,Brissac,Fenêtre PVC 2 vantaux,6,8,
+5,3,S3,mardi,Mardi,Théo,CLI-004,M. Hamon,Montreuil-Juigné,Fenêtre PVC 2 vantaux,6,5,pluie
+6,3,S3,mercredi,mer,Théo,CLI-010,Mme Nguyen,Avrillé,Baie coulissante alu 240,12,11,manque joint
+7,4,S4,lundi,lundi,Théo,CLI-006,M. Rouxel,Avrillé,Fenêtre PVC 2 vantaux,8,10,client absent
+8,4,S4,jeudi,jeu,intérim,CLI-011,Mme Pasquier,Saint-Barthélemy-d'Anjou,Porte d'entrée alu,16,,pluie
+9,5,S5,lundi,lundi,Bruno,CLI-006,M. Rouxel,Avrillé,Baie coulissante alu 240,8,8,client absent
+10,5,S5,lundi,lundi,Bruno,CLI-011,Mme Pasquier,Beaucouzé,Volet roulant électrique,6,6,RAS
+11,5,S5,mercredi,mer,Théo,CLI-012,SCI Les Tilleuls,Trélazé,Volet roulant électrique,16,15,pluie
+12,6,S6,mardi,Mardi,Kevin,CLI-006,M. Rouxel,Brissac,Fenêtre PVC 2 vantaux,6,10,RAS
+13,7,S7,jeudi,jeu,intérim,CLI-012,SCI Les Tilleuls,Avrillé,Fenêtre alu 1 vantail,8,12,client absent
+14,7,S7,vendredi,ven,Bruno,CLI-001,Copro. Résidence du Lac,Avrillé,Baie coulissante alu 240,12,16,reprise SAV
+15,7,S7,jeudi,jeu,Bruno,CLI-002,M. Drouet,Beaucouzé,Baie coulissante alu 240,4,3,reprise SAV
+16,8,S8,mardi,Mardi,Kevin,CLI-001,Copro. Résidence du Lac,Angers,Fenêtre alu 1 vantail,6,5,pluie
+17,8,S8,mardi,mar,Kevin,CLI-004,M. Hamon,Les Ponts-de-Cé,Volet roulant électrique,8,7,manque joint
+18,8,S8,mercredi,mer,Kevin,CLI-002,M. Drouet,Saint-Barthélemy-d'Anjou,Baie coulissante alu 240,4,8,RAS
+19,9,S9,vendredi,ven,Kevin,CLI-007,Mairie de Saint-Sylvain,Trélazé,Baie coulissante alu 240,4,3,reprise SAV
+20,9,S9,mercredi,mer,intérim,CLI-003,M. et Mme Gaudin,Angers,Fenêtre alu 1 vantail,16,16,reprise SAV
+21,9,S9,mercredi,mer,Kevin,CLI-007,Mairie de Saint-Sylvain,Montreuil-Juigné,Fenêtre PVC 2 vantaux,16,,reprise SAV
+22,10,S10,lundi,lundi,Théo,CLI-010,Mme Nguyen,Les Ponts-de-Cé,Volet battant bois,8,12,client absent
+23,10,S10,lundi,lundi,Kevin + Théo,CLI-012,SCI Les Tilleuls,Brissac,Volet battant bois,4,,client absent
+24,10,S10,mercredi,mer,intérim,CLI-012,SCI Les Tilleuls,Beaucouzé,Volet roulant électrique,6,10,client absent
+25,11,S11,vendredi,ven,intérim,CLI-011,Mme Pasquier,Beaucouzé,Porte-fenêtre PVC,8,,
+26,12,S12,mardi,mar,Kevin,CLI-011,Mme Pasquier,Angers,Porte d'entrée alu,12,,RAS
+27,12,S12,mardi,mar,Kevin,CLI-004,M. Hamon,Beaucouzé,Porte-fenêtre PVC,12,14,client absent
+28,13,S13,jeudi,jeu,Théo,CLI-010,Mme Nguyen,Angers,Fenêtre alu 1 vantail,12,,RAS
+29,13,S13,mardi,mar,Kevin,CLI-007,Mairie de Saint-Sylvain,Beaucouzé,Fenêtre PVC 2 vantaux,12,12,manque joint
+30,13,S13,vendredi,ven,Bruno,CLI-008,Mme Bertrand-Lemoine,Angers,Fenêtre alu 1 vantail,12,,pluie
+31,14,S14,mardi,Mardi,Bruno,CLI-004,M. Hamon,Angers,Volet battant bois,8,8,RAS
+32,14,S14,mardi,mar,Théo,CLI-005,M. Le Goff,Saint-Barthélemy-d'Anjou,Fenêtre alu 1 vantail,16,,RAS
+33,15,S15,mercredi,mer,intérim,CLI-002,M. Drouet,Avrillé,Baie coulissante alu 240,16,16,client absent
+34,15,S15,mardi,Mardi,Théo,CLI-005,M. Le Goff,Beaucouzé,Baie coulissante alu 240,8,10,RAS
+35,16,S16,vendredi,ven,Kevin + Théo,CLI-003,M. et Mme Gaudin,Angers,Baie coulissante alu 240,12,16,client absent
+36,16,S16,jeudi,jeu,Kevin,CLI-007,Mairie de Saint-Sylvain,Trélazé,Volet roulant électrique,16,15,manque joint
+37,16,S16,jeudi,jeu,intérim,CLI-009,Mme Chauvin,Saint-Barthélemy-d'Anjou,Volet roulant électrique,6,5,RAS
+38,17,S17,lundi,lundi,intérim,CLI-008,Mme Bertrand-Lemoine,Brissac,Fenêtre PVC 2 vantaux,12,16,manque joint
+39,17,S17,jeudi,jeu,intérim,CLI-008,Mme Bertrand-Lemoine,Angers,Fenêtre bois 2 vantaux,4,8,reprise SAV
+40,17,S17,vendredi,ven,Kevin,CLI-009,Mme Chauvin,Angers,Fenêtre bois 2 vantaux,16,18,RAS
+41,18,S18,mardi,Mardi,Bruno,CLI-012,SCI Les Tilleuls,Les Ponts-de-Cé,Fenêtre PVC 2 vantaux,16,15,reprise SAV
+42,18,S18,mardi,mar,Kevin + Théo,CLI-010,Mme Nguyen,Beaucouzé,Volet battant bois,4,6,client absent
+43,18,S18,jeudi,jeu,intérim,CLI-007,Mairie de Saint-Sylvain,Brissac,Fenêtre PVC 2 vantaux,6,8,RAS
+44,19,S19,mercredi,mer,Bruno,CLI-005,M. Le Goff,Montreuil-Juigné,Volet roulant électrique,16,18,client absent
+45,20,S20,vendredi,ven,Théo,CLI-002,M. Drouet,Saint-Barthélemy-d'Anjou,Fenêtre bois 2 vantaux,8,10,pluie
+46,20,S20,vendredi,ven,Théo,CLI-006,M. Rouxel,Saint-Barthélemy-d'Anjou,Porte d'entrée alu,8,10,reprise SAV
+47,20,S20,mercredi,mer,Bruno,CLI-004,M. Hamon,Saint-Barthélemy-d'Anjou,Porte d'entrée alu,12,12,RAS
+48,21,S21,jeudi,jeu,Bruno,CLI-004,M. Hamon,Trélazé,Porte d'entrée alu,16,16,manque joint
+49,21,S21,mercredi,mer,Bruno,CLI-002,M. Drouet,Saint-Barthélemy-d'Anjou,Fenêtre bois 2 vantaux,4,6,pluie
+50,21,S21,mercredi,mer,intérim,CLI-009,Mme Chauvin,Saint-Barthélemy-d'Anjou,Baie coulissante alu 240,16,16,RAS
+51,22,S22,mardi,mar,Kevin,CLI-003,M. et Mme Gaudin,Les Ponts-de-Cé,Porte-fenêtre PVC,16,16,
+52,22,S22,mercredi,mer,Bruno,CLI-011,Mme Pasquier,Trélazé,Fenêtre PVC 2 vantaux,12,11,pluie
+53,22,S22,lundi,lundi,Bruno,CLI-010,Mme Nguyen,Les Ponts-de-Cé,Porte d'entrée alu,12,16,manque joint
+54,23,S23,mardi,Mardi,Kevin + Théo,CLI-002,M. Drouet,Les Ponts-de-Cé,Fenêtre PVC 2 vantaux,4,6,client absent
+55,23,S23,lundi,lun,Bruno,CLI-010,Mme Nguyen,Trélazé,Porte d'entrée alu,6,6,
+56,23,S23,vendredi,ven,intérim,CLI-011,Mme Pasquier,Beaucouzé,Porte d'entrée alu,8,,reprise SAV
+57,24,S24,jeudi,jeu,Kevin,CLI-005,M. Le Goff,Brissac,Porte d'entrée alu,16,18,
+58,24,S24,mardi,mar,Bruno,CLI-002,M. Drouet,Saint-Barthélemy-d'Anjou,Baie coulissante alu 240,8,8,reprise SAV
+59,24,S24,mardi,Mardi,Théo,CLI-007,Mairie de Saint-Sylvain,Les Ponts-de-Cé,Baie coulissante alu 240,8,7,reprise SAV
+60,25,S25,vendredi,ven,Théo,CLI-011,Mme Pasquier,Montreuil-Juigné,Fenêtre alu 1 vantail,12,14,pluie
+61,25,S25,mercredi,mer,Kevin,CLI-003,M. et Mme Gaudin,Saint-Barthélemy-d'Anjou,Volet battant bois,12,14,client absent
+62,26,S26,mercredi,mer,intérim,CLI-009,Mme Chauvin,Angers,Porte d'entrée alu,8,12,reprise SAV
+63,26,S26,lundi,lun,Kevin + Théo,CLI-010,Mme Nguyen,Saint-Barthélemy-d'Anjou,Baie coulissante alu 240,6,,reprise SAV
+64,27,S27,lundi,lundi,Kevin + Théo,CLI-002,M. Drouet,Saint-Barthélemy-d'Anjou,Volet roulant électrique,8,7,pluie
+65,27,S27,mardi,mar,Bruno,CLI-012,SCI Les Tilleuls,Brissac,Volet roulant électrique,6,,reprise SAV
+66,27,S27,jeudi,jeu,intérim,CLI-002,M. Drouet,Les Ponts-de-Cé,Porte-fenêtre PVC,16,15,
+67,28,S28,vendredi,ven,Théo,CLI-011,Mme Pasquier,Avrillé,Fenêtre PVC 2 vantaux,12,11,RAS
+68,28,S28,vendredi,ven,intérim,CLI-012,SCI Les Tilleuls,Trélazé,Volet roulant électrique,6,5,client absent
+69,28,S28,lundi,lundi,Kevin,CLI-009,Mme Chauvin,Brissac,Fenêtre alu 1 vantail,4,3,client absent
+70,29,S29,mardi,mar,intérim,CLI-001,Copro. Résidence du Lac,Brissac,Fenêtre PVC 2 vantaux,12,11,client absent
+71,30,S30,lundi,lundi,Kevin + Théo,CLI-001,Copro. Résidence du Lac,Saint-Barthélemy-d'Anjou,Fenêtre PVC 2 vantaux,8,10,RAS
+72,30,S30,lundi,lun,Bruno,CLI-004,M. Hamon,Avrillé,Fenêtre PVC 2 vantaux,4,4,client absent
+73,30,S30,mercredi,mer,Bruno,CLI-012,SCI Les Tilleuls,Trélazé,Volet battant bois,4,8,client absent
+74,31,S31,jeudi,jeu,Kevin + Théo,CLI-002,M. Drouet,Trélazé,Volet roulant électrique,12,12,pluie
+75,31,S31,jeudi,jeu,intérim,CLI-012,SCI Les Tilleuls,Les Ponts-de-Cé,Fenêtre PVC 2 vantaux,16,16,manque joint
+76,32,S32,jeudi,jeu,intérim,CLI-001,Copro. Résidence du Lac,Les Ponts-de-Cé,Porte-fenêtre PVC,16,,manque joint
+77,32,S32,mercredi,mer,Kevin,CLI-009,Mme Chauvin,Avrillé,Fenêtre PVC 2 vantaux,6,,RAS
+78,33,S33,mardi,mar,Kevin + Théo,CLI-011,Mme Pasquier,Angers,Fenêtre bois 2 vantaux,6,5,reprise SAV
+79,34,S34,mardi,mar,Kevin + Théo,CLI-001,Copro. Résidence du Lac,Brissac,Porte-fenêtre PVC,4,3,pluie
+80,34,S34,mardi,mar,intérim,CLI-008,Mme Bertrand-Lemoine,Les Ponts-de-Cé,Volet roulant électrique,4,3,RAS
+81,34,S34,mardi,mar,Théo,CLI-012,SCI Les Tilleuls,Les Ponts-de-Cé,Volet battant bois,8,12,manque joint
+82,35,S35,vendredi,ven,Kevin,CLI-002,M. Drouet,Montreuil-Juigné,Fenêtre bois 2 vantaux,16,16,manque joint
+83,36,S36,mardi,Mardi,intérim,CLI-004,M. Hamon,Montreuil-Juigné,Volet battant bois,12,14,manque joint
+84,36,S36,mardi,mar,intérim,CLI-010,Mme Nguyen,Les Ponts-de-Cé,Porte-fenêtre PVC,12,16,reprise SAV
+85,36,S36,mardi,Mardi,Bruno,CLI-003,M. et Mme Gaudin,Montreuil-Juigné,Volet battant bois,6,5,RAS
+86,37,S37,mardi,mar,Théo,CLI-006,M. Rouxel,Beaucouzé,Fenêtre alu 1 vantail,12,,manque joint
+87,38,S38,lundi,lundi,Kevin,CLI-003,M. et Mme Gaudin,Saint-Barthélemy-d'Anjou,Volet battant bois,16,15,RAS
+88,39,S39,mardi,mar,intérim,CLI-009,Mme Chauvin,Les Ponts-de-Cé,Fenêtre bois 2 vantaux,4,6,manque joint
+89,40,S40,mardi,mar,Kevin,CLI-009,Mme Chauvin,Avrillé,Fenêtre bois 2 vantaux,4,6,reprise SAV
+90,40,S40,lundi,lundi,Kevin,CLI-001,Copro. Résidence du Lac,Les Ponts-de-Cé,Volet roulant électrique,16,20,client absent
+91,41,S41,lundi,lundi,Théo,CLI-008,Mme Bertrand-Lemoine,Saint-Barthélemy-d'Anjou,Volet roulant électrique,16,15,client absent
+92,41,S41,lundi,lun,Bruno,CLI-004,M. Hamon,Les Ponts-de-Cé,Volet roulant électrique,12,16,client absent
+93,42,S42,mardi,Mardi,Kevin,CLI-009,Mme Chauvin,Trélazé,Fenêtre PVC 2 vantaux,16,20,RAS
+94,43,S43,lundi,lundi,Bruno,CLI-008,Mme Bertrand-Lemoine,Trélazé,Porte-fenêtre PVC,16,20,pluie
+95,43,S43,vendredi,ven,Kevin,CLI-010,Mme Nguyen,Beaucouzé,Porte d'entrée alu,12,,reprise SAV
+96,43,S43,jeudi,jeu,Kevin,CLI-009,Mme Chauvin,Beaucouzé,Baie coulissante alu 240,12,14,reprise SAV
+97,44,S44,mardi,mar,intérim,CLI-002,M. Drouet,Angers,Fenêtre PVC 2 vantaux,12,12,reprise SAV
+98,44,S44,mardi,Mardi,Kevin + Théo,CLI-001,Copro. Résidence du Lac,Trélazé,Porte-fenêtre PVC,4,4,reprise SAV
+99,44,S44,lundi,lun,Kevin,CLI-005,M. Le Goff,Brissac,Volet roulant électrique,6,6,RAS
+100,45,S45,jeudi,jeu,Bruno,CLI-003,M. et Mme Gaudin,Angers,Volet battant bois,16,16,
+101,45,S45,lundi,lundi,Théo,CLI-005,M. Le Goff,Saint-Barthélemy-d'Anjou,Fenêtre PVC 2 vantaux,16,15,reprise SAV
+102,45,S45,mardi,Mardi,Kevin,CLI-011,Mme Pasquier,Avrillé,Baie coulissante alu 240,12,14,pluie
+103,46,S46,mercredi,mer,Théo,CLI-008,Mme Bertrand-Lemoine,Montreuil-Juigné,Fenêtre alu 1 vantail,16,20,client absent
+104,46,S46,vendredi,ven,Kevin,CLI-009,Mme Chauvin,Les Ponts-de-Cé,Porte d'entrée alu,12,12,reprise SAV
+105,46,S46,lundi,lun,Bruno,CLI-001,Copro. Résidence du Lac,Montreuil-Juigné,Fenêtre bois 2 vantaux,4,4,reprise SAV
+106,47,S47,lundi,lun,Bruno,CLI-001,Copro. Résidence du Lac,Beaucouzé,Fenêtre alu 1 vantail,6,5,
+107,48,S48,mardi,Mardi,intérim,CLI-010,Mme Nguyen,Saint-Barthélemy-d'Anjou,Fenêtre PVC 2 vantaux,6,6,reprise SAV
+108,49,S49,vendredi,ven,Kevin + Théo,CLI-012,SCI Les Tilleuls,Beaucouzé,Fenêtre PVC 2 vantaux,16,18,RAS
+109,49,S49,mardi,Mardi,Bruno,CLI-011,Mme Pasquier,Saint-Barthélemy-d'Anjou,Baie coulissante alu 240,6,5,pluie
