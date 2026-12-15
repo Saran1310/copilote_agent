@@ -98,3 +98,42 @@ def verifier_pre_devis(cas, sortie):
     if not isinstance(sortie["duree_ms"], int) or sortie["duree_ms"] >= DELAI_MAX_MS:
         ecarts.append(f"duree_ms = {sortie['duree_ms']}, attendu un entier sous {DELAI_MAX_MS}")
     return ecarts
+
+
+def _champ_egal(attendu, obtenu):
+    """Texte : l'attendu doit être contenu dans l'obtenu. Le reste : égalité stricte."""
+    if isinstance(attendu, str) and isinstance(obtenu, str):
+        return attendu.lower() in obtenu.lower()
+    return attendu == obtenu
+
+
+def _ecarts_champs(attendu, obtenu, prefixe):
+    return [f"{prefixe} : {champ} = {obtenu.get(champ)!r}, attendu {valeur!r}"
+            for champ, valeur in attendu.items() if not _champ_egal(valeur, obtenu.get(champ))]
+
+
+def verifier_extraction(cas, sortie):
+    """Écarts entre la fiche extraite d'une note (ia.schemas.Extraction, en dict) et le cas attendu.
+
+    Seuls les champs écrits dans `extraction_attendue` sont comparés.
+    """
+    attendue = cas["extraction_attendue"]
+    ecarts = _ecarts_champs(attendue["chantier"], sortie["chantier"], "chantier")
+
+    restants = list(sortie["ouvrages"])
+    for ouvrage in attendue["ouvrages"]:
+        candidats = [o for o in restants if o["type"] == ouvrage["type"]]
+        if not candidats:
+            ecarts.append(f"ouvrage {ouvrage['type']} absent")
+            continue
+        # Deux ouvrages du même type : on prend celui qui ressemble le plus.
+        proche = min(candidats, key=lambda o: len(_ecarts_champs(ouvrage, o, "")))
+        restants.remove(proche)
+        ecarts += _ecarts_champs(ouvrage, proche, ouvrage["type"])
+    ecarts += [f"ouvrage {o['type']} en trop" for o in restants]
+
+    points = " | ".join(sortie["points_a_verifier"])
+    for alternatives in attendue["points_a_verifier"]:
+        if not _contient(points, alternatives):
+            ecarts.append(f"aucun point à vérifier ne parle de {alternatives}")
+    return ecarts

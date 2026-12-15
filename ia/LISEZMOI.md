@@ -9,13 +9,25 @@
 
 Les deux fonctions rendent exactement le JSON décrit dans `docs/contrats.md`.
 
+## Extraction des notes (première étape de #47)
+
+`extraire_notes(notes)`, dans `extraction.py`, envoie la note au LLM et rend une fiche avec le chantier, les ouvrages et les points à vérifier. Le format de la fiche est dans `schemas.py`. On n'y met pas les prix, la TVA ni les références produit, c'est le code qui ira les chercher dans le graphe. Les formats de l'API restent dans `api/schemas.py`.
+
+Tous les appels au LLM passent par `appeler_llm()`, dans `llm.py`, qui lit `LLM_PROVIDER`, `LLM_API_KEY` et `LLM_MODEL` dans le `.env`. Pour l'instant seul `claude` est branché. On s'arrête après 2 essais de 25 s.
+
+Le prompt n'a pas encore été essayé sur un vrai LLM, il manque la clé.
+
+Installation : `pip install -r ia/requirements.txt`
+
 ## Jeu de tests rejouable (#48)
 
 - `tests/cas/questions.json` : 12 questions au référentiel, avec la réponse et les sources attendues. Deux sont hors référentiel : le copilote doit répondre « non trouvé », sans source.
 - `tests/cas/pre_devis.json` : les 4 notes de chantier du dossier `05-Notes-de-chantier`, avec les produits, quantités, TVA, règles et points à vérifier attendus.
+- `extraction_attendue`, dans `pre_devis.json` : la fiche que le LLM doit tirer de chaque note. « PE » y est lu comme porte d'entrée, d'après la référence `PE-ALU` des tarifs de Bruno.
+- `tests/test_extraction.py` : l'appel au LLM et ses erreurs, testés avec un faux serveur, sans clé.
 - `tests/verifier.py` : compare une sortie à un cas et liste les écarts.
 
-Les réponses attendues sont établies à la main à partir du référentiel ; la colonne `pourquoi` de chaque cas donne le raisonnement. Deux pièges sont couverts :
+Les réponses attendues viennent du référentiel, et le champ `pourquoi` de chaque cas explique le raisonnement. Deux pièges à connaître :
 
 - la baie des Gaudin relève de `RGE-BAIE-02` (Uw ≤ 1,40), pas de `RGE-FEN-01` comme sur la slide du kick-off ;
 - le volet solaire Bubendorff a un Delta R de 0,22, la règle demande strictement plus : pas de TVA à 5,5 %.
@@ -26,4 +38,4 @@ Lancer les tests, depuis la racine du dépôt :
 python -m unittest discover -s ia/tests -t . -v
 ```
 
-Les tests de bout en bout (`test_ia_bout_en_bout.py`) sont ignorés tant que `ia/rag.py` et `ia/agent.py` n'existent pas, ou sans `LLM_API_KEY`.
+Les tests de bout en bout (`test_ia_bout_en_bout.py`) appellent le vrai LLM : ils sont payants, et ignorés sans `LLM_API_KEY`. Ceux du RAG et du pré-devis attendent aussi `ia/rag.py` et `ia/agent.py`.

@@ -1,0 +1,93 @@
+"""Le seul endroit du projet qui appelle un LLM.
+
+Le fournisseur, la clé et le modèle viennent de LLM_PROVIDER, LLM_API_KEY et LLM_MODEL
+(fichier .env, jamais commité). Pour ajouter un fournisseur : écrire une fonction comme
+_appeler_claude et la déclarer dans FOURNISSEURS.
+"""
+
+import os
+from typing import TypeVar
+
+from dotenv import load_dotenv
+from pydantic import BaseModel, ValidationError
+
+load_dotenv()
+
+# Le contrat (§4) demande une réponse en moins de 60 s : 2 essais de 25 s au plus.
+DELAI_PAR_ESSAI_S = 25
+NOUVEAUX_ESSAIS = 1
+MODELE_CLAUDE = "claude-opus-5-5"
+# Modèles pour lesquels l'API peut passer à un autre modèle en cas de refus à tort.
+CLAUDE_AVEC_REPLI = ("claude-opus-5-5", "claude-sonnet-5-5")
+
+Sortie = TypeVar("Sortie", bound=BaseModel)
+
+
+class LLMErreur(Exception):
+    """L'appel au LLM a échoué."""
+
+
+class LLMNonConfigure(LLMErreur):
+    """Variable absente ou fausse dans le .env."""
+
+
+class LLMDelaiDepasse(LLMErreur):
+    """Pas de réponse à temps : l'API répond 504 LLM_DELAI_DEPASSE (contrat §4)."""
+
+
+def appeler_llm(consigne: str, message: str, format_sortie: type[Sortie]) -> Sortie:
+    """Envoie `message` au LLM et rend une instance validée de `format_sortie`."""
+    fournisseur = (os.getenv("LLM_PROVIDER") or "claude").strip().lower()
+    if fournisseur not in FOURNISSEURS:
+        raise LLMNonConfigure(f"LLM_PROVIDER « {fournisseur} » inconnu, attendu : {', '.join(FOURNISSEURS)}")
+    cle = (os.getenv("LLM_API_KEY") or "").strip()
+    if not cle:
+        raise LLMNonConfigure("LLM_API_KEY est vide : la renseigner dans le fichier .env")
+    modele = (os.getenv("LLM_MODEL") or "").strip()
+    return FOURNISSEURS[fournisseur](cle, modele, consigne, message, format_sortie)
+
+
+def _client_claude(cle):
+    import anthropic
+
+    return anthropic.Anthropic(api_key=cle, timeout=DELAI_PAR_ESSAI_S, max_retries=NOUVEAUX_ESSAIS)
+
+
+def _appeler_claude(cle, modele, consigne, message, format_sortie):
+    import anthropic
+
+    modele = modele or MODELE_CLAUDE
+    repli = {}
+    if modele in CLAUDE_AVEC_REPLI:
+        repli = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+    try:
+        reponse = _client_claude(cle).beta.messages.parse(
+            model=modele,
+            max_tokens=16000,
+            system=consigne,
+            messages=[{"role": "user", "content": message}],
+            output_config={"effort": "medium"},
+            output_format=format_sortie,
+            **repli,
+        )
+    except anthropic.APITimeoutError as e:
+        raise LLMDelaiDepasse("Le LLM n'a pas répondu à temps.") from e
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as e:
+        raise LLMNonConfigure("LLM_API_KEY est refusée par le fournisseur.") from e
+    except anthropic.NotFoundError as e:
+        raise LLMNonConfigure(f"LLM_MODEL « {modele} » introuvable.") from e
+    except anthropic.RateLimitError as e:
+        raise LLMErreur("Limite d'appels au LLM atteinte, réessayer plus tard.") from e
+    except anthropic.APIStatusError as e:
+        raise LLMErreur(f"Erreur {e.status_code} du LLM : {e.message}") from e
+    except anthropic.APIConnectionError as e:
+        raise LLMErreur("Connexion au LLM impossible.") from e
+    except ValidationError as e:
+        raise LLMErreur("La réponse du LLM ne suit pas le format demandé.") from e
+
+    if reponse.stop_reason != "end_turn" or reponse.parsed_output is None:
+        raise LLMErreur(f"Réponse du LLM inutilisable (arrêt : {reponse.stop_reason}).")
+    return reponse.parsed_output
+
+
+FOURNISSEURS = {"claude": _appeler_claude}
