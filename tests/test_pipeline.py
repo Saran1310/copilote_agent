@@ -191,8 +191,8 @@ def test_graphe_produits(sortie):
     baie = next(p for p in produits if p["ref"] == "KL-BAIE-ALU-02")
     assert (baie["prix_vente_ht"], baie["temps_pose_h"], baie["fournisseur_id"]) == ("1470", "4.5", "KLINE")
     for p in produits:
-        if p["catalogue"] == "bruno":  # seulement ref, nom, prix et fournisseur (contrat §3)
-            assert p["categorie"] == p["coef_marge"] == p["temps_pose_h"] == p["source"] == ""
+        if p["catalogue"] == "bruno":  # seulement ref, nom, catégorie, prix et fournisseur (contrat §3)
+            assert p["coef_marge"] == p["temps_pose_h"] == p["source"] == ""
             assert p["fournisseur_id"] in {"FENETRALU", "KPRO", "MENUIZOUEST"}
 
 
@@ -362,3 +362,16 @@ def test_devis_sans_reponse_apres_minuit_a_paris():
     base.execute("INSERT INTO devis (id, numero_origine, statut, date_envoi) "
                  "VALUES ('D1', 'D1', 'envoye', '2026-11-30')")
     assert base.execute("SELECT id, jours_sans_reponse FROM v_devis_sans_reponse").fetchall() == [("D1", 15)]
+
+
+def test_graphe_categories_des_produits_de_bruno(sortie):
+    produits = _graphe(sortie, "produits")
+    categories = {p["ref"]: p["categorie"] for p in produits if p["catalogue"] == "bruno"}
+    assert categories == {
+        "FEN-PVC-2V": "Fenêtres PVC", "PF-PVC": "Fenêtres PVC", "FEN-ALU-1V": "Fenêtres Alu",
+        "FEN-BOIS-2V": "Fenêtres Bois", "BAIE-ALU-240": "Baies Vitrées", "PE-ALU": "Portes d'entrée",
+        "VR-ELEC": "Volets Roulants", "VB-BOIS": "Volets Battants",
+    }
+    # Mêmes libellés que le référentiel, sauf la catégorie nouvelle « Volets Battants ».
+    du_referentiel = {p["categorie"] for p in produits if p["catalogue"] == "referentiel"}
+    assert set(categories.values()) - du_referentiel == {"Volets Battants"}

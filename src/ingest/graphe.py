@@ -29,7 +29,20 @@ COLONNES = {
     "accords": ["id", "fournisseur_id", "actif", "remise_pct", "date_fin", "note"],
 }
 # Les produits « bruno » n'ont que ref, nom, prix et fournisseur (contrat §3).
-CHAMPS_BRUNO = {"ref", "nom", "prix_achat_ht", "prix_vente_ht", "catalogue", "fournisseur_id"}
+CHAMPS_BRUNO = {"ref", "nom", "categorie", "prix_achat_ht", "prix_vente_ht", "catalogue", "fournisseur_id"}
+
+# Catégorie des produits de Bruno (contrat §3, nœud Categorie) : libellés du référentiel,
+# sauf « Volets Battants », catégorie nouvelle, que le référentiel n'a pas.
+CATEGORIES_BRUNO = {
+    "FEN-PVC-2V": "Fenêtres PVC",
+    "PF-PVC": "Fenêtres PVC",
+    "FEN-ALU-1V": "Fenêtres Alu",
+    "FEN-BOIS-2V": "Fenêtres Bois",
+    "BAIE-ALU-240": "Baies Vitrées",
+    "PE-ALU": "Portes d'entrée",
+    "VR-ELEC": "Volets Roulants",
+    "VB-BOIS": "Volets Battants",
+}
 
 
 def id_fournisseur(nom: str) -> str:
@@ -66,6 +79,10 @@ def construire(ref: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     bruno = produits["catalogue"] == "bruno"
     for colonne in set(COLONNES["produits"]) - CHAMPS_BRUNO:
         produits.loc[bruno, colonne] = None
+    sans_categorie = sorted(set(produits.loc[bruno, "ref"]) - set(CATEGORIES_BRUNO))
+    if sans_categorie:
+        raise ValueError(f"produits de Bruno sans catégorie dans CATEGORIES_BRUNO : {sans_categorie}")
+    produits.loc[bruno, "categorie"] = produits.loc[bruno, "ref"].map(CATEGORIES_BRUNO)
 
     accords = ref["accords"].copy()
     accords["id"] = accords["fournisseur"].map(id_accord)

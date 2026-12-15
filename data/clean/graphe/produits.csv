@@ -13,11 +13,11 @@ AGENC-BIBLIO-12,Bibliothèque murale sur mesure chêne plaqué et LED intégrée
 BOIS-FEN-MELEZE-13,Fenêtre bois Mélèze ouvrant 68mm double vitrage gaz argon,Fenêtres Bois,145 x 110 cm,610,1.48,902.8,3,55,1.25,Tarif Millet Bois 2025,referentiel,MILLETPORTESFENETRES
 KL-BAIE-GALAND-14,Baie alu à galandage 1 vantail KL-AIR (refoulement cloison),Baies Vitrées,215 x 150 cm,1120,1.5,1680,5,55,1.4,Tarif K-Line Galandage 2025,referentiel,KLINE
 PVC-OSCILLO-015,Fenêtre 1 vantail oscillo-battant PVC profil ThermoFibra,Fenêtres PVC,95 x 80 cm,210,1.52,319.2,1.8,55,1.15,Catalogue Deceuninck Pro 2025,referentiel,DECEUNINCK
-FEN-PVC-2V,Fenêtre PVC 2 vantaux,,,379.44,,612,,,,,bruno,FENETRALU
-FEN-ALU-1V,Fenêtre alu 1 vantail,,,334.8,,540,,,,,bruno,FENETRALU
-BAIE-ALU-240,Baie coulissante alu 240,,,1475.6,,2380,,,,,bruno,KPRO
-PF-PVC,Porte-fenêtre PVC,,,551.8,,890,,,,,bruno,MENUIZOUEST
-PE-ALU,Porte d'entrée alu,,,1333,,2150,,,,,bruno,KPRO
-VR-ELEC,Volet roulant électrique,,,306.9,,495,,,,,bruno,FENETRALU
-VB-BOIS,Volet battant bois,,,235.6,,380,,,,,bruno,KPRO
-FEN-BOIS-2V,Fenêtre bois 2 vantaux,,,483.6,,780,,,,,bruno,KPRO
+FEN-PVC-2V,Fenêtre PVC 2 vantaux,Fenêtres PVC,,379.44,,612,,,,,bruno,FENETRALU
+FEN-ALU-1V,Fenêtre alu 1 vantail,Fenêtres Alu,,334.8,,540,,,,,bruno,FENETRALU
+BAIE-ALU-240,Baie coulissante alu 240,Baies Vitrées,,1475.6,,2380,,,,,bruno,KPRO
+PF-PVC,Porte-fenêtre PVC,Fenêtres PVC,,551.8,,890,,,,,bruno,MENUIZOUEST
+PE-ALU,Porte d'entrée alu,Portes d'entrée,,1333,,2150,,,,,bruno,KPRO
+VR-ELEC,Volet roulant électrique,Volets Roulants,,306.9,,495,,,,,bruno,FENETRALU
+VB-BOIS,Volet battant bois,Volets Battants,,235.6,,380,,,,,bruno,KPRO
+FEN-BOIS-2V,Fenêtre bois 2 vantaux,Fenêtres Bois,,483.6,,780,,,,,bruno,KPRO

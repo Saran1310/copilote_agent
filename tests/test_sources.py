@@ -310,3 +310,14 @@ def test_extraire_rattache_si_numero_et_client_concordent():
     assert len(table) == 5 and set(table["devis_id"]) == {"D2026-099"}
     assert table["type_ligne"].tolist() == ["produit"] * 4 + ["pose"]
     assert "devis_id" not in journal.dataframe()["champ"].tolist()
+
+
+def test_produit_de_bruno_sans_categorie_refuse():
+    ref = {
+        "produits": pd.DataFrame([{"ref": "NOUVEAU-01", "nom": "Produit inconnu", "catalogue": "bruno",
+                                   "fournisseur": "Kpro"}]),
+        "accords": pd.DataFrame(columns=["fournisseur", "actif", "remise_pct", "date_fin", "note"]),
+        "regles": pd.DataFrame(columns=graphe.COLONNES["regles"]),
+    }
+    with pytest.raises(ValueError, match="NOUVEAU-01"):
+        graphe.construire(ref)
