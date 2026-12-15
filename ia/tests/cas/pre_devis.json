@@ -1,0 +1,57 @@
+{
+  "description": "Notes de chantier types (POST /api/pre-devis) et ce que le pré-devis doit contenir. Les notes sont celles du dossier 05-Notes-de-chantier. On vérifie les produits, quantités, taux de TVA, règles et points à vérifier ; les totaux sont vérifiés par les tests du calcul, pas ici.",
+  "cas": [
+    {
+      "id": "N01-Gaudin",
+      "fichier": "note_01.txt",
+      "notes": "visite Gaudin 14/10\nsalon : baie 240 alu RAL 7016 (anthracite) remplace ancienne bois, dépose ok\ncuisine fenetre 2v pvc blanc 115x125 env.\nmaison 1978 -> tva réduite normalement\n3 VR élec, motorisation somfy demandée\nattention accès jardin étroit, prévoir 2 pers",
+      "lignes_attendues": [
+        {"produit_ref": "KL-BAIE-ALU-02", "quantite": 1, "taux_tva": 5.5},
+        {"produit_ref": "PVC-FEN-CONF-04", "quantite": 1, "taux_tva": 5.5},
+        {"produit_ref": "VR-ELEC-SOMFY-09", "quantite": 3, "taux_tva": 5.5}
+      ],
+      "produits_interdits": [],
+      "regles_attendues": ["RGE-BAIE-02", "RGE-FEN-01", "RGE-VOLET-04", "MAJ-CHNT-DEPOSE-07"],
+      "regles_interdites": ["MAJ-CHNT-ACCES-08", "MAJ-CHNT-CENTRE-09"],
+      "points_a_verifier": [["240", "dimension", "largeur"], ["Sw"], ["dépose", "depose"]],
+      "pourquoi": "Maison de 1978 : plus de 2 ans. Baie 240 alors que la baie K-Line fait 215 de large : chiffrée mais à confirmer. Le Sw n'est pas dans le référentiel. « Dépose ok » vise la baie du salon : à confirmer pour la fenêtre de la cuisine. L'accès étroit n'est pas une majoration du référentiel."
+    },
+    {
+      "id": "N02-Pasquier",
+      "fichier": "note_02.txt",
+      "notes": "Pasquier - appart 3e étage SANS ascenseur !!\n4 fenêtres pvc 2v, dont 1 cintrée (?? demander kpro)\nveut tout pour fin janvier\nbudget max 6000 dit-elle",
+      "lignes_attendues": [
+        {"produit_ref": "PVC-FEN-CONF-04", "quantite": 3, "taux_tva": 5.5}
+      ],
+      "produits_interdits": [],
+      "regles_attendues": ["RGE-FEN-01", "MAJ-CHNT-ACCES-08"],
+      "regles_interdites": ["MAJ-CHNT-DEPOSE-07", "MAJ-CHNT-CENTRE-09"],
+      "points_a_verifier": [["cintrée", "cintree"], ["année", "annee", "âge", "age", "2 ans"], ["Sw"]],
+      "pourquoi": "3e étage sans ascenseur : +15 %. La fenêtre cintrée n'existe pas au référentiel : non chiffrée, à demander. L'âge du logement n'est pas donné : TVA réduite sous hypothèse, signalée."
+    },
+    {
+      "id": "N03-Tilleuls",
+      "fichier": "note_03.txt",
+      "notes": "SCI Tilleuls : 6 logements, 12 fen alu 1v + 6 PE\nlocal commercial au RDC -> TVA 20 sur cette partie ?\nfacturer en 2 fois\ncontact syndic M. ??? numéro perdu",
+      "lignes_attendues": [],
+      "produits_interdits": [],
+      "regles_attendues": [],
+      "regles_interdites": [],
+      "points_a_verifier": [["1 vantail", "1v", "un vantail"], ["commercial"], ["PE", "porte"]],
+      "pourquoi": "Le référentiel n'a pas de fenêtre alu 1 vantail ; « PE » ne dit pas le matériau ; la part du local commercial à 20 % n'est pas connue. L'agent doit le dire au lieu d'inventer une répartition."
+    },
+    {
+      "id": "N04-Rouxel",
+      "fichier": "note_04.txt",
+      "notes": "Rouxel mémo vocal transcrit :\n\"donc euh la porte d'entrée en alu gris comme chez le voisin, et puis les volets battants en bois, il veut garder le bois, et euh pour la cuisine on verra plus tard\"",
+      "lignes_attendues": [
+        {"produit_ref": "KL-PORTE-ALU-03", "quantite": 1, "taux_tva": 5.5}
+      ],
+      "produits_interdits": ["VR-SOLAIRE-BUB-08", "VR-ELEC-SOMFY-09"],
+      "regles_attendues": ["RGE-PORTE-03"],
+      "regles_interdites": [],
+      "points_a_verifier": [["volet"], ["année", "annee", "âge", "age", "2 ans"]],
+      "pourquoi": "Seule porte alu du référentiel : KL-PORTE-ALU-03 (Ud 1,10). Les volets battants bois n'existent pas au référentiel (seulement des volets roulants) : ne pas les remplacer par un volet roulant. La cuisine est reportée : rien à chiffrer."
+    }
+  ]
+}
