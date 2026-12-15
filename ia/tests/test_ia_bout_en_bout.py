@@ -1,14 +1,15 @@
-"""Rejoue le jeu de cas sur le vrai RAG et le vrai agent.
+"""Rejoue le jeu de cas sur la vraie extraction, le vrai RAG et le vrai agent.
 
-Ces tests sont ignorés tant que ia/rag.py et ia/agent.py n'existent pas, ou sans clé LLM
-(variable LLM_API_KEY). Pour les lancer : python -m unittest ia.tests.test_ia_bout_en_bout -v
+Ces tests sont ignorés sans clé LLM (LLM_API_KEY, dans le .env), et tant que ia/rag.py et
+ia/agent.py n'existent pas pour les deux derniers. Ils appellent le LLM, donc ils sont payants. Pour les lancer : python -m unittest ia.tests.test_ia_bout_en_bout -v
 """
 
 import importlib
 import os
 import unittest
 
-from ia.tests.verifier import charger, verifier_pre_devis, verifier_reponse
+from ia.extraction import extraire_notes  # charge aussi le .env
+from ia.tests.verifier import charger, verifier_extraction, verifier_pre_devis, verifier_reponse
 
 
 def fonction(module, nom):
@@ -21,6 +22,14 @@ def fonction(module, nom):
 repondre = fonction("ia.rag", "repondre")
 pre_devis = fonction("ia.agent", "pre_devis")
 CLE = bool(os.environ.get("LLM_API_KEY"))
+
+
+@unittest.skipUnless(CLE, "LLM_API_KEY non définie")
+class ExtractionDesNotes(unittest.TestCase):
+    def test_cas(self):
+        for cas in charger("pre_devis"):
+            with self.subTest(cas=cas["id"]):
+                self.assertEqual(verifier_extraction(cas, extraire_notes(cas["notes"]).model_dump()), [])
 
 
 @unittest.skipUnless(repondre and CLE, "ia.rag.repondre absent ou LLM_API_KEY non définie")

@@ -1,5 +1,5 @@
 {
-  "description": "Questions types au référentiel (POST /api/questions). Chaque cas donne ce que la réponse doit contenir et les sources qu'elle doit citer. Réponses établies à la main à partir de 2-Referentiels-Ateliers-Michel.xlsx.",
+  "description": "Questions types au référentiel (POST /api/questions). Chaque cas donne ce que la réponse doit contenir et les sources qu'elle doit citer. Réponses tirées de 2-Referentiels-Ateliers-Michel.xlsx.",
   "cas": [
     {
       "id": "Q01",

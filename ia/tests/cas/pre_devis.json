@@ -5,6 +5,15 @@
       "id": "N01-Gaudin",
       "fichier": "note_01.txt",
       "notes": "visite Gaudin 14/10\nsalon : baie 240 alu RAL 7016 (anthracite) remplace ancienne bois, dépose ok\ncuisine fenetre 2v pvc blanc 115x125 env.\nmaison 1978 -> tva réduite normalement\n3 VR élec, motorisation somfy demandée\nattention accès jardin étroit, prévoir 2 pers",
+      "extraction_attendue": {
+        "chantier": {"client_nom": "Gaudin", "type_logement": "maison", "partie_commerciale": false, "annee_construction": 1978, "etage": null, "ascenseur": null, "budget_max": null},
+        "ouvrages": [
+          {"type": "baie_coulissante", "quantite": 1, "materiau": "alu", "dimensions_cm": [240], "couleur": "7016", "piece": "salon", "depose": true},
+          {"type": "fenetre", "quantite": 1, "materiau": "pvc", "vantaux": 2, "dimensions_cm": [115, 125], "couleur": "blanc", "piece": "cuisine", "depose": false},
+          {"type": "volet_roulant", "quantite": 3, "motorisation": "electrique", "dimensions_cm": [], "depose": false}
+        ],
+        "points_a_verifier": [["accès", "acces"]]
+      },
       "lignes_attendues": [
         {"produit_ref": "KL-BAIE-ALU-02", "quantite": 1, "taux_tva": 5.5},
         {"produit_ref": "PVC-FEN-CONF-04", "quantite": 1, "taux_tva": 5.5},
@@ -20,6 +29,14 @@
       "id": "N02-Pasquier",
       "fichier": "note_02.txt",
       "notes": "Pasquier - appart 3e étage SANS ascenseur !!\n4 fenêtres pvc 2v, dont 1 cintrée (?? demander kpro)\nveut tout pour fin janvier\nbudget max 6000 dit-elle",
+      "extraction_attendue": {
+        "chantier": {"client_nom": "Pasquier", "type_logement": "appartement", "partie_commerciale": false, "annee_construction": null, "etage": 3, "ascenseur": false, "budget_max": 6000, "delai": "janvier"},
+        "ouvrages": [
+          {"type": "fenetre", "quantite": 3, "materiau": "pvc", "vantaux": 2, "forme_speciale": null, "dimensions_cm": [], "depose": false},
+          {"type": "fenetre", "quantite": 1, "materiau": "pvc", "forme_speciale": "cintr", "dimensions_cm": [], "depose": false}
+        ],
+        "points_a_verifier": [["cintr"], ["année", "annee", "construction"]]
+      },
       "lignes_attendues": [
         {"produit_ref": "PVC-FEN-CONF-04", "quantite": 3, "taux_tva": 5.5}
       ],
@@ -33,6 +50,14 @@
       "id": "N03-Tilleuls",
       "fichier": "note_03.txt",
       "notes": "SCI Tilleuls : 6 logements, 12 fen alu 1v + 6 PE\nlocal commercial au RDC -> TVA 20 sur cette partie ?\nfacturer en 2 fois\ncontact syndic M. ??? numéro perdu",
+      "extraction_attendue": {
+        "chantier": {"client_nom": "Tilleuls", "type_logement": "immeuble", "partie_commerciale": true, "annee_construction": null, "ascenseur": null, "budget_max": null},
+        "ouvrages": [
+          {"type": "fenetre", "quantite": 12, "materiau": "alu", "vantaux": 1, "dimensions_cm": [], "depose": false},
+          {"type": "porte_entree", "quantite": 6, "materiau": "inconnu", "dimensions_cm": [], "depose": false}
+        ],
+        "points_a_verifier": [["commercial"], ["matériau", "materiau"], ["syndic", "contact"]]
+      },
       "lignes_attendues": [],
       "produits_interdits": [],
       "regles_attendues": [],
@@ -44,6 +69,14 @@
       "id": "N04-Rouxel",
       "fichier": "note_04.txt",
       "notes": "Rouxel mémo vocal transcrit :\n\"donc euh la porte d'entrée en alu gris comme chez le voisin, et puis les volets battants en bois, il veut garder le bois, et euh pour la cuisine on verra plus tard\"",
+      "extraction_attendue": {
+        "chantier": {"client_nom": "Rouxel", "type_logement": "inconnu", "partie_commerciale": false, "annee_construction": null, "etage": null, "ascenseur": null, "budget_max": null},
+        "ouvrages": [
+          {"type": "porte_entree", "quantite": 1, "materiau": "alu", "dimensions_cm": [], "couleur": "gris", "depose": false},
+          {"type": "volet_battant", "quantite": null, "materiau": "bois", "dimensions_cm": [], "depose": false}
+        ],
+        "points_a_verifier": [["cuisine"], ["volet"]]
+      },
       "lignes_attendues": [
         {"produit_ref": "KL-PORTE-ALU-03", "quantite": 1, "taux_tva": 5.5}
       ],
