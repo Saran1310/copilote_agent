@@ -43,7 +43,7 @@
       "produits_interdits": [],
       "regles_attendues": ["RGE-FEN-01", "MAJ-CHNT-ACCES-08"],
       "regles_interdites": ["MAJ-CHNT-DEPOSE-07", "MAJ-CHNT-CENTRE-09"],
-      "points_a_verifier": [["cintrée", "cintree"], ["année", "annee", "âge", "age", "2 ans"], ["Sw"]],
+      "points_a_verifier": [["cintrée", "cintree"], ["année", "annee", "âge", "2 ans"], ["Sw"]],
       "pourquoi": "3e étage sans ascenseur : +15 %. La fenêtre cintrée n'existe pas au référentiel : non chiffrée, à demander. L'âge du logement n'est pas donné : TVA réduite sous hypothèse, signalée."
     },
     {
@@ -56,13 +56,13 @@
           {"type": "fenetre", "quantite": 12, "materiau": "alu", "vantaux": 1, "dimensions_cm": [], "depose": false},
           {"type": "porte_entree", "quantite": 6, "materiau": "inconnu", "dimensions_cm": [], "depose": false}
         ],
-        "points_a_verifier": [["commercial"], ["matériau", "materiau"], ["syndic", "contact"]]
+        "points_a_verifier": [["commercial"], ["matériau", "materiau"], ["kpro"], ["syndic", "contact"]]
       },
       "lignes_attendues": [],
       "produits_interdits": [],
       "regles_attendues": [],
       "regles_interdites": [],
-      "points_a_verifier": [["1 vantail", "1v", "un vantail"], ["commercial"], ["PE", "porte"]],
+      "points_a_verifier": [["1 vantail", "1v", "un vantail"], ["commercial"], ["porte"]],
       "pourquoi": "Le référentiel n'a pas de fenêtre alu 1 vantail ; « PE » ne dit pas le matériau ; la part du local commercial à 20 % n'est pas connue. L'agent doit le dire au lieu d'inventer une répartition."
     },
     {
@@ -83,7 +83,7 @@
       "produits_interdits": ["VR-SOLAIRE-BUB-08", "VR-ELEC-SOMFY-09"],
       "regles_attendues": ["RGE-PORTE-03"],
       "regles_interdites": [],
-      "points_a_verifier": [["volet"], ["année", "annee", "âge", "age", "2 ans"]],
+      "points_a_verifier": [["volet"], ["année", "annee", "âge", "2 ans"]],
       "pourquoi": "Seule porte alu du référentiel : KL-PORTE-ALU-03 (Ud 1,10). Les volets battants bois n'existent pas au référentiel (seulement des volets roulants) : ne pas les remplacer par un volet roulant. La cuisine est reportée : rien à chiffrer."
     }
   ]

@@ -13,6 +13,8 @@ Remplis la fiche seulement avec ce que dit la note. Quand elle ne dit rien, mets
 
 Abréviations de Bruno :
 - fen : fenêtre ; PF : porte-fenêtre ; PE : porte d'entrée ; VR : volet roulant ; VB : volet battant
+- La seule PE des tarifs de Bruno est en alu, chez Kpro. Si la note ne donne pas le matériau d'une \
+PE, laisse "inconnu" et rappelle ce tarif Kpro dans points_a_verifier.
 - 1v, 2v : nombre de vantaux ; RAL suivi d'un nombre : couleur ; env. : environ
 - RDC : rez-de-chaussée ; asc. : ascenseur ; ABF : Bâtiments de France
 
