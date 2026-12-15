@@ -234,7 +234,7 @@ P1 résume cette table dans le README. Déjà repérés : statuts vides, TVA `?`
 | `Regle` | `id` (clé, = `Code_Regle`, ex. `RGE-FEN-01`), `type` (`RGE`, `TVA` ou `MAJORATION`), `libelle` (= `Categorie_Regle`), `condition` (= `Condition_Declenchement`, texte lisible), `seuil` (= `Seuil_Technique_Uw`), `taux_tva`, `majoration_pct`, `mention_obligatoire` (= `Mention_Obligatoire_Devis`), `source` (= `Source_Reglementaire`), `age_min_logement` (en années, ex. `2`) et `travaux_energetiques` (`true` ou `false`), ces deux derniers remplis par P2 à partir de la condition. Le code compare `age_min_logement`, `travaux_energetiques` et `seuil` au chantier et au produit ; `condition` sert seulement à l'affichage et au RAG. |
 | `Accord` | `id` (clé, fabriqué : `ACC-KLINE`), `actif` (= `Accord_Actif`), `remise_pct` (= `Remise_Negociee_Pct`), `date_fin` (= `Date_Fin_Accord`), `note`. Pas de date de début ni de conditions dans les données. (Si l'option nœud est retenue, voir §5.) |
 | `Client` | `id` (= `clients.id` SQL), `nom` (optionnel, à confirmer par P1 et P2) |
-| `Chunk` | `id`, `texte`, `source` (fichier et page ou ligne), `embedding` (pour le RAG) |
+| `Chunk` | `id`, `texte`, `source` (fichier et page ou ligne), `embedding` (pour le RAG ; optionnel si l'index vectoriel est abandonné, voir §6) |
 
 Particularités du référentiel :
 - Les 9 règles se répartissent en 4 `RGE` (fenêtres, baies, portes, volets), 2 `TVA` (10 % rénovation, 20 % neuf et agencement) et 3 `MAJORATION` (dépose totale, étage sans ascenseur, hyper-centre).
@@ -347,10 +347,10 @@ Sortie (`201`) :
       "quantite": "1",
       "unite": "u",
       "prix_unitaire_ht": "435.00",
-      "remise_pct": "5.00",
+      "remise_pct": "0.00",
       "accord_id": "ACC-DECEUNINCK",
       "taux_tva": "5.5",
-      "total_ht": "413.25"
+      "total_ht": "435.00"
     },
     {
       "type_ligne": "pose",
@@ -365,7 +365,7 @@ Sortie (`201`) :
       "total_ht": "137.50"
     }
   ],
-  "totaux": { "total_ht": "550.75", "total_tva": "30.29", "total_ttc": "581.04" },
+  "totaux": { "total_ht": "572.50", "total_tva": "31.49", "total_ttc": "603.99" },
   "regles_appliquees": [
     { "id": "RGE-FEN-01", "libelle": "Eligibilité RGE Fenêtres", "source": "CGI Art. 278-0 bis A / CITE-MaPrimeRénov 2026" },
     { "id": "MAJ-CHNT-DEPOSE-07", "libelle": "Majoration Dépose Totale", "source": "DTU 36.5 Mise en œuvre des fenêtres" }
@@ -385,6 +385,14 @@ Sortie (`201`) :
 Contraintes :
 - Le LLM structure les notes (produits, quantités, dimensions, état du chantier) ; le code calcule les prix, remises, TVA, majorations et totaux à partir du graphe.
 - La ligne de pose = `temps_pose_h` × quantité × (1 + somme des majorations), au `taux_horaire_pose_ht` du produit.
+- Ordre de choix de la TVA, ligne par ligne :
+  1. local commercial, logement de moins de 2 ans ou produit d'agencement : 20 % (`TVA-NEUF-AGENC-06`) ;
+  2. sinon, une règle `RGE-…` reliée au produit dont le seuil est respecté : 5,5 % ;
+  3. sinon : 10 % (`TVA-RENO-STD-05`).
+  - Âge du logement inconnu : on calcule avec l'hypothèse « plus de 2 ans » et on l'écrit dans `points_a_verifier`.
+  - La ligne de pose prend la TVA du produit qu'elle pose.
+  - Le taux de 5,5 % écrit sur les règles `MAJ-CHNT-*` dans le référentiel est ignoré : ces règles ne changent que le temps de pose.
+- Remise d'accord : elle s'applique au prix d'achat de Bruno (voir §5). Côté client, `remise_pct` reste à `"0.00"` sauf geste commercial ; `accord_id` indique l'accord utilisé pour la marge.
 - Les mentions obligatoires viennent de `Regle.mention_obligatoire` des règles appliquées, sans reformulation.
 - Quand l'agent ne peut pas déterminer une valeur, il la signale dans `points_a_verifier` au lieu de l'inventer.
 - Délai : réponse en moins de 60 s ; le front affiche un indicateur d'attente. Au-delà : `504` avec code `LLM_DELAI_DEPASSE`.
@@ -427,6 +435,7 @@ Sortie :
 ```
 
 - `type` de source : `regle`, `produit`, `accord`, `fournisseur`, `document`.
+- Champs d'une source : `type`, `id`, `libelle`, `extrait`, plus deux champs optionnels pour les sources de type `document` (note de chantier, vieux devis) : `fichier` (ex. `devis_Pasquier_3.pdf`) et `page_ou_ligne` (ex. `"p. 1"` ou `"ligne 12"`).
 - Si rien de pertinent n'est trouvé : `trouve: false`, `sources: []` et une réponse qui dit que l'information n'a pas été trouvée. L'API ne répond jamais sans source.
 
 ### GET /api/alertes
@@ -478,7 +487,7 @@ Sortie :
 
 ### Travail en parallèle
 
-D'ici lundi soir, P4 publie des réponses fictives conformes à ce contrat (routes qui renvoient les exemples ci-dessus). Saran branche le front dessus, et P4 remplace les fausses réponses par les vraies sans que le front change.
+P4 publie des réponses fictives conformes à ce contrat (routes qui renvoient les exemples ci-dessus). Saran branche le front dessus, et P4 remplace les fausses réponses par les vraies sans que le front change.
 
 ## 5. Décisions à trancher lundi
 
@@ -487,9 +496,9 @@ La colonne « Décision » se remplit en réunion.
 | Sujet | Options | Recommandation | Concerne | Décision |
 |---|---|---|---|---|
 | Accord fournisseur dans le graphe | nœud `Accord` ou relation `PROPOSE` entre fournisseur et produit | Nœud. Un accord a une date de fin, une remise et un état actif ou non, fait l'objet d'alertes et doit pouvoir être cité par le RAG avec un identifiant. | P2, P3 | |
-| À quoi sert la remise d'accord | baisse le prix d'achat de Bruno, ou baisse le prix vendu au client | Prix d'achat : c'est une remise négociée avec le fournisseur. Le prix client reste `prix_vente_ht` et la remise sert à calculer la marge. L'exemple du pré-devis l'applique encore au client, à corriger selon la décision. | P2, P3, P4 | |
+| À quoi sert la remise d'accord | baisse le prix d'achat de Bruno, ou baisse le prix vendu au client | Prix d'achat : c'est une remise négociée avec le fournisseur. Le prix client reste `prix_vente_ht` et la remise sert à calculer la marge. L'exemple du pré-devis suit cette option (`remise_pct` à `"0.00"` côté client). Avis P3 : d'accord. | P2, P3, P4 | |
 | Produits de Bruno face au référentiel | mettre les 8 produits de Bruno dans le graphe, ou seulement une table de correspondance vers les 14 du référentiel | Les mettre dans le graphe (`catalogue: "bruno"`), pour que chaque `produit_ref` des devis existe dans le graphe sans forcer d'équivalence. Ajouter `EQUIVALENT_A` seulement quand c'est évident (même type, même matériau). Les nouveaux pré-devis utilisent le référentiel. | P1, P2 | |
-| Format des montants | nombres ou chaînes décimales | Chaînes décimales (`"550.75"`), pour éviter les erreurs d'arrondi des flottants entre Python, JSON et JavaScript. Le back calcule tous les totaux en `Decimal`, le front ne fait qu'afficher. | P1, P4, Saran | |
+| Format des montants | nombres ou chaînes décimales | Chaînes décimales (`"572.50"`), pour éviter les erreurs d'arrondi des flottants entre Python, JSON et JavaScript. Le back calcule tous les totaux en `Decimal`, le front ne fait qu'afficher. | P1, P4, Saran | |
 | Fournisseur du LLM | Claude ou celui de l'école | Claude par défaut, derrière une seule fonction d'appel choisie par variable d'environnement (`LLM_PROVIDER`). Si l'école fournit un modèle, il suffit de changer la variable. | P3, P4 | |
 | Base graphe | Neo4j ou une alternative | Neo4j (AuraDB Free pour la mise en ligne) : l'index vectoriel intégré évite une deuxième base pour le RAG. | P2, P3 | |
 
@@ -502,7 +511,10 @@ Documentées dans `.env.example`, jamais commitées avec des valeurs réelles.
 | `DATABASE_URL` | API |
 | `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` | API, scripts de chargement du graphe |
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` | IA |
+| `EMBEDDING_MODEL`, `EMBEDDING_API_KEY` (seulement si le service d'embeddings est externe) | IA (RAG) |
 | `VITE_API_BASE_URL` | front |
+
+Claude ne fournit pas d'embeddings : il faut un modèle à part, défini par `EMBEDDING_MODEL`. Autre option, vu la petite taille du corpus (9 règles, 14 produits, 5 accords, 4 notes, 5 devis) : se passer de l'index vectoriel. Choix tranché par P3 dans le ticket #45.
 
 ## 7. Jalons
 
