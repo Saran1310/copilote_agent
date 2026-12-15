@@ -229,12 +229,14 @@ P1 résume cette table dans le README. Déjà repérés : statuts vides, TVA `?`
 
 | Label | Propriétés principales |
 |---|---|
-| `Produit` | `ref` (clé, = `Ref_Produit`), `nom` (= `Designation`), `categorie` (= `Categorie` : Fenêtres Alu, Fenêtres PVC, Fenêtres Bois, Baies Vitrées, Portes d'entrée, Volets Roulants, Agencement sur mesure), `dimensions_standard`, `prix_achat_ht`, `coef_marge`, `prix_vente_ht`, `temps_pose_h`, `taux_horaire_pose_ht`, `coef_thermique` (= `Coef_Uw_Thermique` : Uw pour fenêtres et baies, Ud pour portes, Delta R pour volets, vide pour l'agencement), `source` (= `Source_Catalogue`), `catalogue` (`referentiel` ou `bruno`). Les produits `bruno` n'ont que `ref`, `nom`, `prix_achat_ht`, `prix_vente_ht` et leur fournisseur (FenêtrAlu, Kpro, Menuiz'Ouest) ; le reste est vide. L'éligibilité RGE est calculée par le code à partir des règles, elle n'est pas stockée. |
+| `Produit` | `ref` (clé, = `Ref_Produit`), `nom` (= `Designation`), `categorie` (= `Categorie` : Fenêtres Alu, Fenêtres PVC, Fenêtres Bois, Baies Vitrées, Portes d'entrée, Volets Roulants, Agencement sur mesure, et `Volets Battants` pour un produit de Bruno), `dimensions_standard`, `prix_achat_ht`, `coef_marge`, `prix_vente_ht`, `temps_pose_h`, `taux_horaire_pose_ht`, `coef_thermique` (= `Coef_Uw_Thermique` : Uw pour fenêtres et baies, Ud pour portes, Delta R pour volets, vide pour l'agencement), `source` (= `Source_Catalogue`), `catalogue` (`referentiel` ou `bruno`). Les produits `bruno` n'ont que `ref`, `nom`, `prix_achat_ht`, `prix_vente_ht` et leur fournisseur (FenêtrAlu, Kpro, Menuiz'Ouest) ; le reste est vide. L'éligibilité RGE est calculée par le code à partir des règles, elle n'est pas stockée. |
 | `Fournisseur` | `id` (clé, fabriqué : `KLINE`, `DECEUNINCK`…), `nom` |
 | `Regle` | `id` (clé, = `Code_Regle`, ex. `RGE-FEN-01`), `type` (`RGE`, `TVA` ou `MAJORATION`), `libelle` (= `Categorie_Regle`), `condition` (= `Condition_Declenchement`, texte lisible), `seuil` (= `Seuil_Technique_Uw`), `taux_tva`, `majoration_pct`, `mention_obligatoire` (= `Mention_Obligatoire_Devis`), `source` (= `Source_Reglementaire`), `age_min_logement` (en années, ex. `2`) et `travaux_energetiques` (`true` ou `false`), ces deux derniers remplis par P2 à partir de la condition. Le code compare `age_min_logement`, `travaux_energetiques` et `seuil` au chantier et au produit ; `condition` sert seulement à l'affichage et au RAG. |
 | `Accord` | `id` (clé, fabriqué : `ACC-KLINE`), `actif` (= `Accord_Actif`), `remise_pct` (= `Remise_Negociee_Pct`), `date_fin` (= `Date_Fin_Accord`), `note`. Pas de date de début ni de conditions dans les données. (Si l'option nœud est retenue, voir §5.) |
 | `Client` | `id` (= `clients.id` SQL), `nom` (optionnel, à confirmer par P1 et P2) |
 | `Chunk` | `id`, `texte`, `source` (fichier et page ou ligne), `embedding` (pour le RAG ; optionnel si l'index vectoriel est abandonné, voir §6) |
+| `Categorie` | `label` (ex. `Fenêtres PVC`). Une par valeur de `Produit.categorie` ; les produits `bruno` reçoivent aussi une catégorie (dont `Volets Battants` pour `VB-BOIS`) pour qu'on puisse calculer leur TVA. |
+| `TauxTVA` | `taux` (`5.5`, `10` ou `20`), `label`. Trois nœuds. |
 
 Particularités du référentiel :
 - Les 9 règles se répartissent en 4 `RGE` (fenêtres, baies, portes, volets), 2 `TVA` (10 % rénovation, 20 % neuf et agencement) et 3 `MAJORATION` (dépose totale, étage sans ascenseur, hyper-centre).
@@ -251,6 +253,13 @@ Particularités du référentiel :
 | `DECRIT` | `(Chunk)-[:DECRIT]->(Produit | Regle | Accord)`, pour que le RAG cite un nœud précis |
 | `EQUIVALENT_A` | `(Produit {catalogue: "bruno"})-[:EQUIVALENT_A]->(Produit {catalogue: "referentiel"})`, seulement quand l'équivalent est évident |
 | `A_ACHETE` | `(Client)-[:A_ACHETE]->(Produit)`, optionnelle |
+| `EST_UN` | `(Produit)-[:EST_UN]->(Categorie)` |
+| `PEUT_BENEFICIER_DE` | `(Categorie)-[:PEUT_BENEFICIER_DE]->(Regle {type: "RGE"})` : la règle RGE possible pour cette catégorie, si le seuil est respecté |
+| `SINON` | `(Categorie)-[:SINON]->(Regle {id: "TVA-RENO-STD-05"})` : la règle de repli à 10 % quand le seuil RGE n'est pas respecté |
+| `SOUMISE_A` | `(Categorie)-[:SOUMISE_A]->(Regle {id: "TVA-NEUF-AGENC-06"})` : catégories d'agencement, toujours à 20 % |
+| `DONNE_TAUX` | `(Regle)-[:DONNE_TAUX]->(TauxTVA)`, pour les règles `RGE` et `TVA` seulement |
+
+`S_APPLIQUE_A` est déduite des liens par catégorie : pour chaque produit, une relation vers chaque règle liée à sa catégorie. Les relations par catégorie servent au calcul de la TVA (ordre du §4) ; `S_APPLIQUE_A` sert aux requêtes directes et au RAG.
 
 ### Requêtes que P2 fournit à P3 et P4
 
