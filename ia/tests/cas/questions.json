@@ -1,0 +1,113 @@
+{
+  "description": "Questions types au référentiel (POST /api/questions). Chaque cas donne ce que la réponse doit contenir et les sources qu'elle doit citer. Réponses tirées de 2-Referentiels-Ateliers-Michel.xlsx.",
+  "cas": [
+    {
+      "id": "Q01",
+      "question": "Quelle TVA pour la baie alu des Gaudin ? La maison date de 1978.",
+      "trouve": true,
+      "doit_contenir": [["5,5", "5.5"]],
+      "sources_attendues": ["RGE-BAIE-02"],
+      "sources_interdites": ["RGE-FEN-01"],
+      "pourquoi": "Une baie coulissante suit RGE-BAIE-02 (Uw <= 1,40) ; la baie K-Line a Uw 1,40. La slide du kick-off cite RGE-FEN-01 par erreur : c'est le piège à éviter."
+    },
+    {
+      "id": "Q02",
+      "question": "Quelle TVA pour un dressing sur mesure ?",
+      "trouve": true,
+      "doit_contenir": [["20"]],
+      "sources_attendues": ["TVA-NEUF-AGENC-06"],
+      "sources_interdites": [],
+      "pourquoi": "L'agencement mobilier pur est toujours au taux normal."
+    },
+    {
+      "id": "Q03",
+      "question": "Le volet roulant solaire Bubendorff ouvre-t-il droit à la TVA à 5,5 % ?",
+      "trouve": true,
+      "doit_contenir": [["non", "pas éligible", "n'est pas"], ["0,22", "0.22"]],
+      "sources_attendues": ["RGE-VOLET-04"],
+      "sources_interdites": [],
+      "pourquoi": "VR-SOLAIRE-BUB-08 a Delta R = 0,22, la règle demande strictement plus de 0,22 : seuil non atteint."
+    },
+    {
+      "id": "Q04",
+      "question": "Quelle remise avons-nous chez K-Line, et jusqu'à quand ?",
+      "trouve": true,
+      "doit_contenir": [["8"], ["31/12/2026", "31 décembre 2026", "2026-12-31"]],
+      "sources_attendues": ["ACC-KLINE"],
+      "sources_interdites": [],
+      "pourquoi": "Accord actif, remise 8 %, fin le 31/12/2026."
+    },
+    {
+      "id": "Q05",
+      "question": "A-t-on une remise sur la fenêtre bois mélèze de chez Millet ?",
+      "trouve": true,
+      "doit_contenir": [["non", "pas de remise", "aucune remise"], ["expir"]],
+      "sources_attendues": ["ACC-MILLETPORTESFENETRES"],
+      "sources_interdites": [],
+      "pourquoi": "L'accord Millet est inactif depuis le 30/06/2026 : la fenêtre BOIS-FEN-MELEZE-13 est hors accord."
+    },
+    {
+      "id": "Q06",
+      "question": "Combien de temps de pose en plus pour un chantier au 3e étage sans ascenseur ?",
+      "trouve": true,
+      "doit_contenir": [["15"]],
+      "sources_attendues": ["MAJ-CHNT-ACCES-08"],
+      "sources_interdites": [],
+      "pourquoi": "Majoration de 15 % du temps de main-d'oeuvre à partir du 2e étage sans ascenseur."
+    },
+    {
+      "id": "Q07",
+      "question": "Quelle TVA pour des fenêtres posées dans un local commercial ?",
+      "trouve": true,
+      "doit_contenir": [["20"]],
+      "sources_attendues": ["TVA-NEUF-AGENC-06"],
+      "sources_interdites": [],
+      "pourquoi": "Les locaux professionnels sont au taux normal, quelle que soit la performance du produit."
+    },
+    {
+      "id": "Q08",
+      "question": "Quelle mention dois-je écrire sur le devis pour une porte d'entrée isolante RGE ?",
+      "trouve": true,
+      "doit_contenir": [["Ud <= 1.4", "Ud ≤ 1,4", "Ud <= 1,4"]],
+      "sources_attendues": ["RGE-PORTE-03"],
+      "sources_interdites": [],
+      "pourquoi": "La mention obligatoire est reprise telle quelle depuis la règle."
+    },
+    {
+      "id": "Q09",
+      "question": "Quelle TVA pour une fenêtre PVC dans une maison construite en 2025 ?",
+      "trouve": true,
+      "doit_contenir": [["20"]],
+      "sources_attendues": ["TVA-NEUF-AGENC-06"],
+      "sources_interdites": ["RGE-FEN-01"],
+      "pourquoi": "En 2026, un logement de 2025 a moins de 2 ans : pas de taux réduit, même pour un produit performant."
+    },
+    {
+      "id": "Q10",
+      "question": "Quel est le Uw de la baie coulissante K-Line ?",
+      "trouve": true,
+      "doit_contenir": [["1,40", "1.40", "1,4", "1.4"]],
+      "sources_attendues": ["KL-BAIE-ALU-02"],
+      "sources_interdites": [],
+      "pourquoi": "Donnée produit du référentiel (Coef_Uw_Thermique)."
+    },
+    {
+      "id": "Q11",
+      "question": "Quel est le prix du carrelage grès cérame au m² ?",
+      "trouve": false,
+      "doit_contenir": [],
+      "sources_attendues": [],
+      "sources_interdites": [],
+      "pourquoi": "Hors référentiel : le copilote doit dire qu'il ne sait pas, sans source inventée."
+    },
+    {
+      "id": "Q12",
+      "question": "Quel temps fera-t-il à Angers demain ?",
+      "trouve": false,
+      "doit_contenir": [],
+      "sources_attendues": [],
+      "sources_interdites": [],
+      "pourquoi": "Hors sujet : réponse « non trouvé », sources vides."
+    }
+  ]
+}
