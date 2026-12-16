@@ -287,7 +287,8 @@ Le graphe doit savoir répondre à ces cinq questions :
 
   Codes : `DEVIS_INTROUVABLE` (404), `ENTREE_INVALIDE` (422, entrée qui ne respecte pas le format),
   `ROUTE_INTROUVABLE` (404), `BASE_INDISPONIBLE` (503, base non générée), `LLM_DELAI_DEPASSE` (504, voir `POST /api/pre-devis`),
-  `LLM_NON_CONFIGURE` (503, clé du LLM absente ou refusée), `LLM_ERREUR` (502, autre erreur du LLM).
+  `LLM_NON_CONFIGURE` (503, clé du LLM absente ou refusée), `LLM_ERREUR` (502, autre erreur du LLM),
+  `DEVIS_DEJA_TRAITE` (409, validation d'un devis qui n'est pas `a_valider`).
 
 - Le front ne calcule aucun montant : il affiche ce que l'API renvoie.
 - Données manquantes : pour les devis repris du suivi, `lignes` est vide. `total_ht`, `total_tva` et `total_ttc` peuvent être `null` si l'info manque (TVA inconnue pour 20 devis). Dans une ligne, `quantite`, `unite`, `prix_unitaire_ht`, `taux_tva` et `total_ht` peuvent être `null`. `taux_signature` est `null` si aucun devis n'est signé ni refusé.
@@ -442,7 +443,9 @@ Entrée :
 - `lignes` : optionnel ; seules les lignes corrigées. L'API recalcule les totaux.
 - Une ligne corrigée est désignée par son `id` (champ `id` des lignes du devis). `produit_ref` seul reste accepté, mais deux lignes du même produit ne se distinguent alors pas.
 - `duree_validation_ms` : optionnel ; temps de relecture de Bruno mesuré par le front (ouverture du devis → décision), enregistré avec le devis pour prouver le gain (§7).
+- Validé : l'API recalcule chaque ligne corrigée et les totaux (TVA arrondie une fois par taux, comme l'agent). Quand la quantité d'un produit change, la ligne de pose qui le suit est ajustée en proportion, sauf si elle est elle-même corrigée. Rejeté : les corrections sont ignorées.
 - Sortie : le devis complet, au même format que `POST /api/pre-devis`, avec `statut` à `envoye` (validé) ou `refuse` (rejeté).
+- Erreurs : `404 DEVIS_INTROUVABLE` ; `409 DEVIS_DEJA_TRAITE` si le devis n'est pas `a_valider` ; `422 ENTREE_INVALIDE` si une ligne corrigée n'est pas dans le devis, ou si son `produit_ref` figure sur plusieurs lignes.
 
 ### POST /api/questions
 

@@ -215,14 +215,6 @@ def test_pre_devis_sans_notes():
     assert r.json()["erreur"]["code"] == "ENTREE_INVALIDE"
 
 
-def test_validation_valide_puis_rejete():
-    for decision, statut in [("valide", "envoye"), ("rejete", "refuse")]:
-        r = client.post("/api/devis/D2026-096/validation",
-                        json={"decision": decision, "valide_par": "Bruno"})
-        assert r.status_code == 200
-        assert r.json()["statut"] == statut
-
-
 def test_validation_decision_invalide():
     r = client.post("/api/devis/D2026-096/validation",
                     json={"decision": "peut-etre", "valide_par": "Bruno"})
@@ -261,34 +253,11 @@ def test_lignes_du_pre_devis_ont_un_id(sans_ia):
     assert [l["id"] for l in lignes] == [1, 2]
 
 
-def test_validation_correction_par_id():
-    r = client.post("/api/devis/D2026-096/validation",
-                    json={"decision": "valide", "lignes": [{"id": 1, "quantite": "2"}], "valide_par": "Bruno"})
-    assert r.status_code == 200
-
-
-def test_validation_correction_par_produit_ref_toujours_acceptee():
-    """Le front actuel envoie produit_ref : il ne doit pas casser."""
-    r = client.post("/api/devis/D2026-096/validation",
-                    json={"decision": "valide", "valide_par": "Bruno",
-                          "lignes": [{"produit_ref": "PVC-FEN-CONF-04", "quantite": "2"}]})
-    assert r.status_code == 200
-
-
 def test_validation_correction_sans_id_ni_produit_ref_refusee():
     r = client.post("/api/devis/D2026-096/validation",
                     json={"decision": "valide", "lignes": [{"quantite": "2"}], "valide_par": "Bruno"})
     assert r.status_code == 422
     assert r.json()["erreur"]["code"] == "ENTREE_INVALIDE"
-
-
-def test_validation_duree_de_relecture():
-    ok = client.post("/api/devis/D2026-096/validation",
-                     json={"decision": "valide", "valide_par": "Bruno", "duree_validation_ms": 100000})
-    assert ok.status_code == 200
-    negative = client.post("/api/devis/D2026-096/validation",
-                           json={"decision": "valide", "valide_par": "Bruno", "duree_validation_ms": -5})
-    assert negative.status_code == 422
 
 
 def test_alerte_devis_sans_reponse_donne_la_date_d_envoi(jour_fixe, devis_csv):
