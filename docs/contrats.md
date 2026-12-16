@@ -527,6 +527,7 @@ Documentées dans `.env.example`, jamais commitées avec des valeurs réelles.
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` | IA |
 | `EMBEDDING_MODEL`, `EMBEDDING_API_KEY` (seulement si le service d'embeddings est externe) | IA (RAG) |
 | `VITE_API_BASE_URL` | front |
+| `CORS_ORIGINS` | API (URL du front autorisées, séparées par des virgules) |
 
 Claude ne fournit pas d'embeddings : il faut un modèle à part, défini par `EMBEDDING_MODEL`. Autre option, vu la petite taille du corpus (9 règles, 14 produits, 5 accords, 4 notes, 5 devis) : se passer de l'index vectoriel. Choix tranché par P3 dans le ticket #45.
 
