@@ -227,11 +227,6 @@ def test_question_toujours_sourcee(sans_ia):
     assert r.json()["trouve"] is True and r.json()["sources"]
 
 
-def test_brief():
-    r = client.get("/api/brief")
-    assert r.status_code == 200
-
-
 # --- Généralités -------------------------------------------------------------------------
 
 def test_route_inconnue_au_format_erreur():

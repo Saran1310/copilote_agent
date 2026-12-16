@@ -3,6 +3,7 @@
 L'IA est remplacée par de fausses fonctions : aucun appel payant, aucune clé.
 """
 
+import importlib
 import time
 from types import SimpleNamespace
 
@@ -23,6 +24,7 @@ def fausse_ia(monkeypatch, pre_devis=None, repondre=None):
     modules = {
         "ia.agent": SimpleNamespace(pre_devis=pre_devis) if pre_devis else None,
         "ia.rag": SimpleNamespace(repondre=repondre) if repondre else None,
+        "ia.llm": importlib.import_module("ia.llm"),
     }
     monkeypatch.setattr(appels_ia, "module_ia", lambda nom: modules.get(nom))
 
@@ -126,4 +128,25 @@ def test_sans_ia_livree_exemple_du_contrat(monkeypatch):
 
 def test_sante_ia_branchee(monkeypatch):
     fausse_ia(monkeypatch, repondre=lambda q: {})
-    assert client.get("/api/sante").json()["llm"] == "branche"
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("LLM_API_KEY", "cle-de-test")
+    sante = client.get("/api/sante").json()
+    assert sante["llm"] == "branche"
+    assert sante["mode"] == "complet"
+
+
+def test_sante_ia_sans_cle(monkeypatch):
+    """Oubli de la clé sur Render : la santé le dit, sans appeler le LLM."""
+    fausse_ia(monkeypatch, repondre=lambda q: {})
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    sante = client.get("/api/sante").json()
+    assert sante["llm"] == "non_configure"
+    assert sante["mode"] == "partiel"
+
+
+def test_sante_fournisseur_inconnu(monkeypatch):
+    fausse_ia(monkeypatch, repondre=lambda q: {})
+    monkeypatch.setenv("LLM_PROVIDER", "inconnu")
+    monkeypatch.setenv("LLM_API_KEY", "cle-de-test")
+    assert client.get("/api/sante").json()["llm"] == "non_configure"

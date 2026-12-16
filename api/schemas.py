@@ -36,10 +36,10 @@ class Erreur(BaseModel):
 
 class Sante(BaseModel):
     statut: str = Field(description="`ok` si l'API répond")
-    mode: str = Field(description="`partiel` : vraies données pour tableau de bord, devis et alertes ; IA encore fictive")
-    base: str
-    graphe: str
-    llm: str
+    mode: str = Field(description="`complet` si base, graphe et LLM sont prêts, sinon `partiel`")
+    base: str = Field(description="`ok` ou `indisponible` (base non générée)")
+    graphe: str = Field(description="`ok` ou `erreur`")
+    llm: str = Field(description="`branche`, `non_configure` (clé ou fournisseur manquant) ou `fictif` (IA absente)")
 
 
 # --- Tableau de bord et devis --------------------------------------------------

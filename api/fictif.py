@@ -1,7 +1,7 @@
 """Réponses fictives, recopiées des exemples du contrat (section 4).
 
-Servent tant que l'IA de P3 n'est pas fusionnée (pré-devis, questions),
-et pour le brief (bonus #54). Le reste lit les vraies données (api/donnees.py).
+Servent seulement si l'IA de P3 est absente (pré-devis, questions). Tout le
+reste lit les vraies données (api/donnees.py).
 """
 
 import copy
@@ -69,14 +69,6 @@ REPONSE_QUESTION = {
     ],
     "trouve": True,
 }
-
-BRIEF = {
-    "date": "2026-12-18",
-    "texte": "Bonjour Bruno. 4 accords expirent le 31/12, 3 devis à valider…",
-    "alertes": [],
-    "devis_a_valider": [],
-}
-
 
 def copie(objet):
     """Renvoie une copie, pour qu'une route ne modifie jamais les exemples."""
