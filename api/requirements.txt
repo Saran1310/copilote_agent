@@ -2,6 +2,7 @@ fastapi>=0.115
 uvicorn[standard]>=0.30
 pydantic>=2.7
 python-dotenv>=1.0
+networkx>=3.4  # graphe de connaissances (P2)
 tzdata>=2024.1  # fuseau Europe/Paris sous Windows
 # tests
 pytest>=8
