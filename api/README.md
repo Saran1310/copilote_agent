@@ -2,43 +2,64 @@
 
 API FastAPI du copilote, conforme au contrat du groupe (`docs/contrats.md`, section 4).
 
-**État : réponses fictives.** Chaque route renvoie l'exemple du contrat pour que le front
-puisse se brancher tout de suite. Les vraies réponses (base SQL de P1, graphe de P2, LLM de P3)
-remplaceront les fausses sans changer le format.
+**État :** tableau de bord, devis et alertes lisent les **vraies données** (ticket #51).
+Pré-devis, validation, questions et brief renvoient encore les exemples du contrat :
+ils seront branchés sur l'IA de P3 au ticket #52.
 
 ## Lancer
 
 Depuis la racine du dépôt :
 
 ```bash
-pip install -r api/requirements.txt
-cp .env.example .env            # puis remplir si besoin
-uvicorn api.main:app --reload   # http://localhost:8000/docs
-python -m pytest api/tests      # tests rejouables
+pip install -r requirements.txt -r api/requirements.txt
+python -m src.ingest.run_all      # fabrique data/clean/ateliers_michel.db (pipeline de P1)
+uvicorn api.main:app --reload     # http://localhost:8000/docs
+python -m pytest api/tests        # tests rejouables
 ```
 
-## Routes
+Les tests relancent le pipeline de P1 dans un dossier temporaire : ils ne modifient pas `data/clean`.
 
-| Méthode | Route | État |
+## D'où viennent les données
+
+| Route | Source | État |
 |---|---|---|
-| GET | `/api/sante` | fictif |
-| GET | `/api/tableau-de-bord?annee=` | fictif |
-| GET | `/api/devis?statut=` | fictif |
-| GET | `/api/devis/{id}` | fictif (seul `D2026-096` existe, sinon 404) |
-| POST | `/api/pre-devis` | fictif |
-| POST | `/api/devis/{id}/validation` | fictif (change le statut, ne recalcule pas encore les lignes corrigées) |
-| POST | `/api/questions` | fictif |
-| GET | `/api/alertes` | fictif |
-| GET | `/api/brief` | fictif |
+| GET `/api/sante` | indique si la base répond (`base: ok` ou `indisponible`) | réel |
+| GET `/api/tableau-de-bord?annee=` | table `devis` (SQL de P1), mêmes définitions que la vue `v_tableau_de_bord` ; année en cours par défaut | réel |
+| GET `/api/devis?statut=` | tables `devis`, `chantiers`, `clients` | réel |
+| GET `/api/devis/{id}` | idem + `lignes_devis` + anomalies `a_verifier` du devis | réel |
+| GET `/api/alertes` | accords : `data/clean/graphe/accords.csv` ; devis sans réponse : SQL | réel |
+| POST `/api/pre-devis` | exemple du contrat | fictif (#52) |
+| POST `/api/devis/{id}/validation` | exemple du contrat | fictif (#52) |
+| POST `/api/questions` | exemple du contrat | fictif (#52) |
+| GET `/api/brief` | exemple du contrat | fictif (bonus #54) |
+
+Tout l'accès aux données est dans `api/donnees.py`.
+
+Seuils des alertes : accord qui expire dans 30 jours (urgent sous 7 jours), produit d'un fournisseur
+dont l'accord est inactif ou expiré (`hors_accord`), devis `envoye` sans réponse depuis 15 jours.
+La date du jour est prise à l'heure de Paris, même sur un serveur en UTC.
+
+## Déploiement (Render)
+
+- Build Command : `pip install -r requirements.txt -r api/requirements.txt && python -m src.ingest.run_all`
+- Start Command : `uvicorn api.main:app --host 0.0.0.0 --port $PORT`
+- Variables : `PYTHON_VERSION=3.13.0`, `CORS_ORIGINS` (URL du front)
+
+La base SQLite est recréée à chaque déploiement à partir des données du dépôt.
 
 ## Conventions
 
 - Montants en chaînes décimales (`"572.50"`), calculés en `Decimal` côté back.
-- Erreurs au format `{"erreur": {"code", "message"}}` : `DEVIS_INTROUVABLE`, `ENTREE_INVALIDE`
-  (422), `ROUTE_INTROUVABLE`.
-- CORS : origines dans `CORS_ORIGINS` (variable ajoutée au §6 du contrat, à valider).
+- Erreurs au format `{"erreur": {"code", "message"}}` : `DEVIS_INTROUVABLE` (404), `ENTREE_INVALIDE` (422),
+  `ROUTE_INTROUVABLE` (404), `BASE_INDISPONIBLE` (503, base non générée).
 
 ## Limites connues
 
-- Le contrat ne fixe pas le format de `GET /api/devis` : on reprend celui de `derniers_devis`.
-- Le contrat ne fixe pas le format de `GET /api/sante` : `statut`, `mode`, `base`, `graphe`, `llm`.
+- Les devis du suivi de Bruno n'ont pas de lignes (le suivi ne donne que le total) : `lignes` est vide,
+  et un point à vérifier le dit.
+- 20 devis n'ont pas de taux de TVA dans le suivi : `total_tva` et `total_ttc` valent `null`.
+- Les 30 devis `envoye` ont tous plus de 15 jours : ils remontent tous en alerte « sans réponse ».
+- Les accords viennent des CSV de P1, pas encore du graphe de P2 (pas encore fusionné).
+- Hébergement gratuit : base effacée à chaque redéploiement (sans gravité tant que l'API ne fait que lire),
+  premier appel lent après 15 min d'inactivité.
+- `GET /api/devis/D2026-096` (le pré-devis fictif) renvoie 404 : le pré-devis n'est pas encore enregistré en base.

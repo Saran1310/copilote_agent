@@ -36,7 +36,7 @@ class Erreur(BaseModel):
 
 class Sante(BaseModel):
     statut: str = Field(description="`ok` si l'API répond")
-    mode: str = Field(description="`fictif` tant que les réponses sont celles du contrat")
+    mode: str = Field(description="`partiel` : vraies données pour tableau de bord, devis et alertes ; IA encore fictive")
     base: str
     graphe: str
     llm: str
@@ -48,7 +48,7 @@ class DevisResume(BaseModel):
     id: str
     client: str
     statut: StatutDevis
-    total_ht: Decimal
+    total_ht: Optional[Decimal] = None
     date_envoi: Optional[date] = None
 
 
@@ -56,7 +56,7 @@ class TableauDeBord(BaseModel):
     periode: str
     nb_devis: int
     par_statut: dict[StatutDevis, int]
-    taux_signature: Decimal = Field(description="signés / (signés + refusés)")
+    taux_signature: Optional[Decimal] = Field(description="signés / (signés + refusés) ; null si aucun devis décidé")
     ca_signe_ht: Decimal
     ca_prevu_ht: Decimal = Field(description="somme des total_ht des devis envoyés, non pondérée")
     derniers_devis: list[DevisResume]
@@ -79,19 +79,19 @@ class LigneDevis(BaseModel):
     type_ligne: str = Field(description="`produit` ou `pose`")
     produit_ref: Optional[str] = None
     designation: str
-    quantite: Decimal
-    unite: str
-    prix_unitaire_ht: Decimal
-    remise_pct: Decimal
+    quantite: Optional[Decimal] = None
+    unite: Optional[str] = None
+    prix_unitaire_ht: Optional[Decimal] = None
+    remise_pct: Decimal = Decimal("0")
     accord_id: Optional[str] = None
-    taux_tva: Decimal
-    total_ht: Decimal
+    taux_tva: Optional[Decimal] = None
+    total_ht: Optional[Decimal] = None
 
 
 class Totaux(BaseModel):
-    total_ht: Decimal
-    total_tva: Decimal
-    total_ttc: Decimal
+    total_ht: Optional[Decimal] = None
+    total_tva: Optional[Decimal] = Field(None, description="null si le taux de TVA est inconnu")
+    total_ttc: Optional[Decimal] = None
 
 
 class RegleAppliquee(BaseModel):
