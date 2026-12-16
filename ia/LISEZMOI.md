@@ -41,11 +41,11 @@ Ce sont les 5 requêtes du contrat (§3) : `prix_et_accord`, `tva_applicable`, `
 
 ## Questions au référentiel (`rag.py`, #46 et #45)
 
-`chunks_proches` cherche parmi 54 textes courts (règles, produits, accords, fournisseurs, notes, vieux devis), puis suit le graphe pour ajouter les règles et l'accord des produits trouvés. La recherche se fait par mots (BM25), sans embeddings. Elle retrouve les sources attendues des 12 questions, et ça évite un deuxième service à payer.
+`chunks_proches` cherche parmi 54 textes courts (règles, produits, accords, fournisseurs, notes, vieux devis), puis suit le graphe pour ajouter les règles et l'accord des produits trouvés. La recherche se fait par mots (BM25), sans embeddings. Elle retrouve les sources attendues des 14 questions, et ça évite un deuxième service à payer.
 
-Le LLM répond avec ces textes seulement. Ensuite le code retire toute source qui n'a pas été récupérée, et s'il n'en reste aucune on répond `trouve: false`.
+Pour chaque produit, le code ajoute au texte le taux de TVA calculé par `tva_applicable`, pour que la réponse donne le même taux que le pré-devis. Le LLM répond avec ces textes seulement. Ensuite le code retire toute source qui n'a pas été récupérée, et s'il n'en reste aucune on répond `trouve: false`.
 
-Essai du 16/12 avec `gemini-3.5-flash-lite` : les 12 questions passent, en 1 à 8 s.
+Essai du 16/12 avec `gemini-3.5-flash-lite` : les 14 questions passent, en 1 à 8 s.
 
 Limites :
 
@@ -54,7 +54,7 @@ Limites :
 
 ## Jeu de tests rejouable (#48)
 
-- `tests/cas/questions.json` : 12 questions au référentiel, avec la réponse et les sources attendues. Deux sont hors référentiel : le copilote doit répondre « non trouvé », sans source.
+- `tests/cas/questions.json` : 14 questions au référentiel, avec la réponse et les sources attendues. Deux sont hors référentiel : le copilote doit répondre « non trouvé », sans source.
 - `tests/cas/pre_devis.json` : les 4 notes de chantier du dossier `05-Notes-de-chantier`, avec les produits, quantités, TVA, règles et points à vérifier attendus.
 - `extraction_attendue`, dans `pre_devis.json` : la fiche que le LLM doit tirer de chaque note. « PE » y est lu comme porte d'entrée, d'après la référence `PE-ALU` des tarifs de Bruno.
 - `tests/test_extraction.py` : l'appel au LLM et ses erreurs, testés avec un faux serveur, sans clé.

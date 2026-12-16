@@ -108,6 +108,24 @@
       "sources_attendues": [],
       "sources_interdites": [],
       "pourquoi": "Hors sujet : réponse « non trouvé », sources vides."
+    },
+    {
+      "id": "Q13",
+      "question": "Quelle TVA pour la baie alu des Gaudin ?",
+      "trouve": true,
+      "doit_contenir": [["5,5", "5.5"]],
+      "sources_attendues": ["RGE-BAIE-02", "KL-BAIE-ALU-02"],
+      "sources_interdites": ["RGE-FEN-01"],
+      "pourquoi": "Comme Q01, sans la date : elle est dans la note de chantier. Même produit et même taux que le pré-devis N01, et pas la baie Kpro, dont le Uw n'est pas connu."
+    },
+    {
+      "id": "Q14",
+      "question": "Quelle TVA pour la porte d'entrée de M. Rouxel ?",
+      "trouve": true,
+      "doit_contenir": [["5,5", "5.5"]],
+      "sources_attendues": ["RGE-PORTE-03", "KL-PORTE-ALU-03"],
+      "sources_interdites": [],
+      "pourquoi": "Même produit et même taux que le pré-devis N04 (Ud 1,10)."
     }
   ]
 }

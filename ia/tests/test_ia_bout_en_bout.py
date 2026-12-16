@@ -1,10 +1,13 @@
 """Rejoue le jeu de cas sur la vraie extraction, le vrai RAG et le vrai agent.
 
-Ces tests sont ignorés sans clé LLM (LLM_API_KEY, dans le .env). Ils appellent le LLM, donc ils sont payants. Pour les lancer : python -m unittest ia.tests.test_ia_bout_en_bout -v
+Ces tests sont ignorés sans clé LLM (LLM_API_KEY, dans le .env). Ils font 22 appels
+au LLM, avec une pause entre deux pour rester sous la limite par minute (2 à 3 minutes en tout).
+Pour les lancer : python -m unittest ia.tests.test_ia_bout_en_bout -v
 """
 
 import importlib
 import os
+import time
 import unittest
 
 from ia.extraction import extraire_notes  # charge aussi le .env
@@ -21,12 +24,14 @@ def fonction(module, nom):
 repondre = fonction("ia.rag", "repondre")
 pre_devis = fonction("ia.agent", "pre_devis")
 CLE = bool(os.environ.get("LLM_API_KEY"))
+PAUSE_S = 5
 
 
 @unittest.skipUnless(CLE, "LLM_API_KEY non définie")
 class ExtractionDesNotes(unittest.TestCase):
     def test_cas(self):
         for cas in charger("pre_devis"):
+            time.sleep(PAUSE_S)
             with self.subTest(cas=cas["id"]):
                 self.assertEqual(verifier_extraction(cas, extraire_notes(cas["notes"]).model_dump()), [])
 
@@ -35,6 +40,7 @@ class ExtractionDesNotes(unittest.TestCase):
 class QuestionsAuReferentiel(unittest.TestCase):
     def test_cas(self):
         for cas in charger("questions"):
+            time.sleep(PAUSE_S)
             with self.subTest(cas=cas["id"], question=cas["question"]):
                 self.assertEqual(verifier_reponse(cas, repondre(cas["question"])), [])
 
@@ -43,6 +49,7 @@ class QuestionsAuReferentiel(unittest.TestCase):
 class PreDevis(unittest.TestCase):
     def test_cas(self):
         for cas in charger("pre_devis"):
+            time.sleep(PAUSE_S)
             with self.subTest(cas=cas["id"]):
                 self.assertEqual(verifier_pre_devis(cas, pre_devis(cas["notes"])), [])
 

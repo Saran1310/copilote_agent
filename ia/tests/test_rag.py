@@ -96,5 +96,18 @@ class GardeFous(unittest.TestCase):
             rag.repondre("  ")
 
 
+class TvaDansLesExtraits(unittest.TestCase):
+    """Le LLM reçoit le taux calculé par le code, le même que celui du pré-devis."""
+
+    def extrait(self, ref):
+        return rag._extrait(next(c for c in outils.chunks_proches(ref) if c["id"] == ref))
+
+    def test_porte_du_pre_devis(self):
+        self.assertIn("5.5 %, règle RGE-PORTE-03. Produit du pré-devis.", self.extrait("KL-PORTE-ALU-03"))
+
+    def test_porte_sans_performance(self):
+        self.assertIn(" 10 %, règle TVA-RENO-STD-05. Produit non utilisé", self.extrait("PE-ALU"))
+
+
 if __name__ == "__main__":
     unittest.main()
