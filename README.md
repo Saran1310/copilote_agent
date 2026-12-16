@@ -104,7 +104,7 @@ Les autres limites sont détaillées par partie dans `api/README.md`, `ia/LISEZM
 
 | Rôle | Membre | Partie |
 |---|---|---|
-| P1 | Ahmed philip | données et SQL |
+| P1 | PHILIPPE Ahmed | données et SQL |
 | P2 | Toure Arouna | graphe de connaissances et règles |
 | P3 | Tchatchoua Biolohf | IA, RAG et agent de pré-devis |
 | P4 | Pouth Iris | API |
