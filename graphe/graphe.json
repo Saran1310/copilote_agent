@@ -9,23 +9,23 @@
       "type": "TauxTVA",
       "taux": 5.5,
       "label": "TVA 5.5 %",
-      "id": "tva:5.5"
+      "cle": "tva:5.5"
     },
     {
       "type": "TauxTVA",
       "taux": 10.0,
       "label": "TVA 10 %",
-      "id": "tva:10.0"
+      "cle": "tva:10.0"
     },
     {
       "type": "TauxTVA",
       "taux": 20.0,
       "label": "TVA 20 %",
-      "id": "tva:20.0"
+      "cle": "tva:20.0"
     },
     {
       "type": "Regle",
-      "id": "regle:RGE-FEN-01",
+      "id": "RGE-FEN-01",
       "label": "RGE-FEN-01",
       "type_regle": "RGE",
       "libelle": "Eligibilité RGE Fenêtres",
@@ -39,11 +39,12 @@
       "travaux_energetiques": true,
       "grandeur": "Uw",
       "comparaison": "<=",
-      "seuil_valeur": 1.3
+      "seuil_valeur": 1.3,
+      "cle": "regle:RGE-FEN-01"
     },
     {
       "type": "Regle",
-      "id": "regle:RGE-BAIE-02",
+      "id": "RGE-BAIE-02",
       "label": "RGE-BAIE-02",
       "type_regle": "RGE",
       "libelle": "Eligibilité RGE Baies Coulissantes",
@@ -57,11 +58,12 @@
       "travaux_energetiques": true,
       "grandeur": "Uw",
       "comparaison": "<=",
-      "seuil_valeur": 1.4
+      "seuil_valeur": 1.4,
+      "cle": "regle:RGE-BAIE-02"
     },
     {
       "type": "Regle",
-      "id": "regle:RGE-PORTE-03",
+      "id": "RGE-PORTE-03",
       "label": "RGE-PORTE-03",
       "type_regle": "RGE",
       "libelle": "Eligibilité RGE Portes d'Entrée",
@@ -75,11 +77,12 @@
       "travaux_energetiques": true,
       "grandeur": "Ud",
       "comparaison": "<=",
-      "seuil_valeur": 1.4
+      "seuil_valeur": 1.4,
+      "cle": "regle:RGE-PORTE-03"
     },
     {
       "type": "Regle",
-      "id": "regle:RGE-VOLET-04",
+      "id": "RGE-VOLET-04",
       "label": "RGE-VOLET-04",
       "type_regle": "RGE",
       "libelle": "Eligibilité Volets Isolants",
@@ -93,11 +96,12 @@
       "travaux_energetiques": true,
       "grandeur": "Delta R",
       "comparaison": ">",
-      "seuil_valeur": 0.22
+      "seuil_valeur": 0.22,
+      "cle": "regle:RGE-VOLET-04"
     },
     {
       "type": "Regle",
-      "id": "regle:TVA-RENO-STD-05",
+      "id": "TVA-RENO-STD-05",
       "label": "TVA-RENO-STD-05",
       "type_regle": "TVA",
       "libelle": "TVA Rénovation Non-RGE",
@@ -108,11 +112,12 @@
       "mention_obligatoire": "Travaux d'amélioration de l'habitat achevé depuis plus de 2 ans - TVA intermédiaire à 10% selon art. 279-0 bis du CGI",
       "source": "CGI Art. 279-0 bis",
       "age_min_logement": 2,
-      "travaux_energetiques": false
+      "travaux_energetiques": false,
+      "cle": "regle:TVA-RENO-STD-05"
     },
     {
       "type": "Regle",
-      "id": "regle:TVA-NEUF-AGENC-06",
+      "id": "TVA-NEUF-AGENC-06",
       "label": "TVA-NEUF-AGENC-06",
       "type_regle": "TVA",
       "libelle": "TVA Taux Normal 20%",
@@ -123,11 +128,12 @@
       "mention_obligatoire": "Prestation d'agencement intérieur sur mesure / travaux neufs - TVA au taux normal de 20%",
       "source": "CGI Art. 256 et 278",
       "age_min_logement": null,
-      "travaux_energetiques": false
+      "travaux_energetiques": false,
+      "cle": "regle:TVA-NEUF-AGENC-06"
     },
     {
       "type": "Regle",
-      "id": "regle:MAJ-CHNT-DEPOSE-07",
+      "id": "MAJ-CHNT-DEPOSE-07",
       "label": "MAJ-CHNT-DEPOSE-07",
       "type_regle": "MAJORATION",
       "libelle": "Majoration Dépose Totale",
@@ -139,11 +145,12 @@
       "source": "DTU 36.5 Mise en œuvre des fenêtres",
       "age_min_logement": null,
       "travaux_energetiques": null,
-      "declencheur": "depose_totale"
+      "declencheur": "depose_totale",
+      "cle": "regle:MAJ-CHNT-DEPOSE-07"
     },
     {
       "type": "Regle",
-      "id": "regle:MAJ-CHNT-ACCES-08",
+      "id": "MAJ-CHNT-ACCES-08",
       "label": "MAJ-CHNT-ACCES-08",
       "type_regle": "MAJORATION",
       "libelle": "Majoration Étage sans Ascenseur",
@@ -155,11 +162,12 @@
       "source": "Conditions Générales FFB / CAPEB",
       "age_min_logement": null,
       "travaux_energetiques": null,
-      "declencheur": "etage_sans_ascenseur"
+      "declencheur": "etage_sans_ascenseur",
+      "cle": "regle:MAJ-CHNT-ACCES-08"
     },
     {
       "type": "Regle",
-      "id": "regle:MAJ-CHNT-CENTRE-09",
+      "id": "MAJ-CHNT-CENTRE-09",
       "label": "MAJ-CHNT-CENTRE-09",
       "type_regle": "MAJORATION",
       "libelle": "Majoration Accès Hyper-Centre",
@@ -171,115 +179,130 @@
       "source": "Réglementation Voirie & Charte ABF",
       "age_min_logement": null,
       "travaux_energetiques": null,
-      "declencheur": "hyper_centre_abf"
+      "declencheur": "hyper_centre_abf",
+      "cle": "regle:MAJ-CHNT-CENTRE-09"
     },
     {
       "type": "Fournisseur",
-      "id": "fournisseur:ATELIERMICHELFABRICATION",
+      "id": "ATELIERMICHELFABRICATION",
       "label": "Atelier Michel (Fabrication)",
       "nom": "Atelier Michel (Fabrication)",
-      "catalogue": "referentiel"
+      "catalogue": "referentiel",
+      "cle": "fournisseur:ATELIERMICHELFABRICATION"
     },
     {
       "type": "Fournisseur",
-      "id": "fournisseur:BUBENDORFF",
+      "id": "BUBENDORFF",
       "label": "Bubendorff",
       "nom": "Bubendorff",
-      "catalogue": "referentiel"
+      "catalogue": "referentiel",
+      "cle": "fournisseur:BUBENDORFF"
     },
     {
       "type": "Fournisseur",
-      "id": "fournisseur:DECEUNINCK",
+      "id": "DECEUNINCK",
       "label": "Deceuninck",
       "nom": "Deceuninck",
-      "catalogue": "referentiel"
+      "catalogue": "referentiel",
+      "cle": "fournisseur:DECEUNINCK"
     },
     {
       "type": "Fournisseur",
-      "id": "fournisseur:FENETRALU",
+      "id": "FENETRALU",
       "label": "FenêtrAlu",
       "nom": "FenêtrAlu",
-      "catalogue": "bruno"
+      "catalogue": "bruno",
+      "cle": "fournisseur:FENETRALU"
     },
     {
       "type": "Fournisseur",
-      "id": "fournisseur:KLINE",
+      "id": "KLINE",
       "label": "K-Line",
       "nom": "K-Line",
-      "catalogue": "referentiel"
+      "catalogue": "referentiel",
+      "cle": "fournisseur:KLINE"
     },
     {
       "type": "Fournisseur",
-      "id": "fournisseur:KPRO",
+      "id": "KPRO",
       "label": "Kpro",
       "nom": "Kpro",
-      "catalogue": "bruno"
+      "catalogue": "bruno",
+      "cle": "fournisseur:KPRO"
     },
     {
       "type": "Fournisseur",
-      "id": "fournisseur:MENUIZOUEST",
+      "id": "MENUIZOUEST",
       "label": "Menuiz'Ouest",
       "nom": "Menuiz'Ouest",
-      "catalogue": "bruno"
+      "catalogue": "bruno",
+      "cle": "fournisseur:MENUIZOUEST"
     },
     {
       "type": "Fournisseur",
-      "id": "fournisseur:MILLETPORTESFENETRES",
+      "id": "MILLETPORTESFENETRES",
       "label": "Millet Portes & Fenêtres",
       "nom": "Millet Portes & Fenêtres",
-      "catalogue": "referentiel"
+      "catalogue": "referentiel",
+      "cle": "fournisseur:MILLETPORTESFENETRES"
     },
     {
       "type": "Fournisseur",
-      "id": "fournisseur:SOMFYBUBENDORFF",
+      "id": "SOMFYBUBENDORFF",
       "label": "Somfy / Bubendorff",
       "nom": "Somfy / Bubendorff",
-      "catalogue": "referentiel"
+      "catalogue": "referentiel",
+      "cle": "fournisseur:SOMFYBUBENDORFF"
     },
     {
       "type": "Accord",
-      "id": "accord:ACC-KLINE",
+      "id": "ACC-KLINE",
       "label": "ACC-KLINE",
       "actif": true,
       "remise_pct": 8.0,
       "date_fin": "2026-12-31",
-      "note": "DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno"
+      "note": "DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno",
+      "cle": "accord:ACC-KLINE"
     },
     {
       "type": "Accord",
-      "id": "accord:ACC-DECEUNINCK",
+      "id": "ACC-DECEUNINCK",
       "label": "ACC-DECEUNINCK",
       "actif": true,
       "remise_pct": 5.0,
       "date_fin": "2026-12-31",
-      "note": "DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno"
+      "note": "DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno",
+      "cle": "accord:ACC-DECEUNINCK"
     },
     {
       "type": "Accord",
-      "id": "accord:ACC-BUBENDORFF",
+      "id": "ACC-BUBENDORFF",
       "label": "ACC-BUBENDORFF",
       "actif": true,
       "remise_pct": 6.0,
       "date_fin": "2026-12-31",
-      "note": "DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno"
+      "note": "DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno",
+      "cle": "accord:ACC-BUBENDORFF"
     },
     {
       "type": "Accord",
-      "id": "accord:ACC-SOMFYBUBENDORFF",
+      "id": "ACC-SOMFYBUBENDORFF",
       "label": "ACC-SOMFYBUBENDORFF",
       "actif": true,
       "remise_pct": 6.0,
       "date_fin": "2026-12-31",
-      "note": "DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno"
+      "note": "DONNÉES DE DÉMO — à remplacer par les vrais accords de Bruno",
+      "cle": "accord:ACC-SOMFYBUBENDORFF"
     },
     {
       "type": "Accord",
-      "id": "accord:ACC-MILLETPORTESFENETRES",
+      "id": "ACC-MILLETPORTESFENETRES",
       "label": "ACC-MILLETPORTESFENETRES",
       "actif": false,
       "remise_pct": 0.0,
       "date_fin": "2026-06-30",
-      "note": "DONNÉES DE DÉMO — accord expiré, sert à montrer l'alerte hors accord"
+      "note": "DONNÉES DE DÉMO — accord expiré, sert à montrer l'alerte hors accord",
+      "cle": "accord:ACC-MILLETPORTESFENETRES"
     },
     {
       "type": "Produit",
@@ -296,12 +319,12 @@
       "coef_thermique": 1.3,
       "source": "Tarif K-Line 2025 p.42",
       "catalogue": "referentiel",
-      "id": "produit:KL-FEN-ALU-01"
+      "cle": "produit:KL-FEN-ALU-01"
     },
     {
       "type": "Categorie",
       "label": "Fenêtres Alu",
-      "id": "categorie:Fenêtres Alu"
+      "cle": "categorie:Fenêtres Alu"
     },
     {
       "type": "Produit",
@@ -318,12 +341,12 @@
       "coef_thermique": 1.4,
       "source": "Tarif K-Line 2025 p.78",
       "catalogue": "referentiel",
-      "id": "produit:KL-BAIE-ALU-02"
+      "cle": "produit:KL-BAIE-ALU-02"
     },
     {
       "type": "Categorie",
       "label": "Baies Vitrées",
-      "id": "categorie:Baies Vitrées"
+      "cle": "categorie:Baies Vitrées"
     },
     {
       "type": "Produit",
@@ -340,12 +363,12 @@
       "coef_thermique": 1.1,
       "source": "Tarif K-Line Collection Portes p.15",
       "catalogue": "referentiel",
-      "id": "produit:KL-PORTE-ALU-03"
+      "cle": "produit:KL-PORTE-ALU-03"
     },
     {
       "type": "Categorie",
       "label": "Portes d'entrée",
-      "id": "categorie:Portes d'entrée"
+      "cle": "categorie:Portes d'entrée"
     },
     {
       "type": "Produit",
@@ -362,12 +385,12 @@
       "coef_thermique": 1.15,
       "source": "Catalogue Deceuninck Pro 2025",
       "catalogue": "referentiel",
-      "id": "produit:PVC-FEN-CONF-04"
+      "cle": "produit:PVC-FEN-CONF-04"
     },
     {
       "type": "Categorie",
       "label": "Fenêtres PVC",
-      "id": "categorie:Fenêtres PVC"
+      "cle": "categorie:Fenêtres PVC"
     },
     {
       "type": "Produit",
@@ -384,7 +407,7 @@
       "coef_thermique": 1.2,
       "source": "Catalogue Deceuninck Pro 2025",
       "catalogue": "referentiel",
-      "id": "produit:PVC-PORTE-FEN-05"
+      "cle": "produit:PVC-PORTE-FEN-05"
     },
     {
       "type": "Produit",
@@ -401,12 +424,12 @@
       "coef_thermique": 1.3,
       "source": "Fiche Atelier Fabrication Interne 2025",
       "catalogue": "referentiel",
-      "id": "produit:BOIS-FEN-CHENE-06"
+      "cle": "produit:BOIS-FEN-CHENE-06"
     },
     {
       "type": "Categorie",
       "label": "Fenêtres Bois",
-      "id": "categorie:Fenêtres Bois"
+      "cle": "categorie:Fenêtres Bois"
     },
     {
       "type": "Produit",
@@ -423,7 +446,7 @@
       "coef_thermique": 1.25,
       "source": "Fiche Atelier Fabrication Interne 2025",
       "catalogue": "referentiel",
-      "id": "produit:BOIS-PORTE-MASSIF-07"
+      "cle": "produit:BOIS-PORTE-MASSIF-07"
     },
     {
       "type": "Produit",
@@ -440,12 +463,12 @@
       "coef_thermique": 0.22,
       "source": "Tarif Bubendorff Solaire 2025",
       "catalogue": "referentiel",
-      "id": "produit:VR-SOLAIRE-BUB-08"
+      "cle": "produit:VR-SOLAIRE-BUB-08"
     },
     {
       "type": "Categorie",
       "label": "Volets Roulants",
-      "id": "categorie:Volets Roulants"
+      "cle": "categorie:Volets Roulants"
     },
     {
       "type": "Produit",
@@ -462,7 +485,7 @@
       "coef_thermique": 0.25,
       "source": "Tarif Motorisation Io 2025",
       "catalogue": "referentiel",
-      "id": "produit:VR-ELEC-SOMFY-09"
+      "cle": "produit:VR-ELEC-SOMFY-09"
     },
     {
       "type": "Produit",
@@ -479,12 +502,12 @@
       "coef_thermique": null,
       "source": "Barème Agencement Interne 2025",
       "catalogue": "referentiel",
-      "id": "produit:AGENC-DRESSING-10"
+      "cle": "produit:AGENC-DRESSING-10"
     },
     {
       "type": "Categorie",
       "label": "Agencement sur mesure",
-      "id": "categorie:Agencement sur mesure"
+      "cle": "categorie:Agencement sur mesure"
     },
     {
       "type": "Produit",
@@ -501,7 +524,7 @@
       "coef_thermique": null,
       "source": "Barème Agencement Interne 2025",
       "catalogue": "referentiel",
-      "id": "produit:AGENC-BIBLIO-12"
+      "cle": "produit:AGENC-BIBLIO-12"
     },
     {
       "type": "Produit",
@@ -518,7 +541,7 @@
       "coef_thermique": 1.25,
       "source": "Tarif Millet Bois 2025",
       "catalogue": "referentiel",
-      "id": "produit:BOIS-FEN-MELEZE-13"
+      "cle": "produit:BOIS-FEN-MELEZE-13"
     },
     {
       "type": "Produit",
@@ -535,7 +558,7 @@
       "coef_thermique": 1.4,
       "source": "Tarif K-Line Galandage 2025",
       "catalogue": "referentiel",
-      "id": "produit:KL-BAIE-GALAND-14"
+      "cle": "produit:KL-BAIE-GALAND-14"
     },
     {
       "type": "Produit",
@@ -552,7 +575,7 @@
       "coef_thermique": 1.15,
       "source": "Catalogue Deceuninck Pro 2025",
       "catalogue": "referentiel",
-      "id": "produit:PVC-OSCILLO-015"
+      "cle": "produit:PVC-OSCILLO-015"
     },
     {
       "type": "Produit",
@@ -569,7 +592,7 @@
       "coef_thermique": null,
       "source": null,
       "catalogue": "bruno",
-      "id": "produit:FEN-PVC-2V"
+      "cle": "produit:FEN-PVC-2V"
     },
     {
       "type": "Produit",
@@ -586,7 +609,7 @@
       "coef_thermique": null,
       "source": null,
       "catalogue": "bruno",
-      "id": "produit:FEN-ALU-1V"
+      "cle": "produit:FEN-ALU-1V"
     },
     {
       "type": "Produit",
@@ -603,7 +626,7 @@
       "coef_thermique": null,
       "source": null,
       "catalogue": "bruno",
-      "id": "produit:BAIE-ALU-240"
+      "cle": "produit:BAIE-ALU-240"
     },
     {
       "type": "Produit",
@@ -620,7 +643,7 @@
       "coef_thermique": null,
       "source": null,
       "catalogue": "bruno",
-      "id": "produit:PF-PVC"
+      "cle": "produit:PF-PVC"
     },
     {
       "type": "Produit",
@@ -637,7 +660,7 @@
       "coef_thermique": null,
       "source": null,
       "catalogue": "bruno",
-      "id": "produit:PE-ALU"
+      "cle": "produit:PE-ALU"
     },
     {
       "type": "Produit",
@@ -654,7 +677,7 @@
       "coef_thermique": null,
       "source": null,
       "catalogue": "bruno",
-      "id": "produit:VR-ELEC"
+      "cle": "produit:VR-ELEC"
     },
     {
       "type": "Produit",
@@ -671,12 +694,12 @@
       "coef_thermique": null,
       "source": null,
       "catalogue": "bruno",
-      "id": "produit:VB-BOIS"
+      "cle": "produit:VB-BOIS"
     },
     {
       "type": "Categorie",
       "label": "Volets Battants",
-      "id": "categorie:Volets Battants"
+      "cle": "categorie:Volets Battants"
     },
     {
       "type": "Produit",
@@ -693,7 +716,7 @@
       "coef_thermique": null,
       "source": null,
       "catalogue": "bruno",
-      "id": "produit:FEN-BOIS-2V"
+      "cle": "produit:FEN-BOIS-2V"
     }
   ],
   "liens": [

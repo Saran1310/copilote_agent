@@ -233,14 +233,16 @@ def construire_graphe(dossier_csv=CSV_GRAPHE):
 # 4. Sauvegarde (pour l'API FastAPI et le front)
 # ---------------------------------------------------------------------------
 def sauver_json(G, chemin=DOSSIER / "graphe.json"):
-    donnees = nx.node_link_data(G, edges="liens")
+    # name="cle" : la clé interne du nœud part dans "cle", pour ne pas écraser
+    # le champ "id" du contrat (ACC-KLINE, RGE-FEN-01...).
+    donnees = nx.node_link_data(G, edges="liens", name="cle")
     chemin.write_text(json.dumps(donnees, ensure_ascii=False, indent=2), encoding="utf-8")
     return chemin
 
 
 def charger_json(chemin=DOSSIER / "graphe.json"):
     donnees = json.loads(Path(chemin).read_text(encoding="utf-8"))
-    return nx.node_link_graph(donnees, edges="liens")
+    return nx.node_link_graph(donnees, edges="liens", name="cle")
 
 
 def exporter_cypher(G, chemin=DOSSIER / "graphe_neo4j.cypher"):

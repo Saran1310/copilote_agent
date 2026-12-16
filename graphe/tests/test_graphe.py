@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from construire_graphe import construire_graphe  # noqa: E402
+from construire_graphe import charger_json, construire_graphe, sauver_json  # noqa: E402
 import requetes as q  # noqa: E402
 
 AUJOURDHUI = date(2026, 12, 14)  # lundi du hackathon : les tests rejouent toujours pareil
@@ -161,3 +161,13 @@ def test_export_neo4j_type_de_regle(G, tmp_path):
     from construire_graphe import exporter_cypher
     texte = exporter_cypher(G, tmp_path / "g.cypher").read_text(encoding="utf-8")
     assert '`type`: "RGE"' in texte and "type_regle" not in texte
+
+
+# --- Le graphe rechargé depuis graphe.json marche comme l'original ---------
+def test_graphe_recharge_depuis_le_json(G, tmp_path):
+    G2 = charger_json(sauver_json(G, tmp_path / "graphe.json"))
+    assert dict(G2.nodes(data=True)) == dict(G.nodes(data=True))
+    assert G2.nodes["accord:ACC-KLINE"]["id"] == "ACC-KLINE"
+    assert q.quelle_tva(G2, "KL-BAIE-ALU-02", annee_construction=1978)["regle"] == "RGE-BAIE-02"
+    assert q.accord_du_produit(G2, "KL-BAIE-ALU-02", AUJOURDHUI)["statut"] == "expire bientôt"
+    assert len(q.alertes(G2, AUJOURDHUI)) == 5
