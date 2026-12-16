@@ -23,4 +23,5 @@ def base_par_test(base_de_test, tmp_path, monkeypatch):
     copie = tmp_path / "ateliers_michel.db"
     shutil.copy(base_de_test, copie)
     monkeypatch.setattr(config, "DB_PATH", str(copie))
+    monkeypatch.setattr(config, "DATABASE_URL", "")  # les tests restent sur SQLite, même avec un .env
     return copie

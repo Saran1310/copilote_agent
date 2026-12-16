@@ -26,7 +26,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from api import config
+from api import base, config
 from api.erreurs import ErreurAPI
 
 RACINE = Path(__file__).resolve().parents[1]
@@ -51,29 +51,14 @@ def aujourd_hui() -> date:
     return datetime.now(ZoneInfo("Europe/Paris")).date()
 
 
-def chemin_base() -> Path:
-    return Path(config.DB_PATH) if config.DB_PATH else RACINE / "data" / "clean" / "ateliers_michel.db"
+def connexion():
+    """Connexion en lecture ; 503 si la base n'est pas disponible (voir api/base.py)."""
+    return base.ouvrir()
 
 
-def connexion() -> sqlite3.Connection:
-    """Connexion en lecture seule ; 503 si la base n'a pas été générée."""
-    chemin = chemin_base()
-    if not chemin.exists():
-        raise ErreurAPI(503, "BASE_INDISPONIBLE",
-                        "La base n'est pas générée : lancer `python -m src.ingest.run_all`.")
-    con = sqlite3.connect(f"file:{chemin.as_posix()}?mode=ro", uri=True)
-    con.row_factory = sqlite3.Row
-    return con
-
-
-def connexion_ecriture() -> sqlite3.Connection:
+def connexion_ecriture():
     """Connexion en écriture (pré-devis, validation) ; crée la table devis_ia si besoin."""
-    chemin = chemin_base()
-    if not chemin.exists():
-        raise ErreurAPI(503, "BASE_INDISPONIBLE",
-                        "La base n'est pas générée : lancer `python -m src.ingest.run_all`.")
-    con = sqlite3.connect(chemin)
-    con.row_factory = sqlite3.Row
+    con = base.ouvrir(ecriture=True)
     con.execute(TABLE_DEVIS_IA)
     return con
 
@@ -98,7 +83,7 @@ def base_disponible() -> bool:
         with connexion() as con:
             con.execute("SELECT 1 FROM devis LIMIT 1")
         return True
-    except (ErreurAPI, sqlite3.Error):
+    except (ErreurAPI, *base.ERREURS_BASE):
         return False
 
 
@@ -110,7 +95,11 @@ def montant(valeur) -> Decimal | None:
 
 
 def decimal_ou_none(valeur) -> Decimal | None:
-    return None if valeur is None else Decimal(str(valeur))
+    """Nombre de la base -> Decimal sans zéros inutiles : PostgreSQL rend 2.000, SQLite 2."""
+    if valeur is None:
+        return None
+    d = Decimal(str(valeur))
+    return d.quantize(Decimal(1)) if d == d.to_integral_value() else d.normalize()
 
 
 def booleen(valeur) -> bool | None:
@@ -152,7 +141,7 @@ def resume(ligne: sqlite3.Row) -> dict:
 def tableau_de_bord(annee: int | None = None) -> dict:
     """Mêmes définitions que la vue v_tableau_de_bord de P1, avec un filtre par année."""
     annee = annee or aujourd_hui().year
-    filtre = "substr(date_creation, 1, 4) = ?"
+    filtre = "substr(CAST(date_creation AS TEXT), 1, 4) = ?"
     with connexion() as con:
         effectifs = dict(con.execute(
             f"SELECT statut, COUNT(*) FROM devis WHERE {filtre} GROUP BY statut", (str(annee),)
@@ -163,7 +152,7 @@ def tableau_de_bord(annee: int | None = None) -> dict:
                 FROM devis WHERE {filtre}""", (str(annee),)
         ).fetchone()
         derniers = con.execute(
-            f"{SELECT_DEVIS} WHERE substr(d.date_creation, 1, 4) = ? "
+            f"{SELECT_DEVIS} WHERE substr(CAST(d.date_creation AS TEXT), 1, 4) = ? "
             "ORDER BY d.date_creation DESC, d.id DESC LIMIT ?", (str(annee), NB_DERNIERS_DEVIS)
         ).fetchall()
 
@@ -271,8 +260,7 @@ def format_ligne(l: sqlite3.Row) -> dict:
 
 def contenu_ia(con: sqlite3.Connection, devis_id: str) -> sqlite3.Row | None:
     """La ligne devis_ia du devis, ou None (devis du suivi, ou table pas encore créée)."""
-    existe = con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'devis_ia'").fetchone()
-    if not existe:
+    if not base.table_existe(con, "devis_ia"):
         return None
     return con.execute("SELECT * FROM devis_ia WHERE devis_id = ?", (devis_id,)).fetchone()
 
@@ -427,13 +415,14 @@ def enregistrer_pre_devis(devis: dict, notes: str) -> str:
     duree_ms = devis.get("duree_ms")
 
     with connexion_ecriture() as con:  # une seule transaction : tout ou rien
+        base.verrou_numerotation(con)
         client_id = resoudre_client(con, devis.get("client") or {})
         chantier_id = resoudre_chantier(con, devis.get("chantier") or {}, client_id, notes)
         devis_id = prochain_id(con, "devis", f"D{aujourd_hui().year}-", 3)
         con.execute(
             "INSERT INTO devis (id, numero_origine, chantier_id, client_source, statut, date_creation, "
             "taux_tva, total_ht, total_tva, total_ttc, genere_par_ia, duree_preparation_min) "
-            "VALUES (?, ?, ?, ?, 'a_valider', ?, ?, ?, ?, ?, 1, ?)",
+            "VALUES (?, ?, ?, ?, 'a_valider', ?, ?, ?, ?, ?, TRUE, ?)",
             (devis_id, devis_id, chantier_id, (devis.get("client") or {}).get("nom"),
              aujourd_hui().isoformat(), taux.pop() if len(taux) == 1 else None,
              valeur_sql(totaux.get("total_ht")), valeur_sql(totaux.get("total_tva")),

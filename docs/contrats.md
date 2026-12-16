@@ -130,7 +130,7 @@ Reprise du suivi des devis (`SUIVI DEVIS 2026 v3 FINAL (2).xlsx`, onglet `suivi 
 | type_ligne | TEXT | `produit` ou `pose` |
 | produit_ref | TEXT | nullable ; = `Produit.ref` du graphe ; nul pour la pose ou une désignation non reconnue |
 | designation | TEXT | |
-| quantite | NUMERIC(10,2) | |
+| quantite | NUMERIC(10,3) | 3 décimales pour les heures de pose (5,625 h) |
 | unite | TEXT | `u` (toutes les données sont à l'unité) ; `h` pour une ligne de pose |
 | prix_unitaire_ht | NUMERIC(10,2) | |
 | remise_pct | NUMERIC(5,2) | 0 par défaut ; usage selon la décision du §5 |
@@ -548,7 +548,7 @@ Documentées dans `.env.example`, jamais commitées avec des valeurs réelles.
 
 | Variable | Utilisée par |
 |---|---|
-| `DATABASE_URL` | API |
+| `DATABASE_URL` | API et `python -m src.ingest.vers_postgres` (PostgreSQL Supabase, adresse « Session pooler » ; vide = SQLite) |
 | `DB_PATH` | API (chemin de la base SQLite de P1 ; vide = `data/clean/ateliers_michel.db`) |
 | `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` | API, scripts de chargement du graphe |
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` | IA |
