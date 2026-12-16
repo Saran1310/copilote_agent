@@ -7,6 +7,8 @@
 - Pré-devis du copilote (ticket #52) : écrits dans les tables devis, lignes_devis,
   chantiers et clients de P1, plus une table `devis_ia` propre à l'API pour ce que
   le schéma SQL ne prévoit pas (règles, mentions, points à vérifier, durées).
+- Validation par Bruno (ticket #52) : quantités corrigées, lignes et totaux
+  recalculés comme le fait l'agent de P3, puis statut envoye ou refuse.
 
 Chaque fonction rend un dict au format du contrat (section 4). Les montants
 sont des Decimal : les schémas les sérialisent en chaînes ("7920.00").
@@ -20,7 +22,7 @@ import math
 import re
 import sqlite3
 from datetime import date, datetime, timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -454,3 +456,130 @@ def enregistrer_pre_devis(devis: dict, notes: str) -> str:
              duree_ms),
         )
     return devis_id
+
+
+# ---------------------------------------------------------------------------
+# POST /api/devis/{id}/validation : Bruno valide, corrige ou rejette (ticket #52)
+# ---------------------------------------------------------------------------
+
+CENTIME = Decimal("0.01")
+PRECISION_HEURES = Decimal("0.001")
+
+
+def arrondi(valeur: Decimal) -> Decimal:
+    """Au centime, comme l'agent de P3 (ROUND_HALF_UP : 0,005 -> 0,01)."""
+    return valeur.quantize(CENTIME, ROUND_HALF_UP)
+
+
+def total_ligne(quantite: Decimal | None, prix: Decimal | None, remise_pct: Decimal | None) -> Decimal | None:
+    if quantite is None or prix is None:
+        return None
+    return arrondi(quantite * prix * (1 - (remise_pct or Decimal(0)) / 100))
+
+
+def calculer_totaux(lignes: list[dict]) -> dict:
+    """Même calcul que l'agent : la TVA est arrondie une fois par taux, sur le HT de ce taux.
+    Un montant ou un taux inconnu rend le total concerné inconnu (None) plutôt que faux."""
+    if any(l["total_ht"] is None for l in lignes):
+        return {"total_ht": None, "total_tva": None, "total_ttc": None}
+    total_ht = arrondi(sum((l["total_ht"] for l in lignes), Decimal(0)))
+    if any(l["taux_tva"] is None for l in lignes):
+        return {"total_ht": total_ht, "total_tva": None, "total_ttc": None}
+    par_taux: dict[Decimal, Decimal] = {}
+    for l in lignes:
+        par_taux[l["taux_tva"]] = par_taux.get(l["taux_tva"], Decimal(0)) + l["total_ht"]
+    total_tva = sum((arrondi(base * taux / 100) for taux, base in par_taux.items()), Decimal(0))
+    return {"total_ht": total_ht, "total_tva": total_tva, "total_ttc": total_ht + total_tva}
+
+
+def ligne_visee(lignes: list[dict], correction: dict, devis_id: str) -> int:
+    """Position dans `lignes` de la ligne que Bruno corrige (par id, sinon par produit_ref)."""
+    if correction.get("id") is not None:
+        trouvees = [i for i, l in enumerate(lignes) if l["id"] == correction["id"]]
+        quoi = f"La ligne {correction['id']}"
+    else:
+        trouvees = [i for i, l in enumerate(lignes)
+                    if l["type_ligne"] == "produit" and l["produit_ref"] == correction["produit_ref"]]
+        quoi = f"Le produit {correction['produit_ref']}"
+        if len(trouvees) > 1:
+            raise ErreurAPI(422, "ENTREE_INVALIDE",
+                            f"{quoi} figure sur plusieurs lignes du devis {devis_id} : "
+                            "désigner la ligne par son id.")
+    if not trouvees:
+        raise ErreurAPI(422, "ENTREE_INVALIDE", f"{quoi} n'est pas dans le devis {devis_id}.")
+    return trouvees[0]
+
+
+def appliquer_corrections(lignes: list[dict], corrections: list[dict], devis_id: str) -> None:
+    """Change les quantités, ajuste la pose et recalcule les lignes touchées.
+
+    L'agent place la ligne de pose juste après la ligne de son produit, avec un
+    nombre d'heures proportionnel à la quantité : 2 fenêtres au lieu d'1, c'est
+    deux fois plus d'heures. Si Bruno corrige aussi la pose, sa valeur l'emporte."""
+    positions = [(ligne_visee(lignes, c, devis_id), Decimal(c["quantite"])) for c in corrections]
+    corrigees_a_la_main = {i for i, _ in positions}
+    touchees = set()
+    for i, quantite in positions:
+        ligne = lignes[i]
+        ancienne = ligne["quantite"]
+        ligne["quantite"] = quantite
+        touchees.add(i)
+        pose = i + 1
+        if (ligne["type_ligne"] == "produit" and pose < len(lignes)
+                and lignes[pose]["type_ligne"] == "pose" and pose not in corrigees_a_la_main
+                and ancienne and lignes[pose]["quantite"] is not None):
+            heures = lignes[pose]["quantite"] * quantite / ancienne
+            lignes[pose]["quantite"] = heures.quantize(PRECISION_HEURES, ROUND_HALF_UP).normalize()
+            touchees.add(pose)
+    for i in touchees:
+        l = lignes[i]
+        l["total_ht"] = total_ligne(l["quantite"], l["prix_unitaire_ht"], l["remise_pct"])
+
+
+def maintenant_paris() -> str:
+    return datetime.now(ZoneInfo("Europe/Paris")).isoformat(timespec="seconds")
+
+
+def valider_devis(devis_id: str, decision: str, corrections: list[dict], valide_par: str,
+                  duree_validation_ms: int | None = None) -> None:
+    """Enregistre la décision de Bruno. `decision` : "valide" ou "rejete".
+
+    Validé : quantités corrigées, lignes et totaux recalculés, statut envoye.
+    Rejeté : le devis reste tel quel (corrections ignorées), statut refuse.
+    Seul un devis `a_valider` peut l'être : sinon 409."""
+    with connexion_ecriture() as con:  # une seule transaction : tout ou rien
+        d = con.execute("SELECT statut FROM devis WHERE id = ?", (devis_id,)).fetchone()
+        if d is None:
+            raise ErreurAPI(404, "DEVIS_INTROUVABLE", f"Le devis {devis_id} n'existe pas.")
+        if d["statut"] != "a_valider":
+            raise ErreurAPI(409, "DEVIS_DEJA_TRAITE",
+                            f"Le devis {devis_id} est au statut « {d['statut']} » : "
+                            "seul un devis à valider peut être validé ou rejeté.")
+
+        champs = {"valide_par": valide_par}
+        if decision == "valide":
+            champs |= {"statut": "envoye", "date_envoi": aujourd_hui().isoformat()}
+            if corrections:
+                lignes = [
+                    {"id": l["id"], "type_ligne": l["type_ligne"], "produit_ref": l["produit_ref"],
+                     "quantite": decimal_ou_none(l["quantite"]),
+                     "prix_unitaire_ht": decimal_ou_none(l["prix_unitaire_ht"]),
+                     "remise_pct": decimal_ou_none(l["remise_pct"]),
+                     "taux_tva": decimal_ou_none(l["taux_tva"]), "total_ht": decimal_ou_none(l["total_ht"])}
+                    for l in con.execute("SELECT * FROM lignes_devis WHERE devis_id = ? ORDER BY id", (devis_id,))
+                ]
+                appliquer_corrections(lignes, corrections, devis_id)
+                for l in lignes:
+                    con.execute("UPDATE lignes_devis SET quantite = ?, total_ht = ? WHERE id = ?",
+                                (valeur_sql(l["quantite"]), valeur_sql(l["total_ht"]), l["id"]))
+                champs |= {c: valeur_sql(v) for c, v in calculer_totaux(lignes).items()}
+        else:
+            champs["statut"] = "refuse"
+
+        colonnes = ", ".join(f"{c} = ?" for c in champs)
+        maj = con.execute(f"UPDATE devis SET {colonnes} WHERE id = ? AND statut = 'a_valider'",
+                          (*champs.values(), devis_id))
+        if maj.rowcount != 1:  # validé entre-temps par une autre requête
+            raise ErreurAPI(409, "DEVIS_DEJA_TRAITE", f"Le devis {devis_id} vient d'être traité.")
+        con.execute("UPDATE devis_ia SET duree_validation_ms = ?, date_validation = ? WHERE devis_id = ?",
+                    (duree_validation_ms, maintenant_paris(), devis_id))

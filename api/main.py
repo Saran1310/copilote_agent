@@ -11,7 +11,6 @@ from fastapi import APIRouter, FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from api import appels_ia, config, donnees, erreurs, fictif, graphe
-from api.erreurs import ErreurAPI
 from api.schemas import (
     Alerte, Brief, DevisDetail, DevisResume, Erreur, PreDevisEntree, QuestionEntree,
     Reponse, Sante, StatutDevis, TableauDeBord, ValidationEntree,
@@ -19,8 +18,9 @@ from api.schemas import (
 
 app = FastAPI(
     title="Copilote des Ateliers Michel",
-    description="API du copilote de Bruno. Tableau de bord, devis et alertes lisent les vraies "
-                "données ; pré-devis, validation, questions et brief restent fictifs (ticket #52).",
+    description="API du copilote de Bruno. Tableau de bord, devis, alertes, pré-devis et "
+                "validation passent par la base ; pré-devis et questions appellent l'IA de P3 "
+                "(exemple du contrat tant qu'elle n'est pas fusionnée) ; le brief reste fictif.",
     version="0.2.0",
 )
 app.add_middleware(
@@ -68,14 +68,15 @@ def pre_devis(entree: PreDevisEntree):
     return appels_ia.pre_devis(entree.notes, entree.client_id, entree.chantier_id)
 
 
-@router.post("/devis/{devis_id}/validation", response_model=DevisDetail, responses=ERREURS,
-             tags=["1 · pré-devis"])
+@router.post("/devis/{devis_id}/validation", response_model=DevisDetail,
+             responses={**ERREURS, 409: {"model": Erreur}}, tags=["1 · pré-devis"])
 def valider_devis(devis_id: str, entree: ValidationEntree):
-    if devis_id != fictif.PRE_DEVIS["id"]:
-        raise ErreurAPI(404, "DEVIS_INTROUVABLE", f"Le devis {devis_id} n'existe pas.")
-    devis = fictif.copie(fictif.PRE_DEVIS)
-    devis["statut"] = "envoye" if entree.decision.value == "valide" else "refuse"
-    return devis
+    donnees.valider_devis(
+        devis_id, entree.decision.value,
+        [l.model_dump() for l in entree.lignes],
+        entree.valide_par, entree.duree_validation_ms,
+    )
+    return donnees.detail_devis(devis_id)
 
 
 @router.post("/questions", response_model=Reponse, responses=ERREURS_IA,

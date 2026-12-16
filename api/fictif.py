@@ -1,8 +1,7 @@
 """Réponses fictives, recopiées des exemples du contrat (section 4).
 
-Il ne reste que les routes qui passent par l'IA (pré-devis, validation,
-questions, brief) : elles seront remplacées au ticket #52. Tableau de bord,
-devis et alertes lisent les vraies données (api/donnees.py).
+Servent tant que l'IA de P3 n'est pas fusionnée (pré-devis, questions),
+et pour le brief (bonus #54). Le reste lit les vraies données (api/donnees.py).
 """
 
 import copy
