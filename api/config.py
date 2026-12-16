@@ -10,6 +10,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
+# Chemin de la base SQLite de P1 ; vide = data/clean/ateliers_michel.db
+DB_PATH = os.getenv("DB_PATH", "")
 NEO4J_URI = os.getenv("NEO4J_URI", "")
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "")
 

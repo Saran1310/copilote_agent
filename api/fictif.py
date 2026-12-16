@@ -1,23 +1,11 @@
 """Réponses fictives, recopiées des exemples du contrat (section 4).
 
-Elles permettent au front de se brancher avant que la base, le graphe et le LLM
-soient prêts. Chaque fonction sera remplacée par la vraie, sans changer le
-format de sortie.
+Il ne reste que les routes qui passent par l'IA (pré-devis, validation,
+questions, brief) : elles seront remplacées au ticket #52. Tableau de bord,
+devis et alertes lisent les vraies données (api/donnees.py).
 """
 
 import copy
-
-TABLEAU_DE_BORD = {
-    "periode": "2026",
-    "nb_devis": 98,
-    "par_statut": {"brouillon": 6, "a_valider": 0, "envoye": 30, "signe": 30, "refuse": 7, "inconnu": 25},
-    "taux_signature": "0.81",
-    "ca_signe_ht": "214350.00",
-    "ca_prevu_ht": "236400.00",
-    "derniers_devis": [
-        {"id": "D2026-001", "client": "Mme Pasquier", "statut": "signe", "total_ht": "7920.00", "date_envoi": "2026-11-28"},
-    ],
-}
 
 PRE_DEVIS = {
     "id": "D2026-096",
@@ -81,48 +69,12 @@ REPONSE_QUESTION = {
     "trouve": True,
 }
 
-ALERTES = [
-    {
-        "id": "ALR-ACC-KLINE",
-        "type": "accord_expire",
-        "niveau": "attention",
-        "message": "L'accord ACC-KLINE avec K-Line expire le 31/12/2026.",
-        "cible": {"type": "accord", "id": "ACC-KLINE"},
-        "date_echeance": "2026-12-31",
-    },
-    {
-        "id": "ALR-HA-BOIS-FEN-MELEZE-13",
-        "type": "hors_accord",
-        "niveau": "attention",
-        "message": ("Le produit BOIS-FEN-MELEZE-13 vient de Millet Portes & Fenêtres, "
-                    "dont l'accord a expiré le 30/06/2026."),
-        "cible": {"type": "accord", "id": "ACC-MILLETPORTESFENETRES"},
-        "date_echeance": "2026-06-30",
-    },
-    {
-        "id": "ALR-D2026-018",
-        "type": "devis_sans_reponse",
-        "niveau": "info",
-        "message": "Devis D2026-018 envoyé il y a 21 jours sans réponse.",
-        "cible": {"type": "devis", "id": "D2026-018"},
-        "date_echeance": None,
-    },
-]
-
 BRIEF = {
     "date": "2026-12-18",
     "texte": "Bonjour Bruno. 4 accords expirent le 31/12, 3 devis à valider…",
     "alertes": [],
     "devis_a_valider": [],
 }
-
-# Liste des devis : le contrat ne fixe pas son format, on reprend celui de
-# `derniers_devis` du tableau de bord.
-DEVIS = [
-    {"id": "D2026-001", "client": "Mme Pasquier", "statut": "signe", "total_ht": "7920.00", "date_envoi": "2026-11-28"},
-    {"id": "D2026-018", "client": "M. Rousseau", "statut": "envoye", "total_ht": "3240.00", "date_envoi": "2026-11-24"},
-    {"id": "D2026-096", "client": "M. et Mme Gaudin", "statut": "a_valider", "total_ht": "572.50", "date_envoi": None},
-]
 
 
 def copie(objet):
