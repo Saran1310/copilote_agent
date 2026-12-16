@@ -11,6 +11,7 @@ from .normalize import cle_texte, texte_brut
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data" / "raw"
+MANUAL_DIR = ROOT / "data" / "manual"   # saisies à la main (factures), lues seulement
 CLEAN_DIR = ROOT / "data" / "clean"
 SCHEMA_PATH = ROOT / "db" / "schema.sql"
 DB_NAME = "ateliers_michel.db"
@@ -20,6 +21,11 @@ FICHIERS = {
     "planning": "planning poses 2026.xlsx",
     "compta": "export_compta_2026_cabinet.csv",
     "referentiel": "2-Referentiels-Ateliers-Michel.xlsx",
+}
+
+FICHIERS_MANUELS = {
+    "factures": "factures_saisies.csv",
+    "lignes_facture": "lignes_facture_saisies.csv",
 }
 
 DOSSIERS = {

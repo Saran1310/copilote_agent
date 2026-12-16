@@ -3,11 +3,12 @@
 Usage (depuis la racine du dépôt) : python -m src.ingest.run_all
 
 Étapes :
-  1. lecture et normalisation de chaque source (référentiel, devis, vieux devis PDF, poses, compta) ;
+  1. lecture et normalisation de chaque source (référentiel, devis, vieux devis PDF, poses, compta,
+     factures saisies à la main dans data/manual) ;
   2. construction des clients (CLI-001…), chantiers (CHA-001…) et de produits_alias ;
   3. écriture de la base (db/schema.sql), d'un CSV par table, des CSV du graphe
      (data/clean/graphe/), des lignes lues dans les PDF (data/clean/devis_pdf/) et de rapport_qualite.md ;
-  4. vérification que les fichiers de data/raw n'ont pas changé.
+  4. vérification que les fichiers de data/raw et data/manual n'ont pas changé.
 """
 
 from __future__ import annotations
@@ -17,9 +18,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import compta, devis, devis_pdf, graphe, poses, rapport, referentiel
-from .common import CLEAN_DIR, DB_NAME, FICHIERS, RAW_DIR, SCHEMA_PATH, JournalAnomalies, empreinte, \
-    trouver_dossier, trouver_fichier
+from . import compta, devis, devis_pdf, factures, graphe, poses, rapport, referentiel
+from .common import CLEAN_DIR, DB_NAME, FICHIERS, FICHIERS_MANUELS, MANUAL_DIR, RAW_DIR, SCHEMA_PATH, \
+    JournalAnomalies, empreinte, trouver_dossier, trouver_fichier
 from .normalize import choisir_forme_canonique, cle_texte, est_vide, identifiant, normaliser_espaces, type_client
 
 # Ordre d'insertion compatible avec les clés étrangères.
@@ -162,14 +163,16 @@ def exporter_csv(chemin_db: Path, dossier: Path) -> None:
 # Pipeline
 # ---------------------------------------------------------------------------
 
-def executer(raw_dir: Path = RAW_DIR, clean_dir: Path = CLEAN_DIR) -> Path:
-    raw_dir, clean_dir = Path(raw_dir).resolve(), Path(clean_dir).resolve()
-    if clean_dir == raw_dir or raw_dir in clean_dir.parents:
-        raise ValueError(f"{clean_dir} est dans data/raw : écriture interdite")
+def executer(raw_dir: Path = RAW_DIR, clean_dir: Path = CLEAN_DIR, manual_dir: Path = MANUAL_DIR) -> Path:
+    raw_dir, clean_dir, manual_dir = Path(raw_dir).resolve(), Path(clean_dir).resolve(), Path(manual_dir).resolve()
+    for lecture_seule in (raw_dir, manual_dir):
+        if clean_dir == lecture_seule or lecture_seule in clean_dir.parents:
+            raise ValueError(f"{clean_dir} est dans {lecture_seule} : écriture interdite")
 
     chemins = {cle: trouver_fichier(cle, raw_dir) for cle in FICHIERS}
     pdfs = sorted(trouver_dossier("devis_pdf", raw_dir).glob("*.pdf"), key=lambda p: p.name)
-    sources = [*chemins.values(), *pdfs]
+    manuels = {cle: manual_dir / nom for cle, nom in FICHIERS_MANUELS.items()}
+    sources = [*chemins.values(), *pdfs, *manuels.values()]
     empreintes_avant = {p: empreinte(p) for p in sources}
 
     journal = JournalAnomalies()
@@ -187,13 +190,17 @@ def executer(raw_dir: Path = RAW_DIR, clean_dir: Path = CLEAN_DIR) -> Path:
                                   zip(table_devis["client_cle"], table_devis["ville_cle"])]
     table_poses["client_id"] = table_poses["client_cle"].map(ids_clients)
     extraites_pdf = devis_pdf.extraire(pdfs, table_devis, ref["produits"], journal)
+    table_factures, table_lignes_facture = factures.extraire(
+        manuels["factures"], manuels["lignes_facture"], set(ecritures["piece_ref"]), journal)
 
-    # Écritures des produits de Bruno rencontrées dans le suivi, le planning et les PDF.
+    # Écritures des produits de Bruno rencontrées dans le suivi, le planning, les PDF et les factures
+    # (dans l'ordre de priorité des sources).
     ecritures_produits = [(o, "suivi", l, chemins["devis"].name)
                           for l, objets in zip(table_devis["ligne_source"], table_devis["objets"]) for o in objets]
     ecritures_produits += [(o, "suivi", l, chemins["planning"].name)
                            for l, o in zip(table_poses["ligne_source"], table_poses["ouvrage"])]
     ecritures_produits += devis_pdf.ecritures_produits(extraites_pdf)
+    ecritures_produits += factures.ecritures_produits(table_lignes_facture, manuels["lignes_facture"].name)
     produits_alias = graphe.construire_produits_alias(ref["produits"], ecritures_produits, journal)
 
     tables = {
@@ -203,6 +210,8 @@ def executer(raw_dir: Path = RAW_DIR, clean_dir: Path = CLEAN_DIR) -> Path:
         "lignes_devis": devis_pdf.lignes_devis(extraites_pdf),   # SERIAL : id attribué par la base
         "produits_alias": produits_alias,
         "poses": table_poses.drop(columns=["id"]),            # SERIAL : même numérotation, dans l'ordre
+        "factures": table_factures,
+        "lignes_facture": table_lignes_facture,                # SERIAL : id attribué par la base
         "ecritures_compta": ecritures.drop(columns=["id"]),
         "anomalies": journal.dataframe(),
     }
@@ -215,11 +224,19 @@ def executer(raw_dir: Path = RAW_DIR, clean_dir: Path = CLEAN_DIR) -> Path:
     devis_pdf.ecrire(extraites_pdf, clean_dir / "devis_pdf")
 
     if {p: empreinte(p) for p in sources} != empreintes_avant:
-        raise RuntimeError("un fichier de data/raw a été modifié pendant l'exécution")
-    fichiers = {p.relative_to(raw_dir).as_posix(): empreintes_avant[p] for p in sources}
+        raise RuntimeError("un fichier source (data/raw, data/manual) a été modifié pendant l'exécution")
+    fichiers = {_chemin_affiche(p, raw_dir, manual_dir): empreintes_avant[p] for p in sources}
     rapport.ecrire(chemin_db, clean_dir / "rapport_qualite.md", fichiers, journal.conversions(),
                    {nom: len(t) for nom, t in tables_graphe.items()})
     return chemin_db
+
+
+def _chemin_affiche(chemin: Path, raw_dir: Path, manual_dir: Path) -> str:
+    """'raw/…' ou 'manual/…' pour le rapport."""
+    for nom, dossier in (("raw", raw_dir), ("manual", manual_dir)):
+        if dossier in chemin.parents:
+            return f"{nom}/{chemin.relative_to(dossier).as_posix()}"
+    return chemin.name
 
 
 def main() -> None:

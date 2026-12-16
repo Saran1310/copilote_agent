@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 from .common import JournalAnomalies
-from .normalize import cle_texte, est_vide, sans_accents
+from .normalize import cle_reference, est_vide, sans_accents
 
 COLONNES = {
     "produits": ["ref", "nom", "categorie", "dimensions_standard", "prix_achat_ht", "coef_marge", "prix_vente_ht",
@@ -129,8 +129,9 @@ def construire_produits_alias(produits: pd.DataFrame, ecritures: list[tuple[str,
 
     Les écritures de l'onglet « tarifs perso » (réf et désignation) portent les prix.
     ecritures : (alias, source, ligne_source, fichier) rencontrés ailleurs (suivi, PDF…) ;
-    une écriture est rattachée si elle égale, à la casse et aux accents près, une réf ou
-    une désignation de Bruno. Sinon elle est signalée, jamais devinée.
+    une écriture est rattachée si elle égale une réf ou une désignation de Bruno, à la casse,
+    aux accents, aux espaces et à la ponctuation près (« FEN PVC 2V » = « FEN-PVC-2V »).
+    Sinon elle est signalée, jamais devinée.
     """
     bruno = produits[produits["catalogue"] == "bruno"]
     lignes: dict[str, dict] = {}
@@ -140,12 +141,12 @@ def construire_produits_alias(produits: pd.DataFrame, ecritures: list[tuple[str,
             lignes[alias] = {"alias": alias, "source": "tarifs_perso", "produit_ref": p["ref"],
                              "prix_achat_ht": p["prix_achat_ht"], "prix_vente_ht": p["prix_vente_ht"],
                              "prix_vente_ht_source": p.get("prix_vente_ht_source")}
-            par_cle[cle_texte(alias)] = p["ref"]
+            par_cle[cle_reference(alias)] = p["ref"]
 
     for alias, source, ligne, fichier in ecritures:
         if est_vide(alias) or alias in lignes:
             continue
-        ref = par_cle.get(cle_texte(alias))
+        ref = par_cle.get(cle_reference(alias))
         if ref is None:
             journal.ajouter(fichier, "écriture de produit non rattachée à une réf de Bruno", "a_verifier",
                             ligne=ligne, table="produits_alias", champ="alias", brute=alias)

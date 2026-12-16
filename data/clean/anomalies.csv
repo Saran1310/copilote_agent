@@ -267,3 +267,12 @@ id,fichier_source,ligne_source,table_cible,id_cible,champ,valeur_brute,probleme,
 266,devis_Tilleuls_2.pdf,,lignes_devis,DV31,devis_id,DV31 / M. Rouxel / Avrillé,"numéro du PDF au format inconnu, aucun rattachement au suivi",a_verifier
 267,devis_Tilleuls_2.pdf,5,lignes_devis,DV31,total_ht,-,ligne sans montant (pose peut-être incluse),a_verifier
 268,devis_Tilleuls_2.pdf,,lignes_devis,DV31,client,M. Rouxel,nom du fichier différent du client du PDF : Tilleuls,a_verifier
+269,factures_saisies.csv,2,factures,FA4288,id,FA4288,facture absente de l'export compta,a_verifier
+270,factures_saisies.csv,3,factures,F-1123,id,F-1123,facture absente de l'export compta,a_verifier
+271,factures_saisies.csv,4,factures,F-9694,id,F-9694,facture absente de l'export compta,a_verifier
+272,factures_saisies.csv,5,factures,FA5369,id,FA5369,facture absente de l'export compta,a_verifier
+273,factures_saisies.csv,5,factures,FA5369,mention_manuscrite,voir avoir,mention manuscrite « voir avoir » : avoir à rapprocher,a_verifier
+274,factures_saisies.csv,6,factures,2026/5758,id,2026/5758,facture absente de l'export compta,a_verifier
+275,factures_saisies.csv,6,factures,2026/5758,mention_manuscrite,payé chq 12/03,paiement noté avant la date de la facture : facture du 01/09,a_verifier
+276,factures_saisies.csv,7,factures,FA9615,id,FA9615,facture absente de l'export compta,a_verifier
+277,factures_saisies.csv,7,factures,FA9615,mention_manuscrite,voir avoir,mention manuscrite « voir avoir » : avoir à rapprocher,a_verifier

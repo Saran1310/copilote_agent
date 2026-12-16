@@ -28,8 +28,8 @@ import pymupdf
 
 from .common import JournalAnomalies
 from .graphe import texte_csv
-from .normalize import TAUX_TVA_VALIDES, cle_texte, normaliser_espaces, normaliser_numero, parse_montant, \
-    parse_pourcentage
+from .normalize import TAUX_TVA_VALIDES, cle_reference, cle_texte, normaliser_espaces, normaliser_numero, \
+    parse_montant, parse_pourcentage
 
 TABLE = "lignes_devis"
 BANDEAU = "donnees fictives"
@@ -149,7 +149,7 @@ def construire(pdf: dict, fichier: str, devis_id: str | None, refs: dict[str, st
         pose = est_pose(designation)
         total = parse_montant(brute["montant"])
         quantite = parse_montant(quantite_source)
-        ref = None if pose else refs.get(cle_texte(designation))
+        ref = None if pose else refs.get(cle_reference(designation))
         prix_unitaire = round(total / quantite, 2) if total is not None and quantite else None
 
         def signaler(probleme, champ, valeur):
@@ -228,7 +228,7 @@ def extraire(chemins: list[Path], devis: pd.DataFrame, produits: pd.DataFrame,
     suivi = dict(zip(devis["id"], devis["client_source"]))
     totaux_suivi = dict(zip(devis["id"], devis["total_ht"]))
     bruno = produits[produits["catalogue"] == "bruno"]
-    refs = {cle_texte(a): r for r, n in zip(bruno["ref"], bruno["nom"]) for a in (r, n)}
+    refs = {cle_reference(a): r for r, n in zip(bruno["ref"], bruno["nom"]) for a in (r, n)}
     prix_bruno = dict(zip(bruno["ref"], bruno["prix_vente_ht"]))
 
     toutes = []
