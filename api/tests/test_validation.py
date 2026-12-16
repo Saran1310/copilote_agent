@@ -188,3 +188,35 @@ def test_quantite_nulle_refusee(monkeypatch):
     devis = creer_pre_devis(monkeypatch)
     r = valider(devis["id"], lignes=[{"id": ligne(devis, "produit")["id"], "quantite": "0"}])
     assert r.status_code == 422
+
+
+def baie_gaudin():
+    """Baie KL-BAIE-ALU-02 avec dépose totale : 4,5 h × 1,25 = 5,625 h de pose à 55 €."""
+    devis = fictif.copie(fictif.PRE_DEVIS)
+    produit, pose = devis["lignes"]
+    del produit["id"], pose["id"]
+    produit.update(produit_ref="KL-BAIE-ALU-02", prix_unitaire_ht="1470.00", total_ht="1470.00", accord_id=None)
+    pose.update(quantite="5.625", total_ht="309.38")
+    devis["totaux"] = {"total_ht": "1779.38", "total_tva": "97.87", "total_ttc": "1877.25"}
+    return devis
+
+
+def test_heures_de_pose_a_trois_decimales_conservees(monkeypatch):
+    """Cas Gaudin relevé par Saran : baie avec dépose totale, 4,5 h × 1,25 = 5,625 h.
+    L'API garde les 3 décimales : 309,38 € à l'enregistrement comme à la validation (pas 309,65 €)."""
+    devis = baie_gaudin()
+    cree = creer_pre_devis(monkeypatch, devis)
+    assert (ligne(cree, "pose")["quantite"], ligne(cree, "pose")["total_ht"]) == ("5.625", "309.38")
+
+    valide = valider(cree["id"], lignes=[{"id": ligne(cree, "pose")["id"], "quantite": "5.625"}]).json()
+    assert ligne(valide, "pose")["total_ht"] == "309.38"
+    assert valide["totaux"] == devis["totaux"]
+
+
+def test_heures_de_pose_a_trois_decimales_suivent_le_produit(monkeypatch):
+    devis = baie_gaudin()
+    cree = creer_pre_devis(monkeypatch, devis)
+    valide = valider(cree["id"], lignes=[{"id": ligne(cree, "produit")["id"], "quantite": "2"}]).json()
+    assert (ligne(valide, "pose")["quantite"], ligne(valide, "pose")["total_ht"]) == ("11.25", "618.75")
+    # 2940,00 + 618,75 = 3558,75 ; TVA 5,5 % = 195,73125 -> 195,73
+    assert valide["totaux"] == {"total_ht": "3558.75", "total_tva": "195.73", "total_ttc": "3754.48"}
