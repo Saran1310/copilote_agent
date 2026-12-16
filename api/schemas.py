@@ -9,7 +9,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class StatutDevis(str, Enum):
@@ -76,6 +76,7 @@ class ChantierRef(BaseModel):
 
 
 class LigneDevis(BaseModel):
+    id: Optional[int] = Field(None, description="Identifiant de la ligne, à renvoyer dans les corrections de validation")
     type_ligne: str = Field(description="`produit` ou `pose`")
     produit_ref: Optional[str] = None
     designation: str
@@ -127,14 +128,25 @@ class Decision(str, Enum):
 
 
 class LigneCorrigee(BaseModel):
-    produit_ref: str
+    """Une ligne corrigée par Bruno. `id` désigne la ligne sans ambiguïté ;
+    `produit_ref` seul reste accepté (deux lignes du même produit ne se distinguent alors pas)."""
+    id: Optional[int] = None
+    produit_ref: Optional[str] = None
     quantite: Decimal = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _id_ou_produit_ref(self):
+        if self.id is None and not self.produit_ref:
+            raise ValueError("indiquer l'id de la ligne (ou à défaut son produit_ref)")
+        return self
 
 
 class ValidationEntree(BaseModel):
     decision: Decision
     lignes: list[LigneCorrigee] = Field(default_factory=list)
     valide_par: str = Field(min_length=1)
+    duree_validation_ms: Optional[int] = Field(
+        None, ge=0, description="Temps de relecture de Bruno, mesuré par le front (preuve du gain)")
 
 
 # --- Questions au référentiel -----------------------------------------------------
@@ -192,6 +204,7 @@ class Alerte(BaseModel):
     message: str
     cible: Cible
     date_echeance: Optional[date] = None
+    date_envoi: Optional[date] = Field(None, description="Pour `devis_sans_reponse` : date d'envoi du devis")
 
 
 class Brief(BaseModel):

@@ -10,7 +10,7 @@ from typing import Optional
 from fastapi import APIRouter, FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from api import config, donnees, erreurs, fictif, graphe
+from api import appels_ia, config, donnees, erreurs, fictif, graphe
 from api.erreurs import ErreurAPI
 from api.schemas import (
     Alerte, Brief, DevisDetail, DevisResume, Erreur, PreDevisEntree, QuestionEntree,
@@ -33,13 +33,14 @@ erreurs.installer(app)
 
 router = APIRouter(prefix="/api")
 ERREURS = {404: {"model": Erreur}, 422: {"model": Erreur}, 503: {"model": Erreur}}
+ERREURS_IA = {**ERREURS, 502: {"model": Erreur}, 504: {"model": Erreur}}
 
 
 @router.get("/sante", response_model=Sante, tags=["déploiement"])
 def sante():
     return {"statut": "ok", "mode": "partiel",
             "base": "ok" if donnees.base_disponible() else "indisponible",
-            "graphe": graphe.etat(), "llm": "non_branche"}
+            "graphe": graphe.etat(), "llm": appels_ia.etat()}
 
 
 @router.get("/tableau-de-bord", response_model=TableauDeBord, responses=ERREURS,
@@ -61,10 +62,10 @@ def detail_devis(devis_id: str):
     return donnees.detail_devis(devis_id)
 
 
-@router.post("/pre-devis", response_model=DevisDetail, status_code=201, responses=ERREURS,
+@router.post("/pre-devis", response_model=DevisDetail, status_code=201, responses=ERREURS_IA,
              tags=["1 · pré-devis"])
 def pre_devis(entree: PreDevisEntree):
-    return fictif.copie(fictif.PRE_DEVIS)
+    return appels_ia.pre_devis(entree.notes, entree.client_id, entree.chantier_id)
 
 
 @router.post("/devis/{devis_id}/validation", response_model=DevisDetail, responses=ERREURS,
@@ -77,10 +78,10 @@ def valider_devis(devis_id: str, entree: ValidationEntree):
     return devis
 
 
-@router.post("/questions", response_model=Reponse, responses=ERREURS,
+@router.post("/questions", response_model=Reponse, responses=ERREURS_IA,
              tags=["2 · question au référentiel"])
 def poser_question(entree: QuestionEntree):
-    return fictif.copie(fictif.REPONSE_QUESTION)
+    return appels_ia.repondre(entree.question)
 
 
 @router.get("/alertes", response_model=list[Alerte], responses=ERREURS, tags=["4 · alertes"])

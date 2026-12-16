@@ -4,6 +4,9 @@
   (`python -m src.ingest.run_all` -> data/clean/ateliers_michel.db).
 - Accords, fournisseurs, produits : CSV du graphe préparés par P1
   (data/clean/graphe/), en attendant que le graphe de P2 soit fusionné.
+- Pré-devis du copilote (ticket #52) : écrits dans les tables devis, lignes_devis,
+  chantiers et clients de P1, plus une table `devis_ia` propre à l'API pour ce que
+  le schéma SQL ne prévoit pas (règles, mentions, points à vérifier, durées).
 
 Chaque fonction rend un dict au format du contrat (section 4). Les montants
 sont des Decimal : les schémas les sérialisent en chaînes ("7920.00").
@@ -12,6 +15,9 @@ sont des Decimal : les schémas les sérialisent en chaînes ("7920.00").
 from __future__ import annotations
 
 import csv
+import json
+import math
+import re
 import sqlite3
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -56,6 +62,33 @@ def connexion() -> sqlite3.Connection:
     con = sqlite3.connect(f"file:{chemin.as_posix()}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     return con
+
+
+def connexion_ecriture() -> sqlite3.Connection:
+    """Connexion en écriture (pré-devis, validation) ; crée la table devis_ia si besoin."""
+    chemin = chemin_base()
+    if not chemin.exists():
+        raise ErreurAPI(503, "BASE_INDISPONIBLE",
+                        "La base n'est pas générée : lancer `python -m src.ingest.run_all`.")
+    con = sqlite3.connect(chemin)
+    con.row_factory = sqlite3.Row
+    con.execute(TABLE_DEVIS_IA)
+    return con
+
+
+# Ce que le schéma de P1 ne prévoit pas pour un devis produit par le copilote.
+TABLE_DEVIS_IA = """
+    CREATE TABLE IF NOT EXISTS devis_ia (
+        devis_id              TEXT PRIMARY KEY REFERENCES devis (id),
+        notes                 TEXT,     -- notes de chantier envoyées par Bruno
+        regles_appliquees     TEXT,     -- JSON
+        mentions_obligatoires TEXT,     -- JSON
+        points_a_verifier     TEXT,     -- JSON
+        duree_ms              INTEGER,  -- temps de préparation par le copilote
+        duree_validation_ms   INTEGER,  -- temps de relecture de Bruno
+        date_validation       TEXT
+    )
+"""
 
 
 def base_disponible() -> bool:
@@ -171,6 +204,10 @@ def detail_devis(devis_id: str) -> dict:
             "WHERE table_cible = 'devis' AND id_cible = ? AND action = 'a_verifier' ORDER BY id",
             (devis_id,),
         ).fetchall()
+        ia = contenu_ia(con, devis_id)
+
+    if ia:
+        return devis_du_copilote(d, ch, lignes, ia)
 
     points = []
     if not lignes:
@@ -179,6 +216,19 @@ def detail_devis(devis_id: str) -> dict:
         points.append("Taux de TVA absent ou illisible dans le suivi : à confirmer.")
     points += [f"{a['champ']} : {a['probleme']}" for a in anomalies]
 
+    return {
+        **entete_devis(d, ch),
+        "lignes": [format_ligne(l) for l in lignes],
+        "totaux": totaux_devis(d),
+        # Les devis du suivi ne disent pas quelles règles ont été appliquées.
+        "regles_appliquees": [],
+        "mentions_obligatoires": [],
+        "points_a_verifier": points,
+        "duree_ms": None,
+    }
+
+
+def entete_devis(d: sqlite3.Row, ch: sqlite3.Row | None) -> dict:
     return {
         "id": d["id"],
         "statut": d["statut"],
@@ -190,31 +240,50 @@ def detail_devis(devis_id: str) -> dict:
             "logement_plus_2_ans": booleen(ch["logement_plus_2_ans"]) if ch else None,
             "depose_totale": booleen(ch["depose_totale"]) if ch else None,
         },
-        "lignes": [
-            {
-                "type_ligne": l["type_ligne"],
-                "produit_ref": l["produit_ref"],
-                "designation": l["designation"],
-                "quantite": decimal_ou_none(l["quantite"]),
-                "unite": l["unite"],
-                "prix_unitaire_ht": montant(l["prix_unitaire_ht"]),
-                "remise_pct": montant(l["remise_pct"] or 0),
-                "accord_id": l["accord_id"],
-                "taux_tva": decimal_ou_none(l["taux_tva"]),
-                "total_ht": montant(l["total_ht"]),
-            }
-            for l in lignes
-        ],
-        "totaux": {
-            "total_ht": montant(d["total_ht"]),
-            "total_tva": montant(d["total_tva"]),
-            "total_ttc": montant(d["total_ttc"]),
-        },
-        # Les devis du suivi ne disent pas quelles règles ont été appliquées.
-        "regles_appliquees": [],
-        "mentions_obligatoires": [],
-        "points_a_verifier": points,
-        "duree_ms": None,
+    }
+
+
+def totaux_devis(d: sqlite3.Row) -> dict:
+    return {
+        "total_ht": montant(d["total_ht"]),
+        "total_tva": montant(d["total_tva"]),
+        "total_ttc": montant(d["total_ttc"]),
+    }
+
+
+def format_ligne(l: sqlite3.Row) -> dict:
+    return {
+        "id": l["id"],
+        "type_ligne": l["type_ligne"],
+        "produit_ref": l["produit_ref"],
+        "designation": l["designation"],
+        "quantite": decimal_ou_none(l["quantite"]),
+        "unite": l["unite"],
+        "prix_unitaire_ht": montant(l["prix_unitaire_ht"]),
+        "remise_pct": montant(l["remise_pct"] or 0),
+        "accord_id": l["accord_id"],
+        "taux_tva": decimal_ou_none(l["taux_tva"]),
+        "total_ht": montant(l["total_ht"]),
+    }
+
+
+def contenu_ia(con: sqlite3.Connection, devis_id: str) -> sqlite3.Row | None:
+    """La ligne devis_ia du devis, ou None (devis du suivi, ou table pas encore créée)."""
+    existe = con.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'devis_ia'").fetchone()
+    if not existe:
+        return None
+    return con.execute("SELECT * FROM devis_ia WHERE devis_id = ?", (devis_id,)).fetchone()
+
+
+def devis_du_copilote(d, ch, lignes, ia) -> dict:
+    return {
+        **entete_devis(d, ch),
+        "lignes": [format_ligne(l) for l in lignes],
+        "totaux": totaux_devis(d),
+        "regles_appliquees": json.loads(ia["regles_appliquees"] or "[]"),
+        "mentions_obligatoires": json.loads(ia["mentions_obligatoires"] or "[]"),
+        "points_a_verifier": json.loads(ia["points_a_verifier"] or "[]"),
+        "duree_ms": ia["duree_ms"],
     }
 
 
@@ -284,5 +353,104 @@ def alertes_devis_sans_reponse(jour: date) -> list[dict]:
             "message": f"Devis {d['id']} envoyé il y a {jours} jours sans réponse.",
             "cible": {"type": "devis", "id": d["id"]},
             "date_echeance": None,
+            "date_envoi": d["date_envoi"],
         })
     return res
+
+
+# ---------------------------------------------------------------------------
+# POST /api/pre-devis : enregistrer le pré-devis du copilote (ticket #52)
+# ---------------------------------------------------------------------------
+
+def prochain_id(con: sqlite3.Connection, table: str, prefixe: str, largeur: int) -> str:
+    """Numéro suivant : D2026-095 -> D2026-096. C'est l'API qui numérote, pas l'agent
+    (qui lit des CSV figés et renverrait toujours le même numéro)."""
+    numeros = [
+        int(m.group(1))
+        for (valeur,) in con.execute(f"SELECT id FROM {table} WHERE id LIKE ?", (prefixe + "%",))
+        if (m := re.fullmatch(re.escape(prefixe) + r"(\d+)", valeur))
+    ]
+    return f"{prefixe}{(max(numeros, default=0) + 1):0{largeur}d}"
+
+
+def valeur_sql(valeur):
+    """Decimal -> texte pour SQLite (qui ne connaît pas Decimal) ; le reste tel quel."""
+    return str(valeur) if isinstance(valeur, Decimal) else valeur
+
+
+def resoudre_client(con: sqlite3.Connection, client: dict) -> str | None:
+    """Le client de la base : par id si le nom concorde, sinon par nom, sinon on le crée."""
+    nom = (client.get("nom") or "").strip()
+    if client.get("id"):
+        connu = con.execute("SELECT nom FROM clients WHERE id = ?", (client["id"],)).fetchone()
+        if connu and (not nom or connu["nom"].lower() == nom.lower()):
+            return client["id"]
+    if not nom:
+        return None
+    meme_nom = con.execute("SELECT id FROM clients WHERE lower(nom) = lower(?)", (nom,)).fetchone()
+    if meme_nom:
+        return meme_nom["id"]
+    nouvel_id = prochain_id(con, "clients", "CLI-", 3)
+    con.execute("INSERT INTO clients (id, nom) VALUES (?, ?)", (nouvel_id, nom))
+    return nouvel_id
+
+
+def resoudre_chantier(con: sqlite3.Connection, chantier: dict, client_id: str | None, notes: str) -> str | None:
+    """Le chantier de la base s'il existe et appartient à ce client, sinon un nouveau chantier."""
+    if client_id is None:
+        return None
+    if chantier.get("id"):
+        connu = con.execute("SELECT client_id FROM chantiers WHERE id = ?", (chantier["id"],)).fetchone()
+        if connu and connu["client_id"] == client_id:
+            return chantier["id"]
+    nouvel_id = prochain_id(con, "chantiers", "CHA-", 3)
+    con.execute(
+        "INSERT INTO chantiers (id, client_id, ville, annee_construction, logement_plus_2_ans, "
+        "depose_totale, notes_brutes, date_visite) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (nouvel_id, client_id, chantier.get("ville"), chantier.get("annee_construction"),
+         chantier.get("logement_plus_2_ans"), chantier.get("depose_totale"), notes,
+         aujourd_hui().isoformat()),
+    )
+    return nouvel_id
+
+
+def enregistrer_pre_devis(devis: dict, notes: str) -> str:
+    """Enregistre le pré-devis en `a_valider` et renvoie son numéro."""
+    lignes = devis.get("lignes") or []
+    totaux = devis.get("totaux") or {}
+    taux = {str(l.get("taux_tva")) for l in lignes if l.get("taux_tva") is not None}
+    duree_ms = devis.get("duree_ms")
+
+    with connexion_ecriture() as con:  # une seule transaction : tout ou rien
+        client_id = resoudre_client(con, devis.get("client") or {})
+        chantier_id = resoudre_chantier(con, devis.get("chantier") or {}, client_id, notes)
+        devis_id = prochain_id(con, "devis", f"D{aujourd_hui().year}-", 3)
+        con.execute(
+            "INSERT INTO devis (id, numero_origine, chantier_id, client_source, statut, date_creation, "
+            "taux_tva, total_ht, total_tva, total_ttc, genere_par_ia, duree_preparation_min) "
+            "VALUES (?, ?, ?, ?, 'a_valider', ?, ?, ?, ?, ?, 1, ?)",
+            (devis_id, devis_id, chantier_id, (devis.get("client") or {}).get("nom"),
+             aujourd_hui().isoformat(), taux.pop() if len(taux) == 1 else None,
+             valeur_sql(totaux.get("total_ht")), valeur_sql(totaux.get("total_tva")),
+             valeur_sql(totaux.get("total_ttc")),
+             math.ceil(duree_ms / 60000) if duree_ms else None),
+        )
+        for l in lignes:
+            con.execute(
+                "INSERT INTO lignes_devis (devis_id, type_ligne, produit_ref, designation, quantite, unite, "
+                "prix_unitaire_ht, remise_pct, accord_id, taux_tva, total_ht) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (devis_id, l["type_ligne"], l.get("produit_ref"), l["designation"],
+                 *(valeur_sql(l.get(c)) for c in ("quantite", "unite", "prix_unitaire_ht")),
+                 valeur_sql(l.get("remise_pct") or 0), l.get("accord_id"),
+                 valeur_sql(l.get("taux_tva")), valeur_sql(l.get("total_ht"))),
+            )
+        con.execute(
+            "INSERT INTO devis_ia (devis_id, notes, regles_appliquees, mentions_obligatoires, "
+            "points_a_verifier, duree_ms) VALUES (?, ?, ?, ?, ?, ?)",
+            (devis_id, notes,
+             *(json.dumps(devis.get(c) or [], ensure_ascii=False, default=str)
+               for c in ("regles_appliquees", "mentions_obligatoires", "points_a_verifier")),
+             duree_ms),
+        )
+    return devis_id
