@@ -99,7 +99,7 @@ Chaque réponse rend aussi le **chemin** suivi dans le graphe et la **source** (
 pip install -r requirements.txt
 python construire_graphe.py     # construit le graphe -> graphe.json + graphe_neo4j.cypher
 python dessiner_graphe.py       # dessin -> graphe.png
-python -m pytest -v             # 26 tests, dont l'exemple Gaudin
+python -m pytest -v             # 31 tests, dont l'exemple Gaudin
 ```
 
 Dans Python (ou dans l'API FastAPI) :
@@ -125,7 +125,7 @@ q.alertes(G)
 | `construire_graphe.py` | Lit les CSV de `data/clean/graphe/` et fabrique le graphe |
 | `requetes.py` | Les questions : TVA, accord, majorations, ligne de pré-devis, alertes |
 | `dessiner_graphe.py` | Fait l'image `graphe.png` |
-| `tests/test_graphe.py` | 26 tests qu’on peut rejouer |
+| `tests/test_graphe.py` | 26 tests qu’on peut rejouer (+ 5 dans `tests/test_controles.py`) |
 | `graphe.json` | Le graphe enregistré, pour l'API et le front |
 | `graphe_neo4j.cypher` | Le même graphe pour Neo4j (bonus) |
 
@@ -133,3 +133,20 @@ q.alertes(G)
 
 - Étape 4 : ajouter Client, Chantier, Ouvrage, Facture (quand les données SQL du camarade P1 sont prêtes).
 - Brancher `requetes.py` dans l'API FastAPI (des routes comme `/tva`, `/alertes`).
+
+## Contrôles croisés avec les données de Bruno (`controles.py`)
+
+Les clients, chantiers, devis et poses restent dans la base SQL de P1 (contrat §1).
+`controles.py` les lit dans `data/clean/` et les compare aux règles et accords du graphe.
+Chaque contrôle renvoie des alertes au format de `GET /api/alertes`, avec en plus `sources` (règles ou accords cités).
+
+| Contrôle | Quand il alerte | Aujourd'hui |
+|---|---|---|
+| `tva_reduite_sans_preuve` | devis à 5,5 % avec un logement de 2 ans ou moins, ou un produit sans droit au 5,5 % (urgent) ; ou sans preuve d'âge du logement ou de performance du produit (attention) | 38 devis : aucun chantier n'a d'année de construction |
+| `accord_oublie` | ligne de devis d'un fournisseur sous accord actif à la date du devis, sans `accord_id` | 0 : `lignes_devis.csv` est encore vide |
+| `pose_depassee` | heures réelles > heures prévues + 25 % (urgent à + 50 %) | 23 poses |
+
+```bash
+python graphe/controles.py      # résumé à l'écran
+```
+Depuis l'API : `from graphe import controles` puis `controles.toutes(graphe())`.
