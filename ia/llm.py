@@ -17,6 +17,7 @@ load_dotenv()
 DELAI_PAR_ESSAI_S = 25
 NOUVEAUX_ESSAIS = 1
 MODELE_CLAUDE = "claude-opus-5-5"
+MODELE_GEMINI = "gemini-3.5-flash-lite"
 # Modèles pour lesquels l'API peut passer à un autre modèle en cas de refus à tort.
 CLAUDE_AVEC_REPLI = ("claude-opus-5-5", "claude-sonnet-5-5")
 
@@ -90,4 +91,56 @@ def _appeler_claude(cle, modele, consigne, message, format_sortie):
     return reponse.parsed_output
 
 
-FOURNISSEURS = {"claude": _appeler_claude}
+def _client_gemini(cle):
+    import httpx2
+    from google import genai
+    from google.genai import types
+
+    return genai.Client(api_key=cle, http_options=types.HttpOptions(
+        timeout=DELAI_PAR_ESSAI_S * 1000,  # en millisecondes
+        httpx_client=httpx2.Client(),
+        retry_options=types.HttpRetryOptions(attempts=1 + NOUVEAUX_ESSAIS)))
+
+
+def _appeler_gemini(cle, modele, consigne, message, format_sortie):
+    import httpx2
+    from google.genai import errors, types
+
+    modele = modele or MODELE_GEMINI
+    try:
+        with _client_gemini(cle) as client:
+            reponse = client.models.generate_content(
+                model=modele,
+                contents=message,
+                config=types.GenerateContentConfig(
+                    system_instruction=consigne,
+                    response_mime_type="application/json",
+                    response_json_schema=format_sortie.model_json_schema(),
+                    thinking_config=types.ThinkingConfig(thinking_level="LOW"),
+                ),
+            )
+    except httpx2.TimeoutException as e:
+        raise LLMDelaiDepasse("Le LLM n'a pas répondu à temps.") from e
+    except httpx2.HTTPError as e:
+        raise LLMErreur("Connexion au LLM impossible.") from e
+    except errors.APIError as e:
+        if e.code == 504:
+            raise LLMDelaiDepasse("Le LLM n'a pas répondu à temps.") from e
+        if e.code in (401, 403) or "API key" in (e.message or ""):
+            raise LLMNonConfigure("LLM_API_KEY est refusée par le fournisseur.") from e
+        if e.code == 404:
+            raise LLMNonConfigure(f"LLM_MODEL « {modele} » introuvable.") from e
+        if e.code == 429:
+            raise LLMErreur("Limite d'appels au LLM atteinte, réessayer plus tard.") from e
+        raise LLMErreur(f"Erreur {e.code} du LLM : {e.message}") from e
+
+    arret = reponse.candidates[0].finish_reason if reponse.candidates else None
+    if arret != types.FinishReason.STOP or not reponse.text:
+        raise LLMErreur(f"Réponse du LLM inutilisable (arrêt : {arret}).")
+    try:
+        return format_sortie.model_validate_json(reponse.text)
+    except ValidationError as e:
+        raise LLMErreur("La réponse du LLM ne suit pas le format demandé.") from e
+
+
+FOURNISSEURS = {"claude": _appeler_claude, "gemini": _appeler_gemini}
