@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from api import donnees
+from api import appels_ia, donnees
 from api.main import app
 
 client = TestClient(app)
@@ -192,9 +192,16 @@ def test_alertes_triees_par_niveau(jour_fixe):
     assert ordre == sorted(ordre)
 
 
-# --- Routes encore fictives (IA, ticket #52) ------------------------------------------------
+# --- Routes de l'IA, sans l'IA de P3 (exemple du contrat) ------------------------------------
+# Le branchement sur la vraie IA et ses erreurs sont testés dans test_appels_ia.py.
 
-def test_pre_devis():
+@pytest.fixture
+def sans_ia(monkeypatch):
+    """Comme si ia/agent.py et ia/rag.py n'existaient pas : l'API renvoie l'exemple du contrat."""
+    monkeypatch.setattr(appels_ia, "module_ia", lambda nom: None)
+
+
+def test_pre_devis(sans_ia):
     r = client.post("/api/pre-devis", json={"notes": "visite Gaudin 14/10. baie 240 alu..."})
     assert r.status_code == 201
     corps = r.json()
@@ -222,7 +229,7 @@ def test_validation_decision_invalide():
     assert r.status_code == 422
 
 
-def test_question_toujours_sourcee():
+def test_question_toujours_sourcee(sans_ia):
     r = client.post("/api/questions", json={"question": "Quelle TVA pour des fenêtres dans une maison de 1978 ?"})
     assert r.status_code == 200
     assert r.json()["trouve"] is True and r.json()["sources"]
