@@ -191,7 +191,8 @@ def executer(raw_dir: Path = RAW_DIR, clean_dir: Path = CLEAN_DIR, manual_dir: P
     table_poses["client_id"] = table_poses["client_cle"].map(ids_clients)
     extraites_pdf = devis_pdf.extraire(pdfs, table_devis, ref["produits"], journal)
     table_factures, table_lignes_facture = factures.extraire(
-        manuels["factures"], manuels["lignes_facture"], set(ecritures["piece_ref"]), journal)
+        manuels["factures"], manuels["lignes_facture"], trouver_dossier("factures_scans", raw_dir),
+        set(ecritures["piece_ref"]), journal)
 
     # Écritures des produits de Bruno rencontrées dans le suivi, le planning, les PDF et les factures
     # (dans l'ordre de priorité des sources).

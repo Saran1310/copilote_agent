@@ -10,7 +10,8 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from src.ingest import run_all
-from src.ingest.common import FICHIERS, FICHIERS_MANUELS, MANUAL_DIR, RAW_DIR, empreinte, trouver_fichier
+from src.ingest.common import FICHIERS, FICHIERS_MANUELS, MANUAL_DIR, RAW_DIR, empreinte, trouver_dossier, \
+    trouver_fichier
 from src.ingest.normalize import STATUTS
 
 
@@ -447,3 +448,23 @@ def test_fichiers_saisis_dans_le_rapport_et_intacts(sortie):
     for nom in FICHIERS_MANUELS.values():
         assert f"manual/{nom}" in texte
         assert empreinte(MANUAL_DIR / nom) in texte
+
+
+def test_factures_fichier_source_nom_exact_du_scan(con):
+    dossier = trouver_dossier("factures_scans", RAW_DIR)
+    sur_disque = {p.name for p in dossier.iterdir()}
+    noms = [r[0] for r in con.execute("SELECT fichier_source FROM factures")]
+    assert len(noms) == 6 and set(noms) <= sur_disque
+    abimes = sorted(n for n in noms if "\u2560" in n)
+    assert abimes == ["scan_Nume\u2560\u00fcrisation_20260392.jpg", "scan_Nume\u2560\u00fcrisation_20260695.jpg"]
+    signales = con.execute("SELECT fichier_source, id_cible, valeur_brute, action FROM anomalies "
+                           "WHERE champ = 'fichier_source' AND table_cible = 'factures' ORDER BY id_cible").fetchall()
+    assert signales == [(abimes[1], "2026/5758", abimes[1], "a_verifier"),
+                        (abimes[0], "F-9694", abimes[0], "a_verifier")]
+
+
+def test_nom_abime_dans_le_rapport(sortie):
+    texte = (sortie["db"].parent / "rapport_qualite.md").read_text(encoding="utf-8")
+    section = texte.split("## 5.")[1].split("## 6.")[0]
+    assert section.count("### scan_Nume\u2560\u00fcrisation_") == 2
+    assert "nom du scan abîmé au dézippage (accent), fichier non renommé" in section

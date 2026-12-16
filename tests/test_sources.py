@@ -415,3 +415,49 @@ def test_produits_alias_refs_de_facture_sans_espaces_ni_tirets():
     assert table.loc["FENPVC2V", "produit_ref"] == table.loc["FEN PVC 2V", "produit_ref"] == "FEN-PVC-2V"
     assert set(table.loc[["FENPVC2V", "FEN PVC 2V"], "source"]) == {"facture"}
     assert len(journal) == 0
+
+
+# --- Noms des scans de factures ---------------------------------------------------------
+
+ABIME = "scan_Nume\u2560\u00fcrisation_20260392.jpg"   # « é » décomposé, relu en CP437 au dézippage
+
+
+@pytest.fixture
+def scans(tmp_path):
+    for nom in ("scan_DOC_20260156.jpg", ABIME):
+        (tmp_path / nom).write_bytes(b"jpg")
+    return tmp_path
+
+
+def test_nom_repare_zip():
+    assert factures.nom_repare_zip(ABIME) == "scan_Numérisation_20260392.jpg"
+    assert factures.nom_repare_zip("scan_DOC_20260156.jpg") is None
+
+
+def test_trouver_scan_par_numero(scans):
+    assert factures.trouver_scan("scan_Numérisation_20260392.jpg", scans) == ABIME
+    assert factures.trouver_scan("scan_DOC_20260156.jpg", scans) == "scan_DOC_20260156.jpg"
+
+
+def test_trouver_scan_introuvable_ou_ambigu(scans):
+    with pytest.raises(FileNotFoundError, match="20269999"):
+        factures.trouver_scan("scan_DOC_20269999.jpg", scans)
+    (scans / "scan_IMG_20260156.jpg").write_bytes(b"jpg")
+    with pytest.raises(FileNotFoundError, match="2 fichier"):
+        factures.trouver_scan("scan_DOC_20260156.jpg", scans)
+    with pytest.raises(ValueError, match="pas de numéro"):
+        factures.trouver_scan("scan.jpg", scans)
+
+
+def test_rattacher_scans_nom_exact_et_signalement(scans):
+    table = pd.DataFrame([{"id": "F1", "fichier_source": "scan_DOC_20260156.jpg", "ligne_source": 2},
+                          {"id": "F2", "fichier_source": "scan_Numérisation_20260392.jpg", "ligne_source": 3}])
+    journal = JournalAnomalies()
+    sortie = factures.rattacher_scans(table, scans, journal)
+    assert sortie["fichier_source"].tolist() == ["scan_DOC_20260156.jpg", ABIME]
+    assert table.loc[1, "fichier_source"] == "scan_Numérisation_20260392.jpg"  # entrée non modifiée
+    anomalies = journal.dataframe()
+    assert anomalies[["fichier_source", "id_cible", "champ", "valeur_brute", "action"]].values.tolist() == [
+        [ABIME, "F2", "fichier_source", ABIME, "a_verifier"]]
+    assert anomalies.loc[0, "probleme"] == ("nom du scan abîmé au dézippage (accent), fichier non renommé : "
+                                            "nom d'origine scan_Numérisation_20260392.jpg")

@@ -30,6 +30,7 @@ FICHIERS_MANUELS = {
 
 DOSSIERS = {
     "devis_pdf": "04-Devis-anciens",
+    "factures_scans": "03-Factures-fournisseurs-scannees",
 }
 
 ACTIONS = ("ignoree", "corrigee", "a_verifier")

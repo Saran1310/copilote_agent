@@ -42,7 +42,7 @@ Chaque source peut aussi être lancée seule pour contrôle :
 
 ### Résumé des anomalies
 
-277 anomalies : 214 à vérifier, 57 corrigées par hypothèse, 6 lignes écartées.
+279 anomalies : 216 à vérifier, 57 corrigées par hypothèse, 6 lignes écartées.
 Le détail est dans `data/clean/rapport_qualite.md`.
 
 | Source | À vérifier | Principaux problèmes |
@@ -51,7 +51,7 @@ Le détail est dans `data/clean/rapport_qualite.md`.
 | Export compta | 69 | avoirs fournisseurs passés au débit (28), sens bancaire inhabituel (14), débit et crédit sur la même écriture (10), écritures sans montant (9), virements sans client (8) |
 | Planning des poses | 29 | heures réelles absentes (17), poseur sur deux chantiers le même jour (12) |
 | Vieux devis PDF | 14 | aucun des 5 PDF ne correspond au suivi (numéro absent, au format `DV…`, ou attribué à un autre client) : rien n'est rattaché et `lignes_devis` reste vide ; nom de fichier différent du client (5), TVA réduite sans attestation (2), TTC faux d'un centime (1), pose sans montant (1) |
-| Factures fournisseurs | 9 | les 6 factures sont absentes de l'export compta (6), « voir avoir » sur FA5369 et FA9615 (2), « payé chq 12/03 » sur 2026/5758, datée du 01/09 (1) ; les totaux recalculés tombent tous juste |
+| Factures fournisseurs | 11 | les 6 factures sont absentes de l'export compta (6), « voir avoir » sur FA5369 et FA9615 (2), « payé chq 12/03 » sur 2026/5758, datée du 01/09 (1), nom de scan à l'accent abîmé au dézippage (`Nume╠ürisation`, 2 fichiers non renommés ; `fichier_source` garde le nom exact) ; les totaux recalculés tombent tous juste |
 | Référentiel | 3 | règles de majoration qui portent un taux de TVA |
 
 Corrigées par hypothèse (57) : année 2026 ajoutée aux dates (33), statut « ok » pris pour signé (9),

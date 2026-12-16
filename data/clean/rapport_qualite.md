@@ -4,12 +4,12 @@
 
 ## 1. Synthèse
 
-- **277** anomalies dans la table `anomalies` : **214** à vérifier, **57** corrigées par hypothèse, **6** lignes écartées.
+- **279** anomalies dans la table `anomalies` : **216** à vérifier, **57** corrigées par hypothèse, **6** lignes écartées.
 - Les simples conversions de format ne sont pas des anomalies : elles sont comptées en section 3.
 
 | Table | Lignes |
 |---|---|
-| anomalies | 277 |
+| anomalies | 279 |
 | chantiers | 64 |
 | clients | 12 |
 | devis | 95 |
@@ -34,6 +34,8 @@ Anomalies par fichier et par action :
 | export_compta_2026_cabinet.csv | 69 | 0 | 0 |
 | factures_saisies.csv | 9 | 0 | 0 |
 | planning poses 2026.xlsx | 29 | 0 | 0 |
+| scan_Nume╠ürisation_20260392.jpg | 1 | 0 | 0 |
+| scan_Nume╠ürisation_20260695.jpg | 1 | 0 | 0 |
 
 ## 2. Règles de nettoyage
 
@@ -59,9 +61,11 @@ Règles du contrat (section 2), appliquées sans exception :
   lues sont dans `data/clean/devis_pdf/lignes_extraites.csv`. Totaux, TVA et attestation sont contrôlés,
   jamais corrigés.
 - **Factures fournisseurs** : pas d'OCR ; les 6 factures sont saisies à la main dans `data/manual/`
-  (`confiance_ocr` = 1.0, saisie vérifiée). Contrôlés sans correction : somme des lignes = HT, HT × 20 % = TVA,
-  HT + TVA = TTC, présence dans l'export compta (`piece_ref`), mentions manuscrites (« voir avoir », paiement
-  daté d'avant la facture). Les réfs lues (`FENPVC2V`, `PF PVC`…) vont dans `produits_alias` (source `facture`).
+  (`confiance_ocr` = 1.0, saisie vérifiée). `fichier_source` est le nom exact du scan dans `data/raw`, retrouvé
+  par son numéro ; les noms dont l'accent a été abîmé au dézippage ne sont pas renommés mais signalés.
+  Contrôlés sans correction : somme des lignes = HT, HT × 20 % = TVA, HT + TVA = TTC, présence dans l'export
+  compta (`piece_ref`), mentions manuscrites (« voir avoir », paiement daté d'avant la facture).
+  Les réfs lues (`FENPVC2V`, `PF PVC`…) vont dans `produits_alias` (source `facture`).
 - **Réfs produits** : une écriture est rattachée à une réf de Bruno si elle égale sa réf ou sa désignation à la
   casse, aux accents, aux espaces et à la ponctuation près ; sinon elle est signalée.
 - **Clients** : même nom à la casse, aux accents et aux espaces près = même client ; `nom_source` garde les
@@ -505,6 +509,22 @@ Valeurs nettoyées sans hypothèse ; la valeur brute reste dans la colonne `<col
 | 48 | poses | 46 | equipe | Théo | Théo le 2026-05-15, aussi pose 45 |
 | 81 | poses | 79 | equipe | Théo | Théo le 2026-08-18, aussi pose 81 |
 | 83 | poses | 81 | equipe | Théo | Théo le 2026-08-18, aussi pose 79 |
+
+### scan_Nume╠ürisation_20260392.jpg
+
+#### nom du scan abîmé au dézippage (accent), fichier non renommé (1)
+
+| Ligne | Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|---|
+| 4 | factures | F-9694 | fichier_source | scan_Nume╠ürisation_20260392.jpg | nom d'origine scan_Numérisation_20260392.jpg |
+
+### scan_Nume╠ürisation_20260695.jpg
+
+#### nom du scan abîmé au dézippage (accent), fichier non renommé (1)
+
+| Ligne | Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|---|
+| 6 | factures | 2026/5758 | fichier_source | scan_Nume╠ürisation_20260695.jpg | nom d'origine scan_Numérisation_20260695.jpg |
 
 ## 6. Corrigées par hypothèse
 

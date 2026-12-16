@@ -6,6 +6,11 @@ Pas d'OCR : les 6 factures scannées ont été transcrites à la main dans
 data/manual/factures_saisies.csv et data/manual/lignes_facture_saisies.csv
 (UTF-8, séparateur « ; », point décimal, dates ISO). Saisie vérifiée : confiance_ocr = 1.0.
 
+fichier_source est le nom exact du scan dans data/raw/…/03-Factures-fournisseurs-scannees,
+retrouvé par son numéro (« scan_Numérisation_20260392.jpg » -> « …_20260392.jpg ») : deux noms
+ont un accent abîmé au dézippage (« Nume╠ürisation »). Les fichiers bruts ne sont pas renommés ;
+le nom abîmé est signalé (a_verifier). Un scan introuvable arrête le pipeline.
+
 Contrôles (anomalies a_verifier, rien n'est corrigé) :
 - somme des lignes (quantité × prix unitaire) = montant_ht ; montant_ht × 20 % = montant_tva ;
   montant_ht + montant_tva = montant_ttc ;
@@ -18,6 +23,7 @@ Les autres mentions (« PAYÉ ») ne posent pas de problème : le schéma n'a pa
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -165,10 +171,52 @@ def controler(factures: pd.DataFrame, lignes: pd.DataFrame, pieces_compta: set[s
                          "mention_manuscrite", mention)
 
 
-def extraire(chemin_factures: Path, chemin_lignes: Path, pieces_compta: set[str],
+def nom_repare_zip(nom: str) -> str | None:
+    """Nom UTF-8 relu en CP437 au dézippage (« Nume╠ürisation ») -> nom d'origine (NFC), sinon None."""
+    try:
+        repare = nom.encode("cp437").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return None
+    repare = unicodedata.normalize("NFC", repare)
+    return repare if repare != nom else None
+
+
+def trouver_scan(nom_saisi: str, dossier: Path) -> str:
+    """Nom exact du scan dont le nom finit par le même numéro que la saisie ; erreur sinon."""
+    m = re.search(r"_(\d+)\.[A-Za-z]+$", nom_saisi or "")
+    if not m:
+        raise ValueError(f"fichier_source « {nom_saisi} » : pas de numéro de scan (…_20260392.jpg) dans la saisie")
+    numero = m.group(1)
+    trouves = sorted(p.name for p in dossier.iterdir() if p.is_file() and re.search(rf"_{numero}\.[A-Za-z]+$", p.name))
+    if len(trouves) != 1:
+        raise FileNotFoundError(f"scan n° {numero} (saisi « {nom_saisi} ») : {len(trouves)} fichier(s) trouvé(s) "
+                                f"dans {dossier} au lieu d'un seul {trouves}")
+    return trouves[0]
+
+
+def rattacher_scans(factures: pd.DataFrame, dossier: Path, journal: JournalAnomalies) -> pd.DataFrame:
+    """fichier_source = nom exact du scan sur le disque ; nom abîmé ou différent signalé."""
+    factures = factures.copy()
+    for i, f in factures.iterrows():
+        saisi, reel = f["fichier_source"], trouver_scan(f["fichier_source"], dossier)
+        factures.at[i, "fichier_source"] = reel
+        if reel == saisi:
+            continue
+        repare = nom_repare_zip(reel)
+        if repare is not None and repare == unicodedata.normalize("NFC", saisi):
+            probleme = f"nom du scan abîmé au dézippage (accent), fichier non renommé : nom d'origine {saisi}"
+        else:
+            probleme = f"nom du scan différent de la saisie, nom réel retenu : saisi {saisi}"
+        journal.ajouter(reel, probleme, "a_verifier", ligne=f["ligne_source"], table=TABLE, id_cible=f["id"],
+                        champ="fichier_source", brute=reel)
+    return factures
+
+
+def extraire(chemin_factures: Path, chemin_lignes: Path, dossier_scans: Path, pieces_compta: set[str],
              journal: JournalAnomalies) -> tuple[pd.DataFrame, pd.DataFrame]:
     factures, lignes = construire(lire_csv(chemin_factures), lire_csv(chemin_lignes), chemin_factures.name,
                                   chemin_lignes.name, journal)
+    factures = rattacher_scans(factures, dossier_scans, journal)
     controler(factures, lignes, pieces_compta, chemin_factures.name, journal)
     return factures, lignes
 
@@ -184,11 +232,11 @@ def ecritures_produits(lignes: pd.DataFrame, fichier: str) -> list[tuple[str, st
 
 
 if __name__ == "__main__":
-    from .common import FICHIERS_MANUELS, MANUAL_DIR
+    from .common import FICHIERS_MANUELS, MANUAL_DIR, RAW_DIR, trouver_dossier
 
     journal = JournalAnomalies()
     f, l = extraire(MANUAL_DIR / FICHIERS_MANUELS["factures"], MANUAL_DIR / FICHIERS_MANUELS["lignes_facture"],
-                    set(), journal)
-    print(f[["id", "fournisseur", "date_facture", "montant_ht", "montant_ttc"]].to_string(index=False))
+                    trouver_dossier("factures_scans", RAW_DIR), set(), journal)
+    print(f[["id", "fournisseur", "date_facture", "montant_ht", "fichier_source"]].to_string(index=False))
     print(f"\n{len(l)} lignes ; anomalies (sans l'export compta) :")
     print(journal.dataframe()[["id_cible", "probleme"]].to_string(index=False))
