@@ -99,7 +99,7 @@ Chaque réponse rend aussi le **chemin** suivi dans le graphe et la **source** (
 pip install -r requirements.txt
 python construire_graphe.py     # construit le graphe -> graphe.json + graphe_neo4j.cypher
 python dessiner_graphe.py       # dessin -> graphe.png
-python -m pytest -v             # 25 tests, dont l'exemple Gaudin
+python -m pytest -v             # 26 tests, dont l'exemple Gaudin
 ```
 
 Dans Python (ou dans l'API FastAPI) :
@@ -125,7 +125,7 @@ q.alertes(G)
 | `construire_graphe.py` | Lit les CSV de `data/clean/graphe/` et fabrique le graphe |
 | `requetes.py` | Les questions : TVA, accord, majorations, ligne de pré-devis, alertes |
 | `dessiner_graphe.py` | Fait l'image `graphe.png` |
-| `tests/test_graphe.py` | 25 tests qu'on peut rejouer |
+| `tests/test_graphe.py` | 26 tests qu’on peut rejouer |
 | `graphe.json` | Le graphe enregistré, pour l'API et le front |
 | `graphe_neo4j.cypher` | Le même graphe pour Neo4j (bonus) |
 
