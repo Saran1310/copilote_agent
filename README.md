@@ -1,5 +1,116 @@
-# copilote_agent
-Une appli web qui aide Bruno, menuisier, à faire ses devis plus vite et à retrouver ses règles de TVA et ses accords fournisseurs. Projet de groupe, hackathon HETIC de décembre 2026.
+# Copilote des Ateliers Michel
+
+Application web pour Bruno, menuisier RGE près d'Angers. Il y colle ses notes de chantier et récupère un pré-devis chiffré, qu'il relit avant tout envoi. Il peut aussi interroger ses règles de TVA et ses accords fournisseurs, et suivre ses devis et ses alertes. Projet de groupe du hackathon HETIC (MD5 Data & IA, du 14 au 18 décembre 2026). Les données des Ateliers Michel sont fictives.
+
+## En ligne
+
+| | URL |
+|---|---|
+| Application (Vercel) | https://copilote-agent.vercel.app |
+| API (Render) | https://copilote-agent.onrender.com/api/sante |
+| Documentation de l'API | https://copilote-agent.onrender.com/docs |
+
+L'hébergement est gratuit. Après 15 minutes sans visite, l'API s'endort et le premier écran peut mettre jusqu'à une minute à charger. L'application affiche un message pendant ce temps.
+
+## Pages
+
+| Page | Usage | Route de l'API |
+|---|---|---|
+| Tableau de bord | devis à valider, en attente et signés, alertes, CA signé et CA prévu HT | `GET /api/tableau-de-bord`, `GET /api/devis` |
+| Brief du jour | le point du matin, rédigé à partir de la base | `GET /api/brief` |
+| Devis | liste filtrable par statut et détail d'un devis | `GET /api/devis?statut=`, `GET /api/devis/{id}` |
+| Pré-devis | notes collées, pré-devis à relire, quantités modifiables, validation ou rejet | `POST /api/pre-devis`, `POST /api/devis/{id}/validation` |
+| Questions | réponse sourcée sur la TVA, les produits ou les accords | `POST /api/questions` |
+| Alertes | accords qui expirent, produits hors accord, devis sans réponse depuis plus de 15 jours | `GET /api/alertes` |
+
+Aucun prix ne part chez le client sans la validation de Bruno. Les montants sont calculés par le code à partir du graphe, jamais par le LLM ni par le front. Quand le copilote ne trouve aucune source, il le dit.
+
+## Architecture
+
+```
+données brutes (data/raw)  -> pipeline P1 (src/ingest)  -> base SQLite (data/clean)
+                                                         -> CSV du graphe (data/clean/graphe)
+graphe P2 (graphe/, networkx)  <- produits, fournisseurs, règles, accords
+IA P3 (ia/)       : lecture des notes par le LLM, chiffrage par le code, RAG sourcé
+API P4 (api/)     : FastAPI, lit la base et le graphe, appelle l'IA, enregistre les pré-devis
+front P5 (front/) : React, seul client de l'API, ne calcule aucun montant
+```
+
+| Dossier | Contenu | Documentation |
+|---|---|---|
+| `src/ingest/`, `db/` | nettoyage des données et base SQL | section Pipeline données ci-dessous |
+| `graphe/` | graphe de connaissances (22 produits, 9 fournisseurs, 9 règles, 5 accords) et contrôles croisés (`graphe/controles.py`) | `graphe/LISEZMOI.md` |
+| `ia/` | lecture des notes, agent de pré-devis, RAG | `ia/LISEZMOI.md` |
+| `api/` | API FastAPI, 9 routes | `api/README.md` |
+| `front/` | interface Vite + React | `front/README.md` |
+| `docs/` | contrat d'API du groupe, écarts entre le front et le contrat | `docs/contrats.md` |
+
+Stack : Python 3.13, SQLite (PostgreSQL possible), networkx pour le graphe (avec une version Cypher pour Neo4j dans `graphe/graphe_neo4j.cypher`), Groq (`openai/gpt-oss-120b`) pour le LLM, FastAPI, React 19 avec Vite.
+
+## Lancer en local
+
+Il faut Python 3.13, Node 20 ou plus, et une clé Groq. Sans clé, le pré-devis et les questions renvoient `LLM_NON_CONFIGURE`.
+
+```bash
+# 1. Configuration : copier l'exemple et renseigner LLM_API_KEY
+cp .env.example .env
+
+# 2. Données et API (terminal 1)
+pip install -r requirements.txt -r api/requirements.txt -r ia/requirements.txt
+python -m src.ingest.run_all            # crée data/clean/ateliers_michel.db
+uvicorn api.main:app --reload           # http://localhost:8000/docs
+
+# 3. Front (terminal 2)
+cd front
+npm install
+npm run dev                             # http://localhost:5173
+```
+
+Sous Windows (PowerShell), utilisez `Copy-Item .env.example .env`, puis `py -m venv .venv` et `.venv\Scripts\python -m pip install …` pour garder les dépendances dans le projet.
+
+## Tests
+
+| Commande | Périmètre | Résultat au 16/12 |
+|---|---|---|
+| `python -m pytest` | pipeline de données | 288 OK |
+| `python -m pytest api/tests` | les 9 routes, validation, erreurs, brief | 80 OK |
+| `python -m pytest ia/tests` | lecture des notes, agent, RAG (LLM simulé) | 65 OK |
+| `python -m pytest graphe/tests` | graphe et requêtes | 31 OK |
+| `cd front && npm test && npm run lint && npm run build` | mise en forme, lint, build | 5 OK |
+
+Sans clé dans .env, aucun test n'appelle le vrai LLM et on peut les relancer gratuitement. Avec une clé, les tests de bout en bout de l'IA (ia/tests/test_ia_bout_en_bout.py) font de vrais appels : 68 tests au lieu de 65, en 3 minutes environ.
+
+## Résultats mesurés
+
+Mesures du 16/12/2026 sur la version en ligne, avec Groq :
+- Le pré-devis tiré des notes Gaudin sort en 5,7 s, contre 75 minutes à la main. Son total (4 785,88 € HT) est le même que celui du calcul manuel.
+- Après une correction de quantité, l'API recalcule les lignes et les totaux, et le devis passe à « Envoyé ». Une deuxième validation du même devis est refusée (409).
+- L'IA a produit 27 pré-devis justes sur 27, et 51 réponses justes sur 54 (détail dans `ia/LISEZMOI.md`).
+- Le parcours complet marche sur https://copilote-agent.vercel.app : tableau de bord, pré-devis, validation, question, brief et alertes.
+- Le front mesure le temps de relecture de Bruno et l'enregistre avec chaque devis validé (`duree_validation_ms`).
+
+## Limites
+
+- Render recrée la base à chaque redéploiement, donc les pré-devis créés depuis l'application sont perdus. Pour la démo, c'est acceptable. La suite serait de les stocker dans Supabase (PostgreSQL).
+- Le premier chargement est lent après 15 minutes d'inactivité, le temps que Render réveille l'API.
+- Les devis repris du suivi de Bruno n'ont pas de lignes, puisque le suivi ne donne que le total, et 20 d'entre eux n'ont pas de taux de TVA.
+- Un ouvrage sans produit fiable dans le référentiel n'est pas chiffré. Il apparaît alors dans les points à vérifier.
+- Valider un devis le passe directement à « Envoyé ». Il n'existe pas encore d'état « validé, pas encore transmis » (`docs/front-ecarts-contrat.md`, point 1). L'application n'envoie rien au client elle-même.
+- Les contrôles croisés du graphe (TVA à 5,5 % sans justificatif, temps de pose dépassé) n'apparaissent pas encore dans les alertes.
+
+Les autres limites sont détaillées par partie dans `api/README.md`, `ia/LISEZMOI.md`, `graphe/LISEZMOI.md` et `docs/front-ecarts-contrat.md`.
+
+## Équipe
+
+| Rôle | Membre | Partie |
+|---|---|---|
+| P1 | PHILIPPE Ahmed | données et SQL |
+| P2 | Toure Arouna | graphe de connaissances et règles |
+| P3 | Tchatchoua Biolohf | IA, RAG et agent de pré-devis |
+| P4 | Pouth Iris | API |
+| P5 | Diabagate Saran | front, déploiement, Git, gestion de projet |
+
+Pour contribuer, voir `CONTRIBUTING.md` : une branche par ticket, et une PR avec une approbation pour entrer dans `main`.
 
 ## Pipeline données (axe Données & SQL)
 
