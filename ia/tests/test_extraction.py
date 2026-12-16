@@ -8,6 +8,8 @@ from unittest import mock
 
 import anthropic
 import httpx2
+from google import genai
+from google.genai import types
 
 from ia import llm
 from ia.extraction import extraire_notes
@@ -149,6 +151,64 @@ class AppelAuLLM(unittest.TestCase):
     def test_note_vide(self):
         with self.assertRaises(ValueError):
             extraire_notes("  \n")
+
+
+
+class AppelAGemini(unittest.TestCase):
+    def setUp(self):
+        self.requetes = []
+        env = {"LLM_PROVIDER": "gemini", "LLM_API_KEY": "cle-de-test", "LLM_MODEL": ""}
+        patch = mock.patch.dict(os.environ, env)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def serveur(self, repondre):
+        def traiter(requete):
+            self.requetes.append(requete)
+            return repondre(requete)
+
+        client = genai.Client(api_key="cle-de-test", http_options=types.HttpOptions(
+            httpx_client=httpx2.Client(transport=httpx2.MockTransport(traiter)),
+            retry_options=types.HttpRetryOptions(attempts=1)))
+        patch = mock.patch.object(llm, "_client_gemini", return_value=client)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def message(self, texte, arret="STOP"):
+        return lambda _: httpx2.Response(200, json={"candidates": [
+            {"content": {"role": "model", "parts": [{"text": texte}]}, "finishReason": arret}]})
+
+    def test_note_envoyee_et_fiche_rendue(self):
+        cas = charger("pre_devis")[0]
+        self.serveur(self.message(json.dumps(fiche_parfaite(cas))))
+        self.assertEqual(verifier_extraction(cas, extraire_notes(cas["notes"]).model_dump()), [])
+        requete = self.requetes[0]
+        self.assertIn(llm.MODELE_GEMINI, str(requete.url))
+        self.assertNotIn("cle-de-test", str(requete.url))
+        self.assertIn("visite Gaudin", requete.content.decode())
+
+    def test_reponses_inutilisables(self):
+        for texte, arret in [("", "SAFETY"), ('{"chantier": ', "MAX_TOKENS"), ("{}", "STOP")]:
+            with self.subTest(arret=arret):
+                self.serveur(self.message(texte, arret))
+                with self.assertRaises(llm.LLMErreur):
+                    extraire_notes("note")
+
+    def test_erreurs_du_fournisseur(self):
+        for code, attendue in [(401, llm.LLMNonConfigure), (404, llm.LLMNonConfigure), (429, llm.LLMErreur),
+                               (503, llm.LLMErreur), (504, llm.LLMDelaiDepasse)]:
+            with self.subTest(code=code):
+                self.serveur(lambda _: httpx2.Response(code, json={"error": {"code": code, "message": "non"}}))
+                with self.assertRaises(llm.LLMErreur) as contexte:
+                    extraire_notes("note")
+                self.assertIs(type(contexte.exception), attendue)
+
+    def test_delai_depasse(self):
+        def trop_long(requete):
+            raise httpx2.ReadTimeout("trop long", request=requete)
+        self.serveur(trop_long)
+        with self.assertRaises(llm.LLMDelaiDepasse):
+            extraire_notes("note")
 
 
 if __name__ == "__main__":

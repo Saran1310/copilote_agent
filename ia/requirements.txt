@@ -1,3 +1,6 @@
 anthropic>=2.21
+google-genai>=3.10
+httpx2>=2.18
+networkx>=3.4
 pydantic>=2.7
 python-dotenv>=1.0
