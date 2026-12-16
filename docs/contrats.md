@@ -285,7 +285,11 @@ Le graphe doit savoir répondre à ces cinq questions :
 { "erreur": { "code": "DEVIS_INTROUVABLE", "message": "Le devis D2026-999 n'existe pas." } }
 ```
 
+  Codes : `DEVIS_INTROUVABLE` (404), `ENTREE_INVALIDE` (422, entrée qui ne respecte pas le format),
+  `ROUTE_INTROUVABLE` (404), `BASE_INDISPONIBLE` (503, base non générée), `LLM_DELAI_DEPASSE` (504, voir `POST /api/pre-devis`).
+
 - Le front ne calcule aucun montant : il affiche ce que l'API renvoie.
+- Données manquantes : pour les devis repris du suivi, `lignes` est vide. `total_ht`, `total_tva` et `total_ttc` peuvent être `null` si l'info manque (TVA inconnue pour 20 devis). Dans une ligne, `quantite`, `unite`, `prix_unitaire_ht`, `taux_tva` et `total_ht` peuvent être `null`. `taux_signature` est `null` si aucun devis n'est signé ni refusé.
 - Aucun prix ne part au client sans passer par `POST /api/devis/{id}/validation`.
 
 ### Routes
@@ -518,6 +522,7 @@ Documentées dans `.env.example`, jamais commitées avec des valeurs réelles.
 | Variable | Utilisée par |
 |---|---|
 | `DATABASE_URL` | API |
+| `DB_PATH` | API (chemin de la base SQLite de P1 ; vide = `data/clean/ateliers_michel.db`) |
 | `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` | API, scripts de chargement du graphe |
 | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` | IA |
 | `EMBEDDING_MODEL`, `EMBEDDING_API_KEY` (seulement si le service d'embeddings est externe) | IA (RAG) |
