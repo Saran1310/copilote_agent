@@ -2,7 +2,7 @@
 
 1. Le LLM range la note dans une fiche (ia/extraction.py).
 2. Le code associe chaque ouvrage à un produit du référentiel, puis calcule prix, pose, TVA
-   et totaux à partir du graphe.
+   et totaux avec les outils de ia/outils.py.
 
 Un ouvrage sans produit sûr n'est pas chiffré : il part dans points_a_verifier.
 """
@@ -10,14 +10,12 @@ Un ouvrage sans produit sûr n'est pas chiffré : il part dans points_a_verifier
 import csv
 import re
 import time
-import unicodedata
 from decimal import ROUND_HALF_UP, Decimal
-from functools import lru_cache
 from pathlib import Path
 
-from graphe import requetes
-from graphe.construire_graphe import construire_graphe
+from graphe.requetes import ANNEE_EN_COURS
 from ia.extraction import extraire_notes
+from ia.outils import graphe, majorations_applicables, prix_et_accord, sans_accents, tva_applicable
 from ia.schemas import ChantierExtrait, Extraction, Ouvrage
 
 DONNEES = Path(__file__).resolve().parents[1] / "data" / "clean"
@@ -33,22 +31,13 @@ MAJORATIONS = {"depose_totale": "dépose totale", "etage_sans_ascenseur": "étag
 
 # --- Petits outils ----------------------------------------------------------------------------
 
-@lru_cache(maxsize=1)
-def graphe():
-    return construire_graphe()
-
-
-def decimal(valeur) -> Decimal:
-    return Decimal(str(valeur))
-
-
 def arrondi(montant: Decimal) -> Decimal:
     return montant.quantize(CENTIME, ROUND_HALF_UP)
 
 
-def nombre(valeur) -> str:
+def nombre(valeur: Decimal) -> str:
     """Sans zéros inutiles : 5.5, 10, 5.625."""
-    return f"{decimal(valeur).normalize():f}"
+    return f"{valeur.normalize():f}"
 
 
 def lire_csv(nom):
@@ -107,11 +96,6 @@ def choisir_produit(o: Ouvrage):
     return None, "pas de modèle équivalent dans le référentiel"
 
 
-def sans_accents(texte):
-    texte = unicodedata.normalize("NFD", texte.lower())
-    return "".join(c for c in texte if unicodedata.category(c) != "Mn")
-
-
 # --- Client et chantier ------------------------------------------------------------------------
 
 def mots_du_nom(nom):
@@ -138,7 +122,7 @@ def trouver_client(nom, client_id, points):
 
 
 def decrire_chantier(fiche: ChantierExtrait, chantier_id, client_id, points):
-    """Le chantier au format du contrat, plus les conditions de pose et l'usage du local."""
+    """Le chantier au format du contrat, plus les conditions de pose et s'il s'agit d'un local professionnel."""
     chantiers = lire_csv("chantiers")
     connu = {}
     if chantier_id:
@@ -155,7 +139,7 @@ def decrire_chantier(fiche: ChantierExtrait, chantier_id, client_id, points):
         annee = int(connu["annee_construction"])
     plus_2_ans = booleen(connu.get("logement_plus_2_ans"))
     if annee is not None:
-        plus_2_ans = requetes.ANNEE_EN_COURS - annee > 2
+        plus_2_ans = ANNEE_EN_COURS - annee > 2
 
     conditions = []
     if fiche.etage is not None and fiche.etage >= 2 and fiche.ascenseur is None:
@@ -166,40 +150,34 @@ def decrire_chantier(fiche: ChantierExtrait, chantier_id, client_id, points):
     if fiche.hyper_centre_abf or (fiche.hyper_centre_abf is None and booleen(connu.get("hyper_centre_abf"))):
         conditions.append("hyper_centre_abf")
 
-    usage = "habitation"
-    if fiche.type_logement == "local_commercial":
-        usage = "local_professionnel"
-    elif fiche.partie_commerciale:
+    local_pro = fiche.type_logement == "local_commercial"
+    if fiche.partie_commerciale and not local_pro:
         points.append("Une partie est un local commercial : les ouvrages concernés passent à 20 % de TVA, "
                       "répartition à préciser.")
     return {"id": chantier_id or id_suivant(chantiers, "CHA-"),
             "ville": fiche.ville or connu.get("ville") or None,
-            "annee_construction": annee, "logement_plus_2_ans": plus_2_ans}, conditions, usage
+            "annee_construction": annee, "logement_plus_2_ans": plus_2_ans}, conditions, local_pro
 
 
 # --- Calcul --------------------------------------------------------------------------------------
 
-def lignes_ouvrage(ref, o: Ouvrage, chantier, conditions, usage, points):
+def lignes_ouvrage(ref, o: Ouvrage, chantier, conditions, local_pro, points):
     """Les lignes produit et pose d'un ouvrage, et les règles appliquées."""
-    G = graphe()
-    p = G.nodes[requetes.produit(G, ref)]
-    tva = requetes.quelle_tva(G, ref, chantier["annee_construction"], usage,
-                              logement_plus_2_ans=chantier["logement_plus_2_ans"])
+    p = prix_et_accord(ref)
+    tva = tva_applicable(ref, chantier["annee_construction"], chantier["logement_plus_2_ans"], local_pro)
     points += tva["points_a_verifier"]
     if tva["regle"] == "RGE-FEN-01":
         points.append("Facteur Sw des fenêtres absent du référentiel : condition RGE (Sw >= 0,3) à confirmer.")
 
-    accord = requetes.accord_du_produit(G, ref)
-    actif = accord["statut"] in ("actif", "expire bientôt")
-    if accord["statut"] == "expiré":
-        points.append(f"{p['nom']} : accord {accord['accord_id']} expiré, achat sans remise.")
+    if p["accord_id"] and not p["accord_actif"]:
+        points.append(f"{p['nom']} : accord {p['accord_id']} expiré, achat sans remise.")
     if o.dimensions_cm:
         catalogue = [int(n) for n in re.findall(r"\d+", p["dimensions_standard"] or "")]
         if sorted(o.dimensions_cm) != sorted(catalogue):
             points.append(f"{p['nom']} : {' x '.join(map(str, o.dimensions_cm))} cm dans la note, "
                           f"{p['dimensions_standard']} au catalogue, prix à confirmer.")
 
-    quantite, taux, accord_id = decimal(o.quantite), nombre(tva["taux"]), accord["accord_id"] if actif else None
+    quantite, taux = Decimal(o.quantite), nombre(tva["taux"])
 
     def ligne(type_ligne, designation, quantite, unite, prix, **autres):
         return {"type_ligne": type_ligne, "produit_ref": None, "designation": designation,
@@ -207,16 +185,14 @@ def lignes_ouvrage(ref, o: Ouvrage, chantier, conditions, usage, points):
                 "remise_pct": "0.00", "accord_id": None, "taux_tva": taux,
                 "total_ht": str(arrondi(quantite * prix))} | autres
 
-    conditions = conditions + (["depose_totale"] if o.depose else [])
-    majorations = requetes.majorations(G, conditions)
-    coef = 1 + sum((decimal(m["pct"]) for m in majorations), Decimal(0)) / 100
-    detail = "".join(f", {MAJORATIONS[G.nodes['regle:' + m['regle']]['declencheur']]} (+{m['pct']:g} %)"
-                     for m in majorations)
+    majorations = majorations_applicables(conditions + (["depose_totale"] if o.depose else []))
+    coef = 1 + sum((m["pct"] for m in majorations), Decimal(0)) / 100
+    detail = "".join(f", {MAJORATIONS[m['condition']]} (+{nombre(m['pct'])} %)" for m in majorations)
     lignes = [
-        ligne("produit", p["nom"], quantite, "u", decimal(p["prix_vente_ht"]),
-              produit_ref=ref, accord_id=accord_id),
-        ligne("pose", f"Pose : {p['nom']}{detail}", decimal(p["temps_pose_h"]) * quantite * coef, "h",
-              decimal(p["taux_horaire_pose_ht"])),
+        ligne("produit", p["nom"], quantite, "u", p["prix_vente_ht"],
+              produit_ref=ref, accord_id=p["accord_id"] if p["accord_actif"] else None),
+        ligne("pose", f"Pose : {p['nom']}{detail}", p["temps_pose_h"] * quantite * coef, "h",
+              p["taux_horaire_pose_ht"]),
     ]
     return lignes, [tva["regle"]] + [m["regle"] for m in majorations]
 
@@ -235,7 +211,7 @@ def chiffrer(fiche: Extraction, client_id=None, chantier_id=None) -> dict:
     """Le pré-devis d'une fiche déjà extraite. Aucun appel au LLM."""
     points = []
     client = trouver_client(fiche.chantier.client_nom, client_id, points)
-    chantier, conditions, usage = decrire_chantier(fiche.chantier, chantier_id, client["id"], points)
+    chantier, conditions, local_pro = decrire_chantier(fiche.chantier, chantier_id, client["id"], points)
 
     lignes, regles, deposes, sans_depose = [], [], [], []
     for o in fiche.ouvrages:
@@ -245,7 +221,7 @@ def chiffrer(fiche: Extraction, client_id=None, chantier_id=None) -> dict:
         if ref is None:
             points.append(f"{NOMS[o.type]}, à chiffrer à la main : {raison} (note : « {o.texte_source} »).")
             continue
-        nouvelles, ids = lignes_ouvrage(ref, o, chantier, conditions, usage, points)
+        nouvelles, ids = lignes_ouvrage(ref, o, chantier, conditions, local_pro, points)
         lignes += nouvelles
         regles += ids
         (deposes if o.depose else sans_depose).append(NOMS[o.type].lower())

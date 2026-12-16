@@ -1,7 +1,6 @@
 """Rejoue le jeu de cas sur la vraie extraction, le vrai RAG et le vrai agent.
 
-Ces tests sont ignorés sans clé LLM (LLM_API_KEY, dans le .env), et tant que ia/rag.py
-n'existe pas pour les questions. Ils appellent le LLM, donc ils sont payants. Pour les lancer : python -m unittest ia.tests.test_ia_bout_en_bout -v
+Ces tests sont ignorés sans clé LLM (LLM_API_KEY, dans le .env). Ils appellent le LLM, donc ils sont payants. Pour les lancer : python -m unittest ia.tests.test_ia_bout_en_bout -v
 """
 
 import importlib

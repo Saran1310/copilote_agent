@@ -23,7 +23,7 @@
       "id": "Q03",
       "question": "Le volet roulant solaire Bubendorff ouvre-t-il droit à la TVA à 5,5 % ?",
       "trouve": true,
-      "doit_contenir": [["non", "pas éligible", "n'est pas"], ["0,22", "0.22"]],
+      "doit_contenir": [["non", "pas éligible", "n'est pas", "pas droit"], ["0,22", "0.22"]],
       "sources_attendues": ["RGE-VOLET-04"],
       "sources_interdites": [],
       "pourquoi": "VR-SOLAIRE-BUB-08 a Delta R = 0,22, la règle demande strictement plus de 0,22 : seuil non atteint."

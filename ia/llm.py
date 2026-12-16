@@ -6,6 +6,7 @@ _appeler_claude et la déclarer dans FOURNISSEURS.
 """
 
 import os
+from contextlib import contextmanager
 from typing import TypeVar
 
 from dotenv import load_dotenv
@@ -91,15 +92,18 @@ def _appeler_claude(cle, modele, consigne, message, format_sortie):
     return reponse.parsed_output
 
 
+@contextmanager
 def _client_gemini(cle):
     import httpx2
     from google import genai
     from google.genai import types
 
-    return genai.Client(api_key=cle, http_options=types.HttpOptions(
-        timeout=DELAI_PAR_ESSAI_S * 1000,  # en millisecondes
-        httpx_client=httpx2.Client(),
-        retry_options=types.HttpRetryOptions(attempts=1 + NOUVEAUX_ESSAIS)))
+    # La bibliothèque ne ferme pas un client HTTP qu'on lui donne : c'est à nous de le faire.
+    with httpx2.Client() as http:
+        yield genai.Client(api_key=cle, http_options=types.HttpOptions(
+            timeout=DELAI_PAR_ESSAI_S * 1000,  # en millisecondes
+            httpx_client=http,
+            retry_options=types.HttpRetryOptions(attempts=1 + NOUVEAUX_ESSAIS)))
 
 
 def _appeler_gemini(cle, modele, consigne, message, format_sortie):
