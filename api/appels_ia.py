@@ -19,7 +19,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as DelaiFutur
 
-from api import fictif
+from api import donnees, fictif
 from api.erreurs import ErreurAPI
 
 DELAI_MAX_S = 60
@@ -58,15 +58,24 @@ def executer(fonction, *args, **kwargs):
         raise ErreurAPI(422, "ENTREE_INVALIDE", str(e))
 
 
+POINT_EXEMPLE = ("Pré-devis d'exemple : l'IA n'est pas encore branchée, "
+                 "ce chiffrage ne vient pas de vos notes.")
+
+
 def pre_devis(notes: str, client_id: str | None, chantier_id: str | None) -> dict:
+    """Prépare le pré-devis (agent de P3, ou exemple du contrat), l'enregistre en
+    `a_valider` et le renvoie tel qu'il est en base, avec son numéro définitif."""
     agent = module_ia("ia.agent")
     if agent is None:
-        return fictif.copie(fictif.PRE_DEVIS)
-    debut = time.perf_counter()
-    devis = executer(agent.pre_devis, notes, client_id=client_id, chantier_id=chantier_id)
-    # Chronomètre du gain (contrat : duree_ms), si l'agent ne l'a pas mesuré.
-    devis.setdefault("duree_ms", round((time.perf_counter() - debut) * 1000))
-    return devis
+        devis = fictif.copie(fictif.PRE_DEVIS)
+        devis["points_a_verifier"].insert(0, POINT_EXEMPLE)
+    else:
+        debut = time.perf_counter()
+        devis = executer(agent.pre_devis, notes, client_id=client_id, chantier_id=chantier_id)
+        # Chronomètre du gain (contrat : duree_ms), si l'agent ne l'a pas mesuré.
+        devis.setdefault("duree_ms", round((time.perf_counter() - debut) * 1000))
+    devis_id = donnees.enregistrer_pre_devis(devis, notes)
+    return donnees.detail_devis(devis_id)
 
 
 def repondre(question: str) -> dict:
