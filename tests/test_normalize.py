@@ -8,6 +8,7 @@ import pytest
 
 from src.ingest.normalize import (
     choisir_forme_canonique,
+    cle_reference,
     cle_texte,
     date_inversion_possible,
     date_iso_semaine,
@@ -291,3 +292,13 @@ def test_nom_jour(brute, attendu):
 def test_identifiant():
     assert identifiant("CLI", 7) == "CLI-007"
     assert identifiant("CHA", 123) == "CHA-123"
+
+
+@pytest.mark.parametrize("texte", ["FENPVC2V", "FEN PVC 2V", "FEN-PVC-2V", "fen-pvc-2v", " Fen PVC 2V "])
+def test_cle_reference_ignore_espaces_et_ponctuation(texte):
+    assert cle_reference(texte) == "fenpvc2v"
+
+
+def test_cle_reference_designation():
+    assert cle_reference("Porte-fenêtre PVC") == cle_reference("PORTE FENETRE PVC") == "portefenetrepvc"
+    assert cle_reference(None) is None

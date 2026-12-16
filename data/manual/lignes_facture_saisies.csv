@@ -1,0 +1,20 @@
+facture_id;ref_fournisseur;designation;quantite;prix_unitaire_ht
+FA4288;FENPVC2V;Fenêtre PVC 2 vantaux;6;394.97
+FA4288;PF PVC;Porte-fenêtre PVC;6;587.50
+FA4288;FEN-BOIS-2V;Fenêtre bois 2 vantaux;7;496.70
+F-1123;BAIE ALU 240;Baie coulissante alu 240;8;1548.72
+F-1123;FEN BOIS 2V;Fenêtre bois 2 vantaux;1;499.47
+F-1123;PF PVC;Porte-fenêtre PVC;4;598.80
+F-9694;FEN PVC 2V;Fenêtre PVC 2 vantaux;6;379.79
+F-9694;BAIE ALU 240;Baie coulissante alu 240;3;1502.35
+FA5369;FEN-ALU-1V;Fenêtre alu 1 vantail;2;367.68
+FA5369;PF-PVC;Porte-fenêtre PVC;8;567.58
+FA5369;VR-ELEC;Volet roulant électrique;6;312.76
+FA5369;FEN-BOIS-2V;Fenêtre bois 2 vantaux;4;492.49
+FA5369;VB-BOIS;Volet battant bois;3;231.89
+2026/5758;FEN-PVC-2V;Fenêtre PVC 2 vantaux;4;364.91
+2026/5758;PF-PVC;Porte-fenêtre PVC;7;600.02
+2026/5758;VB-BOIS;Volet battant bois;7;236.76
+FA9615;FEN BOIS 2V;Fenêtre bois 2 vantaux;1;475.95
+FA9615;VBBOIS;Volet battant bois;8;215.69
+FA9615;PFPVC;Porte-fenêtre PVC;6;572.65

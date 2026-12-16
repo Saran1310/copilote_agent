@@ -86,6 +86,15 @@ def cle_texte(texte) -> str | None:
     return sans_accents(propre).casefold()
 
 
+def cle_reference(texte) -> str | None:
+    """Clé d'une réf ou désignation : cle_texte sans espaces ni ponctuation.
+
+    'FENPVC2V', 'FEN PVC 2V', 'FEN-PVC-2V' -> 'fenpvc2v'.
+    """
+    cle = cle_texte(texte)
+    return None if cle is None else re.sub(r"[^0-9a-z]", "", cle)
+
+
 def est_majuscules(texte: str) -> bool:
     lettres = [c for c in texte if c.isalpha()]
     return bool(lettres) and all(c.isupper() for c in lettres)

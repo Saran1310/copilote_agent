@@ -1,2 +1,4 @@
 # Données brutes : stockées octet pour octet, sans conversion des fins de ligne.
 data/raw/** -text
+# Saisies manuelles : même traitement (empreintes SHA-256 dans le rapport qualité).
+data/manual/** -text
