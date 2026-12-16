@@ -6,6 +6,7 @@ _appeler_claude et la déclarer dans FOURNISSEURS.
 """
 
 import os
+import time
 from contextlib import contextmanager
 from typing import TypeVar
 
@@ -19,6 +20,8 @@ DELAI_PAR_ESSAI_S = 25
 NOUVEAUX_ESSAIS = 1
 MODELE_CLAUDE = "claude-opus-5-5"
 MODELE_GEMINI = "gemini-3.5-flash-lite"
+MODELE_GROQ = "openai/gpt-oss-120b"
+URL_GROQ = "https://api.groq.com/openai/v1/chat/completions"
 # Modèles pour lesquels l'API peut passer à un autre modèle en cas de refus à tort.
 CLAUDE_AVEC_REPLI = ("claude-opus-5-5", "claude-sonnet-5-5")
 
@@ -147,4 +150,64 @@ def _appeler_gemini(cle, modele, consigne, message, format_sortie):
         raise LLMErreur("La réponse du LLM ne suit pas le format demandé.") from e
 
 
-FOURNISSEURS = {"claude": _appeler_claude, "gemini": _appeler_gemini}
+def _client_groq(cle):
+    import httpx2
+
+    return httpx2.Client(headers={"Authorization": f"Bearer {cle}"}, timeout=DELAI_PAR_ESSAI_S)
+
+
+def _appeler_groq(cle, modele, consigne, message, format_sortie):
+    import httpx2
+
+    modele = modele or MODELE_GROQ
+    corps = {
+        "model": modele,
+        "reasoning_effort": "medium",
+        "temperature": 0,  # la même note doit donner le même devis
+        "messages": [{"role": "system", "content": consigne}, {"role": "user", "content": message}],
+        "response_format": {"type": "json_schema", "json_schema": {
+            "name": format_sortie.__name__, "strict": True, "schema": format_sortie.model_json_schema()}},
+    }
+    try:
+        with _client_groq(cle) as client:
+            for essai in range(1 + NOUVEAUX_ESSAIS):
+                dernier = essai == NOUVEAUX_ESSAIS
+                try:
+                    reponse = client.post(URL_GROQ, json=corps)
+                except httpx2.TimeoutException:
+                    if dernier:
+                        raise
+                    continue
+                if dernier or (reponse.status_code != 429 and reponse.status_code < 500):
+                    break
+                time.sleep(1)
+    except httpx2.TimeoutException as e:
+        raise LLMDelaiDepasse("Le LLM n'a pas répondu à temps.") from e
+    except httpx2.HTTPError as e:
+        raise LLMErreur("Connexion au LLM impossible.") from e
+
+    code = reponse.status_code
+    if code == 504:
+        raise LLMDelaiDepasse("Le LLM n'a pas répondu à temps.")
+    if code in (401, 403):
+        raise LLMNonConfigure("LLM_API_KEY est refusée par le fournisseur.")
+    if code == 404:
+        raise LLMNonConfigure(f"LLM_MODEL « {modele} » introuvable.")
+    if code == 429:
+        raise LLMErreur("Limite d'appels au LLM atteinte, réessayer plus tard.")
+    if code != 200:
+        raise LLMErreur(f"Erreur {code} du LLM.")
+    try:
+        choix = reponse.json()["choices"][0]
+        arret, texte = choix["finish_reason"], choix["message"]["content"]
+    except (ValueError, KeyError, IndexError, TypeError) as e:
+        raise LLMErreur("Réponse du LLM illisible.") from e
+    if arret != "stop" or not texte:
+        raise LLMErreur(f"Réponse du LLM inutilisable (arrêt : {arret}).")
+    try:
+        return format_sortie.model_validate_json(texte)
+    except ValidationError as e:
+        raise LLMErreur("La réponse du LLM ne suit pas le format demandé.") from e
+
+
+FOURNISSEURS = {"claude": _appeler_claude, "gemini": _appeler_gemini, "groq": _appeler_groq}

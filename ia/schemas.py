@@ -33,9 +33,10 @@ class Ouvrage(BaseModel):
 class ChantierExtrait(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    client_nom: Optional[str]
+    client_nom: Optional[str] = Field(description="Nom du client, même cité seul : « visite Gaudin », « SCI Tilleuls »")
     ville: Optional[str]
-    type_logement: Literal["maison", "appartement", "immeuble", "local_commercial", "inconnu"]
+    type_logement: Literal["maison", "appartement", "immeuble", "local_commercial", "inconnu"] = Field(
+        description="immeuble si la note parle de plusieurs logements ou d'une copropriété")
     partie_commerciale: bool = Field(description="true si une partie au moins est un local professionnel")
     annee_construction: Optional[int]
     etage: Optional[int] = Field(description="0 pour un rez-de-chaussée")

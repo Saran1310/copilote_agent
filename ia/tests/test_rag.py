@@ -96,6 +96,24 @@ class GardeFous(unittest.TestCase):
             rag.repondre("  ")
 
 
+class ProduitPourLaTva(unittest.TestCase):
+    """Même produit que le pré-devis, sauf si la question en nomme un autre."""
+
+    def refs(self, question):
+        return {c["id"] for c in rag._sans_doublons_tva(question, outils.chunks_proches(question))}
+
+    def test_produit_du_pre_devis(self):
+        refs = self.refs("Quelle TVA pour la baie alu des Gaudin ?")
+        self.assertIn("KL-BAIE-ALU-02", refs)
+        self.assertNotIn("BAIE-ALU-240", refs)
+
+    def test_fournisseur_nomme(self):
+        self.assertIn("BAIE-ALU-240", self.refs("Quelle TVA pour la baie alu Kpro ?"))
+
+    def test_question_de_prix_inchangee(self):
+        self.assertIn("BAIE-ALU-240", self.refs("Quel est le prix de la baie coulissante alu 240 ?"))
+
+
 class TvaDansLesExtraits(unittest.TestCase):
     """Le LLM reçoit le taux calculé par le code, le même que celui du pré-devis."""
 

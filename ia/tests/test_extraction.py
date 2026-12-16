@@ -211,5 +211,64 @@ class AppelAGemini(unittest.TestCase):
             extraire_notes("note")
 
 
+class AppelAGroq(unittest.TestCase):
+    def setUp(self):
+        self.requetes = []
+        env = {"LLM_PROVIDER": "groq", "LLM_API_KEY": "cle-de-test", "LLM_MODEL": ""}
+        for patch in (mock.patch.dict(os.environ, env), mock.patch.object(llm.time, "sleep")):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def serveur(self, repondre):
+        def traiter(requete):
+            self.requetes.append(requete)
+            return repondre(requete)
+
+        patch = mock.patch.object(llm, "_client_groq", side_effect=lambda cle: httpx2.Client(
+            transport=httpx2.MockTransport(traiter)))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def message(self, texte, arret="stop"):
+        return lambda _: httpx2.Response(200, json={"choices": [
+            {"message": {"role": "assistant", "content": texte}, "finish_reason": arret}]})
+
+    def test_note_envoyee_et_fiche_rendue(self):
+        cas = charger("pre_devis")[0]
+        self.serveur(self.message(json.dumps(fiche_parfaite(cas))))
+        self.assertEqual(verifier_extraction(cas, extraire_notes(cas["notes"]).model_dump()), [])
+        corps = json.loads(self.requetes[0].content)
+        self.assertEqual(corps["model"], llm.MODELE_GROQ)
+        self.assertIn("visite Gaudin", corps["messages"][1]["content"])
+        self.assertTrue(corps["response_format"]["json_schema"]["strict"])
+
+    def test_reponses_inutilisables(self):
+        for texte, arret in [("", "stop"), ('{"chantier": ', "length"), ("{}", "stop")]:
+            with self.subTest(texte=texte):
+                self.serveur(self.message(texte, arret))
+                with self.assertRaises(llm.LLMErreur):
+                    extraire_notes("note")
+
+    def test_erreurs_du_fournisseur(self):
+        for code, attendue, appels in [(400, llm.LLMErreur, 1), (401, llm.LLMNonConfigure, 1),
+                                       (404, llm.LLMNonConfigure, 1), (429, llm.LLMErreur, 2),
+                                       (503, llm.LLMErreur, 2), (504, llm.LLMDelaiDepasse, 2)]:
+            with self.subTest(code=code):
+                self.requetes.clear()
+                self.serveur(lambda _: httpx2.Response(code, json={"error": {"message": "non"}}))
+                with self.assertRaises(llm.LLMErreur) as contexte:
+                    extraire_notes("note")
+                self.assertIs(type(contexte.exception), attendue)
+                self.assertEqual(len(self.requetes), appels)
+
+    def test_delai_depasse(self):
+        def trop_long(requete):
+            raise httpx2.ReadTimeout("trop long", request=requete)
+        self.serveur(trop_long)
+        with self.assertRaises(llm.LLMDelaiDepasse):
+            extraire_notes("note")
+        self.assertEqual(len(self.requetes), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
