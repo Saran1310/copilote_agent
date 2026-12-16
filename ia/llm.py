@@ -162,7 +162,7 @@ def _appeler_groq(cle, modele, consigne, message, format_sortie):
     modele = modele or MODELE_GROQ
     corps = {
         "model": modele,
-        "reasoning_effort": "low",
+        "reasoning_effort": "medium",
         "messages": [{"role": "system", "content": consigne}, {"role": "user", "content": message}],
         "response_format": {"type": "json_schema", "json_schema": {
             "name": format_sortie.__name__, "strict": True, "schema": format_sortie.model_json_schema()}},

@@ -15,6 +15,8 @@ Les deux fonctions rendent exactement le JSON décrit dans `docs/contrats.md`.
 
 Tous les appels au LLM passent par `appeler_llm()`, dans `llm.py`, qui lit `LLM_PROVIDER`, `LLM_API_KEY` et `LLM_MODEL` dans le `.env`. `LLM_PROVIDER` vaut `claude`, `gemini` ou `groq`. On s'arrête après 2 essais de 25 s.
 
+Avec Groq (`openai/gpt-oss-120b`), 87 réponses justes sur 90 le 16/12 (5 passages sur les 4 notes et les 14 questions), en 2 s en moyenne et 7 s au plus. Il oublie parfois le nom du client quand la note commence par « Rouxel mémo vocal », et « dressing + biblio salon ? » part souvent en entier dans les points à vérifier. Les consignes ont changé depuis les essais avec Gemini ci-dessous, qui sont à refaire.
+
 Essais du 16/12 sur les 4 notes : `gemini-3.5-flash-lite` donne des fiches conformes à chaque passage, en 2 à 6 s par note. `gemini-3.6-flash` donne aussi des fiches justes, mais il dépasse parfois le délai ou le quota de notre clé. Limite : ce sont les notes qui ont servi à écrire le prompt, il faudra l'essayer sur d'autres.
 
 Installation : `pip install -r ia/requirements.txt`
