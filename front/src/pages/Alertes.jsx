@@ -1,6 +1,7 @@
-import { useCallback } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
+import Bouton from '../components/Bouton'
 import { BadgeNiveau } from '../components/BadgeStatut'
 import Chargement from '../components/Chargement'
 import EnteteDePage from '../components/EnteteDePage'
@@ -14,11 +15,12 @@ const CATEGORIES = [
   { titre: 'Accords fournisseurs', types: ['accord_expire', 'hors_accord'] },
   { titre: 'Devis sans réponse', types: ['devis_sans_reponse'] },
 ]
+// Au-delà, les devis sans réponse sont repliés : avec les vraies données, ils sont une trentaine.
+const NB_DEVIS_VISIBLES = 5
 
 export default function Alertes() {
   const alertes = useChargement(api.alertes)
-  // Pour retrouver la date d'envoi des devis sans réponse (non fournie dans l'alerte).
-  const devis = useChargement(useCallback(() => api.listerDevis('envoye'), []))
+  const [tousLesDevis, setTousLesDevis] = useState(false)
 
   if (alertes.chargement) return <Chargement texte="Chargement de vos alertes…" />
   if (alertes.erreur) return <MessageErreur erreur={alertes.erreur} onReessayer={alertes.recharger} />
@@ -33,19 +35,34 @@ export default function Alertes() {
       {triees.length === 0 && <p className="vide">Aucune alerte : tout est à jour.</p>}
       {CATEGORIES.map((c) => {
         const liste = triees.filter((a) => c.types.includes(a.type))
+        const sontDesDevis = c.types.includes('devis_sans_reponse')
+        // Devis : les plus anciens d'abord (date ISO, comparaison de texte) ; repliés au-delà de NB_DEVIS_VISIBLES.
+        const ordonnee = sontDesDevis ? [...liste].sort((a, b) => (a.date_envoi ?? '9').localeCompare(b.date_envoi ?? '9')) : liste
+        const visibles = sontDesDevis && !tousLesDevis ? ordonnee.slice(0, NB_DEVIS_VISIBLES) : ordonnee
+        const caches = ordonnee.length - visibles.length
         return (
           <section key={c.titre} aria-labelledby={`cat-${c.types[0]}`}>
             <h2 id={`cat-${c.types[0]}`}>
               {c.titre} <span className="ref">({liste.length})</span>
             </h2>
+            {sontDesDevis && liste.length > NB_DEVIS_VISIBLES && (
+              <p className="aide">
+                {liste.length} devis envoyés attendent une réponse depuis plus de 15 jours. Les plus anciens sont en premier.
+              </p>
+            )}
             {liste.length === 0 ? (
               <p className="vide">Rien à signaler.</p>
             ) : (
               <ul className="alertes">
-                {liste.map((a) => (
-                  <Alerte key={a.id} alerte={a} devisEnvoyes={devis.donnees} />
+                {visibles.map((a) => (
+                  <Alerte key={a.id} alerte={a} />
                 ))}
               </ul>
+            )}
+            {sontDesDevis && liste.length > NB_DEVIS_VISIBLES && (
+              <Bouton variante="discret" onClick={() => setTousLesDevis(!tousLesDevis)} aria-expanded={tousLesDevis}>
+                {tousLesDevis ? 'Réduire la liste' : `Voir les ${caches} autres devis`}
+              </Bouton>
             )}
           </section>
         )
@@ -64,10 +81,10 @@ export default function Alertes() {
   )
 }
 
-export function Alerte({ alerte: a, devisEnvoyes }) {
+export function Alerte({ alerte: a }) {
   const estDevis = a.cible?.type === 'devis'
-  const devis = estDevis ? devisEnvoyes?.find((d) => d.id === a.cible.id) : null
-  const jours = devis ? joursDepuis(devis.date_envoi) : null
+  // date_envoi est fournie par l'API pour les devis sans réponse (contrat §4).
+  const jours = estDevis ? joursDepuis(a.date_envoi) : null
 
   return (
     <li className={`carte alerte alerte-${a.niveau}`}>
@@ -87,7 +104,7 @@ export function Alerte({ alerte: a, devisEnvoyes }) {
           <>
             <dt><Icone nom="calendrier" taille={16} /> Envoyé le</dt>
             <dd>
-              {devis?.date_envoi ? formatDate(devis.date_envoi) : 'Date non renseignée'}
+              {a.date_envoi ? formatDate(a.date_envoi) : 'Date non renseignée'}
               {jours !== null && ` · il y a ${jours} jour${jours > 1 ? 's' : ''}`}
             </dd>
           </>

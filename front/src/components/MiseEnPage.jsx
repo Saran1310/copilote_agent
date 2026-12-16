@@ -62,7 +62,8 @@ function EtatConnexion() {
   if (erreur || donnees?.statut !== 'ok') return <span className="connexion ko">Copilote hors ligne</span>
   return (
     <span className="connexion ok" title={`Base : ${donnees.base} · Graphe : ${donnees.graphe} · IA : ${donnees.llm}`}>
-      {donnees.mode === 'fictif' ? 'Copilote en ligne · données de démonstration' : 'Copilote en ligne'}
+      {/* Les données du cas sont fictives ; « partiel » : une partie des réponses (brief) reste un exemple. */}
+      {['fictif', 'partiel'].includes(donnees.mode) ? 'Copilote en ligne · données de démonstration' : 'Copilote en ligne'}
     </span>
   )
 }

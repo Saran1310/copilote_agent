@@ -19,6 +19,7 @@ const MESSAGES = {
   BASE_INDISPONIBLE: "Vos données (devis, clients) sont momentanément inaccessibles. Réessayez dans quelques minutes.",
   LLM_NON_CONFIGURE: "L'assistant de rédaction n'est pas encore activé. Prévenez la personne qui s'occupe de l'application.",
   LLM_ERREUR: "L'assistant n'a pas pu traiter votre demande. Vos notes sont conservées : réessayez dans un instant.",
+  DEVIS_DEJA_TRAITE: "Ce devis a déjà été validé ou rejeté. Rechargez la page pour voir son statut.",
   REPONSE_ILLISIBLE: "Le copilote a renvoyé une réponse incomplète. Réessayez dans un instant.",
 }
 // Codes dont le message de l'API est déjà écrit pour Bruno (ex. « Le devis D2026-999 n'existe pas. »).
@@ -78,11 +79,17 @@ export const api = {
       corps: { notes, client_id: clientId || null, chantier_id: chantierId || null },
       delaiMs: DELAI_LLM_MS,
     }),
-  // decision : "valide" ou "rejete" ; lignes : seulement les lignes corrigées.
-  valider: (id, decision, lignes = []) =>
+  // decision : "valide" ou "rejete" ; lignes : seulement les lignes corrigées, désignées par leur id.
+  // dureeValidationMs : temps de relecture de Bruno, enregistré par l'API (contrat §4 et §7).
+  valider: (id, decision, lignes = [], dureeValidationMs = null) =>
     appeler(`/devis/${encodeURIComponent(id)}/validation`, {
       methode: 'POST',
-      corps: { decision, lignes, valide_par: 'Bruno' },
+      corps: {
+        decision,
+        lignes,
+        valide_par: 'Bruno',
+        ...(dureeValidationMs != null && { duree_validation_ms: Math.round(dureeValidationMs) }),
+      },
     }),
   question: (question) => appeler('/questions', { methode: 'POST', corps: { question }, delaiMs: DELAI_LLM_MS }),
   alertes: () => appeler('/alertes'),

@@ -38,9 +38,14 @@ export default function DocumentDevis({ devis, onMisAJour }) {
     setErreur(null)
     setEnCours(true)
     try {
-      const lignesCorrigees = decision === 'valide' ? corrections.map(({ l, q }) => ({ produit_ref: l.produit_ref, quantite: q })) : []
-      const nouveau = await api.valider(devis.id, decision, lignesCorrigees)
+      // Contrat §4 : une ligne corrigée est désignée par son id ; produit_ref seulement si l'API n'a pas donné d'id.
+      const lignesCorrigees =
+        decision === 'valide'
+          ? corrections.map(({ l, q }) => (l.id != null ? { id: l.id, quantite: q } : { produit_ref: l.produit_ref, quantite: q }))
+          : []
+      // Temps de relecture envoyé à l'API (duree_validation_ms) pour prouver le gain (contrat §7).
       const dureeRelectureMs = Date.now() - debutRelecture
+      const nouveau = await api.valider(devis.id, decision, lignesCorrigees, dureeRelectureMs)
       setQuantites({})
       onMisAJour?.(nouveau, decision, dureeRelectureMs)
     } catch (err) {
