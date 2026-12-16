@@ -1,0 +1,7 @@
+id;fournisseur;date_facture;montant_ht;montant_tva;montant_ttc;taux_tva;fichier_source;mention_manuscrite
+FA4288;KPRO Menuiseries;2026-01-27;9371.72;1874.34;11246.06;20;scan_DOC_20260156.jpg;
+F-1123;MENUIZ'OUEST;2026-02-22;15284.43;3056.89;18341.32;20;scan_IMG_20260569.jpg;
+F-9694;MENUIZ'OUEST;2026-03-17;6785.79;1357.16;8142.95;20;scan_Numérisation_20260392.jpg;PAYÉ
+FA5369;MENUIZ'OUEST;2026-04-27;9818.19;1963.64;11781.83;20;scan_DOC_20260452.jpg;voir avoir
+2026/5758;KPRO Menuiseries;2026-09-01;7317.10;1463.42;8780.52;20;scan_Numérisation_20260695.jpg;payé chq 12/03
+FA9615;FENÊTRALU SAS;2026-09-26;5637.37;1127.47;6764.84;20;scan_IMG_20260256.jpg;voir avoir

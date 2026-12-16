@@ -4,21 +4,21 @@
 
 ## 1. Synthèse
 
-- **268** anomalies dans la table `anomalies` : **205** à vérifier, **57** corrigées par hypothèse, **6** lignes écartées.
+- **279** anomalies dans la table `anomalies` : **216** à vérifier, **57** corrigées par hypothèse, **6** lignes écartées.
 - Les simples conversions de format ne sont pas des anomalies : elles sont comptées en section 3.
 
 | Table | Lignes |
 |---|---|
-| anomalies | 268 |
+| anomalies | 279 |
 | chantiers | 64 |
 | clients | 12 |
 | devis | 95 |
 | ecritures_compta | 219 |
-| factures | 0 |
+| factures | 6 |
 | lignes_devis | 0 |
-| lignes_facture | 0 |
+| lignes_facture | 19 |
 | poses | 109 |
-| produits_alias | 16 |
+| produits_alias | 23 |
 
 Anomalies par fichier et par action :
 
@@ -32,7 +32,10 @@ Anomalies par fichier et par action :
 | devis_Tilleuls_1.pdf | 2 | 0 | 0 |
 | devis_Tilleuls_2.pdf | 3 | 0 | 0 |
 | export_compta_2026_cabinet.csv | 69 | 0 | 0 |
+| factures_saisies.csv | 9 | 0 | 0 |
 | planning poses 2026.xlsx | 29 | 0 | 0 |
+| scan_Nume╠ürisation_20260392.jpg | 1 | 0 | 0 |
+| scan_Nume╠ürisation_20260695.jpg | 1 | 0 | 0 |
 
 ## 2. Règles de nettoyage
 
@@ -57,6 +60,14 @@ Règles du contrat (section 2), appliquées sans exception :
   le suivi, y existe pour le même client ; sinon rien n'est rattaché (anomalie à vérifier). Toutes les lignes
   lues sont dans `data/clean/devis_pdf/lignes_extraites.csv`. Totaux, TVA et attestation sont contrôlés,
   jamais corrigés.
+- **Factures fournisseurs** : pas d'OCR ; les 6 factures sont saisies à la main dans `data/manual/`
+  (`confiance_ocr` = 1.0, saisie vérifiée). `fichier_source` est le nom exact du scan dans `data/raw`, retrouvé
+  par son numéro ; les noms dont l'accent a été abîmé au dézippage ne sont pas renommés mais signalés.
+  Contrôlés sans correction : somme des lignes = HT, HT × 20 % = TVA, HT + TVA = TTC, présence dans l'export
+  compta (`piece_ref`), mentions manuscrites (« voir avoir », paiement daté d'avant la facture).
+  Les réfs lues (`FENPVC2V`, `PF PVC`…) vont dans `produits_alias` (source `facture`).
+- **Réfs produits** : une écriture est rattachée à une réf de Bruno si elle égale sa réf ou sa désignation à la
+  casse, aux accents, aux espaces et à la ponctuation près ; sinon elle est signalée.
 - **Clients** : même nom à la casse, aux accents et aux espaces près = même client ; `nom_source` garde les
   variantes. `ville` reste NULL : le suivi donne la ville du chantier, pas celle du client.
 - **Chantiers** : un client dans une ville. `etage_sans_ascenseur` est vrai quand un devis du chantier porte
@@ -432,6 +443,32 @@ Valeurs nettoyées sans hypothèse ; la valeur brute reste dans la colonne `<col
 | 182 | ecritures_compta | REL180 | debit | Debit= ; Credit= |
 | 189 | ecritures_compta | REL187 | debit | Debit= ; Credit= |
 
+### factures_saisies.csv
+
+#### facture absente de l'export compta (6)
+
+| Ligne | Table | Id | Champ | Valeur brute |
+|---|---|---|---|---|
+| 2 | factures | FA4288 | id | FA4288 |
+| 3 | factures | F-1123 | id | F-1123 |
+| 4 | factures | F-9694 | id | F-9694 |
+| 5 | factures | FA5369 | id | FA5369 |
+| 6 | factures | 2026/5758 | id | 2026/5758 |
+| 7 | factures | FA9615 | id | FA9615 |
+
+#### mention manuscrite « voir avoir » (2)
+
+| Ligne | Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|---|
+| 5 | factures | FA5369 | mention_manuscrite | voir avoir | avoir à rapprocher |
+| 7 | factures | FA9615 | mention_manuscrite | voir avoir | avoir à rapprocher |
+
+#### paiement noté avant la date de la facture (1)
+
+| Ligne | Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|---|
+| 6 | factures | 2026/5758 | mention_manuscrite | payé chq 12/03 | facture du 01/09 |
+
 ### planning poses 2026.xlsx
 
 #### heures réelles absentes (17)
@@ -472,6 +509,22 @@ Valeurs nettoyées sans hypothèse ; la valeur brute reste dans la colonne `<col
 | 48 | poses | 46 | equipe | Théo | Théo le 2026-05-15, aussi pose 45 |
 | 81 | poses | 79 | equipe | Théo | Théo le 2026-08-18, aussi pose 81 |
 | 83 | poses | 81 | equipe | Théo | Théo le 2026-08-18, aussi pose 79 |
+
+### scan_Nume╠ürisation_20260392.jpg
+
+#### nom du scan abîmé au dézippage (accent), fichier non renommé (1)
+
+| Ligne | Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|---|
+| 4 | factures | F-9694 | fichier_source | scan_Nume╠ürisation_20260392.jpg | nom d'origine scan_Numérisation_20260392.jpg |
+
+### scan_Nume╠ürisation_20260695.jpg
+
+#### nom du scan abîmé au dézippage (accent), fichier non renommé (1)
+
+| Ligne | Table | Id | Champ | Valeur brute | Détail |
+|---|---|---|---|---|---|
+| 6 | factures | 2026/5758 | fichier_source | scan_Nume╠ürisation_20260695.jpg | nom d'origine scan_Numérisation_20260695.jpg |
 
 ## 6. Corrigées par hypothèse
 
@@ -538,14 +591,16 @@ Produits, fournisseurs, règles et accords ne sont pas dans la base SQL (contrat
 
 Lus en lecture seule ; empreintes SHA-256 vérifiées identiques avant et après l'exécution.
 
-| Fichier (sous data/raw) | SHA-256 |
+| Fichier (sous data/) | SHA-256 |
 |---|---|
-| 3-Donnees-Ateliers-Michel-FICTIF/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx | afac9c0743b01080394c6ea2e4c4f6114d3d7ccc65c2946b6ac897469cf6cf6c |
-| 3-Donnees-Ateliers-Michel-FICTIF/01-Tableurs-de-Bruno/planning poses 2026.xlsx | 0a0756c99b1dead3327f1b45ac73a46a48cc3777b8856eec8d03873955ee7d78 |
-| 3-Donnees-Ateliers-Michel-FICTIF/02-Comptabilite/export_compta_2026_cabinet.csv | 51ed9d9f47dd99a4e39014267de1f3f1f499e950ab89b2edc16a7d07b94aec69 |
-| 2-Referentiels-Ateliers-Michel.xlsx | ac4ed46450b1f815299cf61c82bd4186b4762535c182cd44008d39941692cc48 |
-| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Pasquier_3.pdf | cd76f376f0c6fa1bc1ecff90f9525bda5a99ac80ba41e0b66f98b339f4c27f0d |
-| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Pasquier_5.pdf | f9e1b97115214c8b286b170b8f2e93311a4492eed149dc0b59d07b7bd43a852e |
-| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Saint-Sylvain_4.pdf | e0e12c32b73de8b1782eb22da2c146d29beb04a08da18674e6a1de2c27759008 |
-| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Tilleuls_1.pdf | 8814f1db0c02fc220f34b7df29855304530761b1945ec43e22a61d5a25d91e0d |
-| 3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Tilleuls_2.pdf | 6a5112b4f019a150396e28f10cda03d367427a6f7761bacbca6b4303ffb36bcc |
+| raw/3-Donnees-Ateliers-Michel-FICTIF/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx | afac9c0743b01080394c6ea2e4c4f6114d3d7ccc65c2946b6ac897469cf6cf6c |
+| raw/3-Donnees-Ateliers-Michel-FICTIF/01-Tableurs-de-Bruno/planning poses 2026.xlsx | 0a0756c99b1dead3327f1b45ac73a46a48cc3777b8856eec8d03873955ee7d78 |
+| raw/3-Donnees-Ateliers-Michel-FICTIF/02-Comptabilite/export_compta_2026_cabinet.csv | 51ed9d9f47dd99a4e39014267de1f3f1f499e950ab89b2edc16a7d07b94aec69 |
+| raw/2-Referentiels-Ateliers-Michel.xlsx | ac4ed46450b1f815299cf61c82bd4186b4762535c182cd44008d39941692cc48 |
+| raw/3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Pasquier_3.pdf | cd76f376f0c6fa1bc1ecff90f9525bda5a99ac80ba41e0b66f98b339f4c27f0d |
+| raw/3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Pasquier_5.pdf | f9e1b97115214c8b286b170b8f2e93311a4492eed149dc0b59d07b7bd43a852e |
+| raw/3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Saint-Sylvain_4.pdf | e0e12c32b73de8b1782eb22da2c146d29beb04a08da18674e6a1de2c27759008 |
+| raw/3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Tilleuls_1.pdf | 8814f1db0c02fc220f34b7df29855304530761b1945ec43e22a61d5a25d91e0d |
+| raw/3-Donnees-Ateliers-Michel-FICTIF/04-Devis-anciens/devis_Tilleuls_2.pdf | 6a5112b4f019a150396e28f10cda03d367427a6f7761bacbca6b4303ffb36bcc |
+| manual/factures_saisies.csv | d248866a934b806d39db7b2a5671fec1403de97751482c3d632a8cb7143f9082 |
+| manual/lignes_facture_saisies.csv | 8228f2268ec02ab380c5044d9f6f3b9cc95a9d6b8342ee727b1295d42becd1c1 |

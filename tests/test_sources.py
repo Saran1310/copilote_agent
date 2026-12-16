@@ -1,5 +1,7 @@
 """Tests des règles propres à chaque source (compta, devis, référentiel) et du journal."""
 
+from datetime import date
+
 import pandas as pd
 import pytest
 
@@ -203,7 +205,7 @@ def testtexte_csv_graphe(valeur, attendu):
 
 from src.ingest import devis_pdf  # noqa: E402
 from src.ingest.common import RAW_DIR, trouver_dossier  # noqa: E402
-from src.ingest.normalize import cle_texte  # noqa: E402
+from src.ingest.normalize import cle_reference  # noqa: E402
 
 PDFS = sorted(trouver_dossier("devis_pdf", RAW_DIR).glob("*.pdf"), key=lambda p: p.name)
 
@@ -261,7 +263,8 @@ def _pdf_test(**changements):
 
 def _problemes(pdf, fichier="devis_Hamon_1.pdf", total_suivi=None):
     journal = JournalAnomalies()
-    lignes = devis_pdf.construire(pdf, fichier, None, {cle_texte("Porte-fenêtre PVC"): "PF-PVC"}, {"PF-PVC": 890.0}, journal)
+    refs = {cle_reference("Porte-fenêtre PVC"): "PF-PVC"}
+    lignes = devis_pdf.construire(pdf, fichier, None, refs, {"PF-PVC": 890.0}, journal)
     devis_pdf.controler_totaux(pdf, lignes, fichier, journal, total_suivi)
     return lignes, journal.dataframe()["probleme"].tolist()
 
@@ -321,3 +324,140 @@ def test_produit_de_bruno_sans_categorie_refuse():
     }
     with pytest.raises(ValueError, match="NOUVEAU-01"):
         graphe.construire(ref)
+
+
+# --- Factures fournisseurs (saisies à la main) ----------------------------------------
+
+from src.ingest import factures  # noqa: E402
+
+
+def _saisie(lignes_csv: str) -> pd.DataFrame:
+    lignes = [l.split(";") for l in lignes_csv.strip().splitlines()]
+    df = pd.DataFrame(lignes[1:], columns=lignes[0]).map(lambda v: v or None)
+    df["ligne_source"] = range(2, len(df) + 2)
+    return df
+
+
+FACTURES_TEST = """id;fournisseur;date_facture;montant_ht;montant_tva;montant_ttc;taux_tva;fichier_source;mention_manuscrite
+F1;KPRO Menuiseries;2026-09-01;1000.00;200.00;1200.00;20;scan_1.jpg;payé chq 12/03
+F2;MENUIZ'OUEST;2026-03-17;500.00;100.00;600.00;20;scan_2.jpg;PAYÉ
+F3;FENÊTRALU SAS;2026-04-27;300.00;66.00;360.00;20;scan_3.jpg;voir avoir"""
+LIGNES_TEST = """facture_id;ref_fournisseur;designation;quantite;prix_unitaire_ht
+F1;FENPVC2V;Fenêtre PVC 2 vantaux;2;500.00
+F2;PF PVC;Porte-fenêtre PVC;1;500.00
+F3;VBBOIS;Volet battant bois;1;290.00
+F9;VR-ELEC;Volet roulant électrique;1;495.00"""
+
+
+def _factures_test(pieces_compta=frozenset({"F1", "F2", "F3"})):
+    journal = JournalAnomalies()
+    table, lignes = factures.construire(_saisie(FACTURES_TEST), _saisie(LIGNES_TEST), "f.csv", "l.csv", journal)
+    factures.controler(table, lignes, set(pieces_compta), "f.csv", journal)
+    return table, lignes, journal.dataframe()
+
+
+def test_factures_valeurs_et_valeurs_brutes():
+    table, lignes, _ = _factures_test()
+    f1 = table.set_index("id").loc["F1"]
+    assert (f1["montant_ht"], f1["montant_ht_source"], f1["taux_tva"], f1["date_facture"], f1["confiance_ocr"]) == \
+        (1000.0, "1000.00", 20.0, "2026-09-01", 1.0)
+    assert lignes["facture_id"].tolist() == ["F1", "F2", "F3"]  # F9 : facture inconnue, écartée
+    assert lignes.loc[0, "quantite"] == 2.0 and lignes.loc[0, "prix_unitaire_ht_source"] == "500.00"
+
+
+def test_factures_controles():
+    _, _, anomalies = _factures_test()
+    trouvees = set(zip(anomalies["id_cible"], anomalies["probleme"], anomalies["action"]))
+    assert trouvees == {
+        ("F9", "ligne rattachée à une facture inconnue", "ignoree"),
+        ("F1", "paiement noté avant la date de la facture : facture du 01/09", "a_verifier"),
+        ("F3", "somme des lignes différente du montant HT : 290.00 €", "a_verifier"),
+        ("F3", "TVA différente de HT × 20 % : 60.00 € attendus", "a_verifier"),
+        ("F3", "TTC différent de HT + TVA : 366.00 € attendus", "a_verifier"),
+        ("F3", "mention manuscrite « voir avoir » : avoir à rapprocher", "a_verifier"),
+    }  # F2 « PAYÉ » : rien à signaler
+
+
+def test_factures_absentes_de_la_compta():
+    _, _, anomalies = _factures_test(pieces_compta={"F2"})
+    absentes = anomalies[anomalies["probleme"] == "facture absente de l'export compta"]
+    assert sorted(absentes["id_cible"]) == ["F1", "F3"]
+
+
+@pytest.mark.parametrize("mention, annee, attendu", [
+    ("payé chq 12/03", 2026, date(2026, 3, 12)), ("PAYÉ", 2026, None), ("payé 31/02", 2026, None),
+])
+def test_date_mention(mention, annee, attendu):
+    assert factures.date_mention(mention, annee) == attendu
+
+
+def test_paiement_apres_la_facture_sans_anomalie():
+    table = pd.DataFrame([{"id": "F1", "montant_ht": None, "montant_tva": None, "montant_ttc": None,
+                           "taux_tva": None, "montant_ht_source": None, "montant_tva_source": None,
+                           "montant_ttc_source": None, "taux_tva_source": None, "date_facture": "2026-03-01",
+                           "mention_manuscrite": "payé chq 12/03", "ligne_source": 2}])
+    lignes = pd.DataFrame([{"facture_id": "F1", "quantite": 1.0, "prix_unitaire_ht": 1.0}])
+    journal = JournalAnomalies()
+    factures.controler(table, lignes, {"F1"}, "f.csv", journal)
+    assert len(journal) == 0
+
+
+def test_ecritures_produits_des_factures():
+    _, lignes, _ = _factures_test()
+    assert factures.ecritures_produits(lignes, "l.csv")[:2] == [
+        ("FENPVC2V", "facture", 2, "l.csv"), ("Fenêtre PVC 2 vantaux", "facture", 2, "l.csv")]
+
+
+def test_produits_alias_refs_de_facture_sans_espaces_ni_tirets():
+    journal = JournalAnomalies()
+    ecritures = [("FENPVC2V", "facture", 2, "l.csv"), ("FEN PVC 2V", "facture", 3, "l.csv")]
+    table = graphe.construire_produits_alias(_produits_bruno(), ecritures, journal).set_index("alias")
+    assert table.loc["FENPVC2V", "produit_ref"] == table.loc["FEN PVC 2V", "produit_ref"] == "FEN-PVC-2V"
+    assert set(table.loc[["FENPVC2V", "FEN PVC 2V"], "source"]) == {"facture"}
+    assert len(journal) == 0
+
+
+# --- Noms des scans de factures ---------------------------------------------------------
+
+ABIME = "scan_Nume\u2560\u00fcrisation_20260392.jpg"   # « é » décomposé, relu en CP437 au dézippage
+
+
+@pytest.fixture
+def scans(tmp_path):
+    for nom in ("scan_DOC_20260156.jpg", ABIME):
+        (tmp_path / nom).write_bytes(b"jpg")
+    return tmp_path
+
+
+def test_nom_repare_zip():
+    assert factures.nom_repare_zip(ABIME) == "scan_Numérisation_20260392.jpg"
+    assert factures.nom_repare_zip("scan_DOC_20260156.jpg") is None
+
+
+def test_trouver_scan_par_numero(scans):
+    assert factures.trouver_scan("scan_Numérisation_20260392.jpg", scans) == ABIME
+    assert factures.trouver_scan("scan_DOC_20260156.jpg", scans) == "scan_DOC_20260156.jpg"
+
+
+def test_trouver_scan_introuvable_ou_ambigu(scans):
+    with pytest.raises(FileNotFoundError, match="20269999"):
+        factures.trouver_scan("scan_DOC_20269999.jpg", scans)
+    (scans / "scan_IMG_20260156.jpg").write_bytes(b"jpg")
+    with pytest.raises(FileNotFoundError, match="2 fichier"):
+        factures.trouver_scan("scan_DOC_20260156.jpg", scans)
+    with pytest.raises(ValueError, match="pas de numéro"):
+        factures.trouver_scan("scan.jpg", scans)
+
+
+def test_rattacher_scans_nom_exact_et_signalement(scans):
+    table = pd.DataFrame([{"id": "F1", "fichier_source": "scan_DOC_20260156.jpg", "ligne_source": 2},
+                          {"id": "F2", "fichier_source": "scan_Numérisation_20260392.jpg", "ligne_source": 3}])
+    journal = JournalAnomalies()
+    sortie = factures.rattacher_scans(table, scans, journal)
+    assert sortie["fichier_source"].tolist() == ["scan_DOC_20260156.jpg", ABIME]
+    assert table.loc[1, "fichier_source"] == "scan_Numérisation_20260392.jpg"  # entrée non modifiée
+    anomalies = journal.dataframe()
+    assert anomalies[["fichier_source", "id_cible", "champ", "valeur_brute", "action"]].values.tolist() == [
+        [ABIME, "F2", "fichier_source", ABIME, "a_verifier"]]
+    assert anomalies.loc[0, "probleme"] == ("nom du scan abîmé au dézippage (accent), fichier non renommé : "
+                                            "nom d'origine scan_Numérisation_20260392.jpg")

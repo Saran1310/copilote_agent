@@ -39,6 +39,14 @@ Règles du contrat (section 2), appliquées sans exception :
   le suivi, y existe pour le même client ; sinon rien n'est rattaché (anomalie à vérifier). Toutes les lignes
   lues sont dans `data/clean/devis_pdf/lignes_extraites.csv`. Totaux, TVA et attestation sont contrôlés,
   jamais corrigés.
+- **Factures fournisseurs** : pas d'OCR ; les 6 factures sont saisies à la main dans `data/manual/`
+  (`confiance_ocr` = 1.0, saisie vérifiée). `fichier_source` est le nom exact du scan dans `data/raw`, retrouvé
+  par son numéro ; les noms dont l'accent a été abîmé au dézippage ne sont pas renommés mais signalés.
+  Contrôlés sans correction : somme des lignes = HT, HT × 20 % = TVA, HT + TVA = TTC, présence dans l'export
+  compta (`piece_ref`), mentions manuscrites (« voir avoir », paiement daté d'avant la facture).
+  Les réfs lues (`FENPVC2V`, `PF PVC`…) vont dans `produits_alias` (source `facture`).
+- **Réfs produits** : une écriture est rattachée à une réf de Bruno si elle égale sa réf ou sa désignation à la
+  casse, aux accents, aux espaces et à la ponctuation près ; sinon elle est signalée.
 - **Clients** : même nom à la casse, aux accents et aux espaces près = même client ; `nom_source` garde les
   variantes. `ville` reste NULL : le suivi donne la ville du chantier, pas celle du client.
 - **Chantiers** : un client dans une ville. `etage_sans_ascenseur` est vrai quand un devis du chantier porte
@@ -200,7 +208,7 @@ def ecrire(chemin_db: Path, chemin_rapport: Path, fichiers_sources: dict[str, st
             *_graphe(lignes_graphe),
             "## 10. Fichiers sources\n",
             "Lus en lecture seule ; empreintes SHA-256 vérifiées identiques avant et après l'exécution.\n",
-            _tableau(pd.DataFrame({"Fichier (sous data/raw)": list(fichiers_sources),
+            _tableau(pd.DataFrame({"Fichier (sous data/)": list(fichiers_sources),
                                    "SHA-256": list(fichiers_sources.values())})),
         ]
     finally:

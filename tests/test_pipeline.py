@@ -10,7 +10,8 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from src.ingest import run_all
-from src.ingest.common import FICHIERS, RAW_DIR, empreinte, trouver_fichier
+from src.ingest.common import FICHIERS, FICHIERS_MANUELS, MANUAL_DIR, RAW_DIR, empreinte, trouver_dossier, \
+    trouver_fichier
 from src.ingest.normalize import STATUTS
 
 
@@ -158,6 +159,11 @@ def test_rapport_sans_date(sortie):
 def test_ecriture_dans_raw_refusee():
     with pytest.raises(ValueError):
         run_all.executer(RAW_DIR, RAW_DIR / "clean")
+
+
+def test_ecriture_dans_manual_refusee():
+    with pytest.raises(ValueError):
+        run_all.executer(RAW_DIR, MANUAL_DIR / "clean")
 
 
 # --- Étape 3 : CSV du graphe et produits_alias ------------------------------------
@@ -375,3 +381,90 @@ def test_graphe_categories_des_produits_de_bruno(sortie):
     # Mêmes libellés que le référentiel, sauf la catégorie nouvelle « Volets Battants ».
     du_referentiel = {p["categorie"] for p in produits if p["catalogue"] == "referentiel"}
     assert set(categories.values()) - du_referentiel == {"Volets Battants"}
+
+
+# --- Ticket #37 : factures fournisseurs saisies à la main ----------------------------
+
+FACTURES = ["FA4288", "F-1123", "F-9694", "FA5369", "2026/5758", "FA9615"]
+
+
+def test_factures_chargees(con):
+    lignes = con.execute("SELECT id, fournisseur, date_facture, montant_ht, montant_ht_source, taux_tva, "
+                         "confiance_ocr, fichier_source FROM factures").fetchall()
+    assert [l[0] for l in lignes] == FACTURES
+    assert lignes[0] == ("FA4288", "KPRO Menuiseries", "2026-01-27", 9371.72, "9371.72", 20, 1.0,
+                         "scan_DOC_20260156.jpg")
+    assert {l[6] for l in lignes} == {1.0}
+    assert _un(con, "SELECT COUNT(*) FROM lignes_facture") == 19
+    assert con.execute("SELECT ref_fournisseur, quantite, prix_unitaire_ht FROM lignes_facture "
+                       "WHERE facture_id = 'F-1123' ORDER BY id").fetchall() == [
+        ("BAIE ALU 240", 8, 1548.72), ("FEN BOIS 2V", 1, 499.47), ("PF PVC", 4, 598.8)]
+
+
+def test_factures_totaux_justes(con):
+    # Saisie vérifiée : somme des lignes = HT, HT × 20 % = TVA, HT + TVA = TTC, sans écart.
+    ecarts = con.execute("""
+        SELECT f.id FROM factures f JOIN lignes_facture l ON l.facture_id = f.id
+        GROUP BY f.id
+        HAVING ABS(ROUND(SUM(l.quantite * l.prix_unitaire_ht), 2) - f.montant_ht) > 0.005
+            OR ABS(ROUND(f.montant_ht * 0.2, 2) - f.montant_tva) > 0.005
+            OR ABS(ROUND(f.montant_ht + f.montant_tva, 2) - f.montant_ttc) > 0.005""").fetchall()
+    assert ecarts == []
+
+
+def test_factures_anomalies(con):
+    lignes = con.execute("SELECT id_cible, probleme, action FROM anomalies "
+                         "WHERE fichier_source = 'factures_saisies.csv'").fetchall()
+    assert {a for _, _, a in lignes} == {"a_verifier"}
+    absentes = [i for i, p, _ in lignes if p == "facture absente de l'export compta"]
+    assert sorted(absentes) == sorted(FACTURES)
+    marques = ", ".join("?" for _ in FACTURES)
+    assert con.execute(f"SELECT COUNT(*) FROM ecritures_compta WHERE piece_ref IN ({marques})",
+                       FACTURES).fetchone()[0] == 0
+    autres = sorted((i, p) for i, p, _ in lignes if p != "facture absente de l'export compta")
+    assert autres == [
+        ("2026/5758", "paiement noté avant la date de la facture : facture du 01/09"),
+        ("FA5369", "mention manuscrite « voir avoir » : avoir à rapprocher"),
+        ("FA9615", "mention manuscrite « voir avoir » : avoir à rapprocher"),
+    ]
+    assert _un(con, "SELECT valeur_brute FROM anomalies WHERE id_cible = '2026/5758' "
+                    "AND champ = 'mention_manuscrite'") == "payé chq 12/03"
+
+
+def test_produits_alias_refs_des_factures(con):
+    lues = {r[0]: r[1] for r in con.execute(
+        "SELECT alias, produit_ref FROM produits_alias WHERE source = 'facture'")}
+    assert lues == {"FENPVC2V": "FEN-PVC-2V", "FEN PVC 2V": "FEN-PVC-2V", "PF PVC": "PF-PVC",
+                    "PFPVC": "PF-PVC", "FEN BOIS 2V": "FEN-BOIS-2V", "BAIE ALU 240": "BAIE-ALU-240",
+                    "VBBOIS": "VB-BOIS"}
+    # Toutes les réfs lues sur les factures sont rattachées à une réf de Bruno.
+    assert _un(con, "SELECT COUNT(*) FROM lignes_facture WHERE ref_fournisseur NOT IN "
+                    "(SELECT alias FROM produits_alias)") == 0
+    assert _un(con, "SELECT COUNT(*) FROM produits_alias") == 23
+
+
+def test_fichiers_saisis_dans_le_rapport_et_intacts(sortie):
+    texte = (sortie["db"].parent / "rapport_qualite.md").read_text(encoding="utf-8")
+    for nom in FICHIERS_MANUELS.values():
+        assert f"manual/{nom}" in texte
+        assert empreinte(MANUAL_DIR / nom) in texte
+
+
+def test_factures_fichier_source_nom_exact_du_scan(con):
+    dossier = trouver_dossier("factures_scans", RAW_DIR)
+    sur_disque = {p.name for p in dossier.iterdir()}
+    noms = [r[0] for r in con.execute("SELECT fichier_source FROM factures")]
+    assert len(noms) == 6 and set(noms) <= sur_disque
+    abimes = sorted(n for n in noms if "\u2560" in n)
+    assert abimes == ["scan_Nume\u2560\u00fcrisation_20260392.jpg", "scan_Nume\u2560\u00fcrisation_20260695.jpg"]
+    signales = con.execute("SELECT fichier_source, id_cible, valeur_brute, action FROM anomalies "
+                           "WHERE champ = 'fichier_source' AND table_cible = 'factures' ORDER BY id_cible").fetchall()
+    assert signales == [(abimes[1], "2026/5758", abimes[1], "a_verifier"),
+                        (abimes[0], "F-9694", abimes[0], "a_verifier")]
+
+
+def test_nom_abime_dans_le_rapport(sortie):
+    texte = (sortie["db"].parent / "rapport_qualite.md").read_text(encoding="utf-8")
+    section = texte.split("## 5.")[1].split("## 6.")[0]
+    assert section.count("### scan_Nume\u2560\u00fcrisation_") == 2
+    assert "nom du scan abîmé au dézippage (accent), fichier non renommé" in section
