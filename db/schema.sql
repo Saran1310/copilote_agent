@@ -74,7 +74,7 @@ CREATE TABLE lignes_devis (
     type_ligne               TEXT NOT NULL CHECK (type_ligne IN ('produit', 'pose')),
     produit_ref              TEXT,                -- = Produit.ref du graphe ; NULL pour la pose
     designation              TEXT NOT NULL,
-    quantite                 NUMERIC(10,2),
+    quantite                 NUMERIC(10,3),       -- 3 décimales : heures de pose 4,5 h x 1,25 = 5,625 h
     quantite_source          TEXT,
     unite                    TEXT CHECK (unite IN ('u', 'h')),
     prix_unitaire_ht         NUMERIC(10,2),

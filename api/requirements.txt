@@ -4,6 +4,7 @@ pydantic>=2.7
 python-dotenv>=1.0
 networkx>=3.4  # graphe de connaissances (P2)
 tzdata>=2024.1  # fuseau Europe/Paris sous Windows
+psycopg[binary]>=3.2  # PostgreSQL (Supabase) quand DATABASE_URL est remplie
 # tests
 pytest>=8
 httpx>=0.27
