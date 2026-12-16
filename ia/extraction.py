@@ -31,6 +31,7 @@ répartis les quantités : « 5 fenêtres dont 2 rondes » donne une entrée de 
 ou une liste vide, et ajoute le doute dans points_a_verifier.
 - Si Bruno se demande s'il faut faire un ouvrage (« 2 VR + PF cuisine ? »), seul cet ouvrage passe dans \
 points_a_verifier. Les autres restent des entrées.
+- Une baie est une baie_coulissante, sauf si la note dit « galandage ».
 - Un travail remis à plus tard n'est pas un ouvrage : mets-le dans points_a_verifier.
 
 points_a_verifier : une phrase courte par doute. Si annee_construction est null, écris toujours que \

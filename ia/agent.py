@@ -96,6 +96,13 @@ def choisir_produit(o: Ouvrage):
     return None, "pas de modèle équivalent dans le référentiel"
 
 
+def client_dans_la_note(notes):
+    """Nom du seul client connu cité dans la note, ou None. Sert quand le LLM ne l'a pas relevé."""
+    cites = mots_du_nom(notes)
+    trouves = [c["nom"] for c in lire_csv("clients") if mots_du_nom(c["nom"]) and mots_du_nom(c["nom"]) <= cites]
+    return trouves[0] if len(trouves) == 1 else None
+
+
 # --- Client et chantier ------------------------------------------------------------------------
 
 def mots_du_nom(nom):
@@ -255,6 +262,8 @@ def chiffrer(fiche: Extraction, client_id=None, chantier_id=None) -> dict:
 def pre_devis(notes: str, client_id: str | None = None, chantier_id: str | None = None) -> dict:
     """Le pré-devis au format du contrat §4. Lève LLMErreur si le LLM échoue, ValueError si l'entrée est fausse."""
     debut = time.perf_counter()
-    devis = chiffrer(extraire_notes(notes), client_id, chantier_id)
+    fiche = extraire_notes(notes)
+    fiche.chantier.client_nom = fiche.chantier.client_nom or client_dans_la_note(notes)
+    devis = chiffrer(fiche, client_id, chantier_id)
     devis["duree_ms"] = round((time.perf_counter() - debut) * 1000)
     return devis

@@ -19,6 +19,15 @@ def fiche(*ouvrages, **chantier):
 FENETRE = {"type": "fenetre", "materiau": "pvc", "vantaux": 2, "quantite": 1}
 
 
+class ClientOublieParLeLLM(unittest.TestCase):
+    def test_retrouve_dans_la_note(self):
+        for notes, attendu in [("Rouxel mémo vocal : porte alu", "CLI-006"), ("Durand, porte alu", None)]:
+            with self.subTest(notes=notes), mock.patch.object(agent, "extraire_notes", return_value=fiche(FENETRE)):
+                devis = agent.pre_devis(notes)
+                (self.assertEqual(devis["client"]["id"], attendu) if attendu
+                 else self.assertIn("Client absent de la note.", devis["points_a_verifier"]))
+
+
 class LesQuatreNotes(unittest.TestCase):
     def setUp(self):
         self.devis = {}
