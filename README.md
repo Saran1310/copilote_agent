@@ -78,7 +78,7 @@ Sous Windows (PowerShell), utilisez `Copy-Item .env.example .env`, puis `py -m v
 | `python -m pytest graphe/tests` | graphe et requêtes | 31 OK |
 | `cd front && npm test && npm run lint && npm run build` | mise en forme, lint, build | 5 OK |
 
-Aucun test n'appelle le vrai LLM, donc on peut les relancer gratuitement.
+Sans clé dans .env, aucun test n'appelle le vrai LLM et on peut les relancer gratuitement. Avec une clé, les tests de bout en bout de l'IA (ia/tests/test_ia_bout_en_bout.py) font de vrais appels : 68 tests au lieu de 65, en 3 minutes environ.
 
 ## Résultats mesurés
 
