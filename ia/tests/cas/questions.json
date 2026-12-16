@@ -23,7 +23,7 @@
       "id": "Q03",
       "question": "Le volet roulant solaire Bubendorff ouvre-t-il droit à la TVA à 5,5 % ?",
       "trouve": true,
-      "doit_contenir": [["non", "pas éligible", "n'est pas"], ["0,22", "0.22"]],
+      "doit_contenir": [["non", "pas éligible", "n'est pas", "pas droit"], ["0,22", "0.22"]],
       "sources_attendues": ["RGE-VOLET-04"],
       "sources_interdites": [],
       "pourquoi": "VR-SOLAIRE-BUB-08 a Delta R = 0,22, la règle demande strictement plus de 0,22 : seuil non atteint."
@@ -108,6 +108,24 @@
       "sources_attendues": [],
       "sources_interdites": [],
       "pourquoi": "Hors sujet : réponse « non trouvé », sources vides."
+    },
+    {
+      "id": "Q13",
+      "question": "Quelle TVA pour la baie alu des Gaudin ?",
+      "trouve": true,
+      "doit_contenir": [["5,5", "5.5"]],
+      "sources_attendues": ["RGE-BAIE-02", "KL-BAIE-ALU-02"],
+      "sources_interdites": ["RGE-FEN-01"],
+      "pourquoi": "Comme Q01, sans la date : elle est dans la note de chantier. Même produit et même taux que le pré-devis N01, et pas la baie Kpro, dont le Uw n'est pas connu."
+    },
+    {
+      "id": "Q14",
+      "question": "Quelle TVA pour la porte d'entrée de M. Rouxel ?",
+      "trouve": true,
+      "doit_contenir": [["5,5", "5.5"]],
+      "sources_attendues": ["RGE-PORTE-03", "KL-PORTE-ALU-03"],
+      "sources_interdites": [],
+      "pourquoi": "Même produit et même taux que le pré-devis N04 (Ud 1,10)."
     }
   ]
 }
