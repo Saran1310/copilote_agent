@@ -10,7 +10,7 @@ from typing import Optional
 from fastapi import APIRouter, FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from api import config, erreurs, fictif
+from api import config, erreurs, fictif, graphe
 from api.erreurs import ErreurAPI
 from api.schemas import (
     Alerte, Brief, DevisDetail, DevisResume, Erreur, PreDevisEntree, QuestionEntree,
@@ -38,7 +38,7 @@ ERREURS = {404: {"model": Erreur}, 422: {"model": Erreur}}
 @router.get("/sante", response_model=Sante, tags=["déploiement"])
 def sante():
     return {"statut": "ok", "mode": "fictif",
-            "base": "non_branchee", "graphe": "non_branche", "llm": "non_branche"}
+            "base": "non_branchee", "graphe": graphe.etat(), "llm": "non_branche"}
 
 
 @router.get("/tableau-de-bord", response_model=TableauDeBord, tags=["3 · tableau de bord"])
