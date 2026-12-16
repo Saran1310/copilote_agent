@@ -13,9 +13,9 @@ Les deux fonctions rendent exactement le JSON décrit dans `docs/contrats.md`.
 
 `extraire_notes(notes)`, dans `extraction.py`, envoie la note au LLM et rend une fiche avec le chantier, les ouvrages et les points à vérifier. Le format de la fiche est dans `schemas.py`. On n'y met pas les prix, la TVA ni les références produit, c'est le code qui ira les chercher dans le graphe. Les formats de l'API restent dans `api/schemas.py`.
 
-Tous les appels au LLM passent par `appeler_llm()`, dans `llm.py`, qui lit `LLM_PROVIDER`, `LLM_API_KEY` et `LLM_MODEL` dans le `.env`. Pour l'instant seul `claude` est branché. On s'arrête après 2 essais de 25 s.
+Tous les appels au LLM passent par `appeler_llm()`, dans `llm.py`, qui lit `LLM_PROVIDER`, `LLM_API_KEY` et `LLM_MODEL` dans le `.env`. `LLM_PROVIDER` vaut `claude` ou `gemini`. On s'arrête après 2 essais de 25 s.
 
-Le prompt n'a pas encore été essayé sur un vrai LLM, il manque la clé.
+Essais du 16/12 sur les 4 notes : `gemini-3.5-flash-lite` donne des fiches conformes à chaque passage, en 2 à 6 s par note. `gemini-3.6-flash` donne aussi des fiches justes, mais il dépasse parfois le délai ou le quota de notre clé. Limite : ce sont les notes qui ont servi à écrire le prompt, il faudra l'essayer sur d'autres.
 
 Installation : `pip install -r ia/requirements.txt`
 
