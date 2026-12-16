@@ -39,7 +39,7 @@ front P5 (front/) : React, seul client de l'API, ne calcule aucun montant
 | Dossier | Contenu | Documentation |
 |---|---|---|
 | `src/ingest/`, `db/` | nettoyage des données et base SQL | section Pipeline données ci-dessous |
-| `graphe/` | graphe de connaissances (22 produits, 9 fournisseurs, 9 règles, 5 accords) | `graphe/LISEZMOI.md` |
+| `graphe/` | graphe de connaissances (22 produits, 9 fournisseurs, 9 règles, 5 accords) et contrôles croisés (`graphe/controles.py`) | `graphe/LISEZMOI.md` |
 | `ia/` | lecture des notes, agent de pré-devis, RAG | `ia/LISEZMOI.md` |
 | `api/` | API FastAPI, 9 routes | `api/README.md` |
 | `front/` | interface Vite + React | `front/README.md` |
@@ -110,60 +110,62 @@ Les autres limites sont détaillées par partie dans `api/README.md`, `ia/LISEZM
 | P4 | Pouth Iris | API |
 | P5 | Diabagate Saran | front, déploiement, Git, gestion de projet |
 
-Pour contribuer, voir `CONTRIBUTING.md` : une branche par ticket, et une PR avec une approbation pour entrer dans `main`.## Pipeline donn├®es (axe Donn├®es & SQL)
+Pour contribuer, voir `CONTRIBUTING.md` : une branche par ticket, et une PR avec une approbation pour entrer dans `main`.
 
-Nettoie les fichiers bruts de `data/raw/` et les saisies manuelles de `data/manual/` (jamais modifi├®s) et produit une base conforme
+## Pipeline données (axe Données & SQL)
+
+Nettoie les fichiers bruts de `data/raw/` et les saisies manuelles de `data/manual/` (jamais modifiés) et produit une base conforme
 au contrat du groupe (section 2).
 
 ```bash
 pip install -r requirements.txt
-python -m src.ingest.run_all     # depuis la racine du d├®p├┤t
+python -m src.ingest.run_all     # depuis la racine du dépôt
 python -m pytest                 # tests
 ```
 
 Sorties dans `data/clean/` :
 
-- `ateliers_michel.db` : base SQLite locale, non commit├®e. Le sch├®ma `db/schema.sql` est en syntaxe
-  PostgreSQL ; pour SQLite, le pipeline applique seulement les traductions list├®es dans
-  `run_all.TRADUCTIONS_SQLITE` (`SERIAL`, arithm├®tique de dates des vues) ;
-- un CSV par table (UTF-8, s├®parateur `,`, d├®cimales `.`, dates ISO) ;
-- `graphe/` : produits (22 : 14 du r├®f├®rentiel, 8 de Bruno), fournisseurs, r├¿gles et accords
+- `ateliers_michel.db` : base SQLite locale, non commitée. Le schéma `db/schema.sql` est en syntaxe
+  PostgreSQL ; pour SQLite, le pipeline applique seulement les traductions listées dans
+  `run_all.TRADUCTIONS_SQLITE` (`SERIAL`, arithmétique de dates des vues) ;
+- un CSV par table (UTF-8, séparateur `,`, décimales `.`, dates ISO) ;
+- `graphe/` : produits (22 : 14 du référentiel, 8 de Bruno), fournisseurs, règles et accords
   pour le graphe (contrat, section 3) ;
 - `devis_pdf/lignes_extraites.csv` : toutes les lignes lues dans les vieux devis PDF ;
-- `rapport_qualite.md` : r├¿gles appliqu├®es, doublons, anomalies ├á v├®rifier.
+- `rapport_qualite.md` : règles appliquées, doublons, anomalies à vérifier.
 
-Vues : `v_tableau_de_bord` (effectifs par statut, `taux_signature` = sign├®s / (sign├®s + refus├®s),
-`ca_prevu_ht` = somme des `total_ht` des devis envoy├®s) et `v_devis_sans_reponse` (devis envoy├®s
-sans r├®ponse depuis 15 jours ou plus, au jour de la requ├¬te).
+Vues : `v_tableau_de_bord` (effectifs par statut, `taux_signature` = signés / (signés + refusés),
+`ca_prevu_ht` = somme des `total_ht` des devis envoyés) et `v_devis_sans_reponse` (devis envoyés
+sans réponse depuis 15 jours ou plus, au jour de la requête).
 
-Chaque valeur nettoy├®e garde sa valeur brute dans `<colonne>_source`. La table `anomalies`
-trace les valeurs non nettoy├®es (`a_verifier`), corrig├®es par hypoth├¿se (`corrigee`) et les
-lignes ├®cart├®es (`ignoree`).
+Chaque valeur nettoyée garde sa valeur brute dans `<colonne>_source`. La table `anomalies`
+trace les valeurs non nettoyées (`a_verifier`), corrigées par hypothèse (`corrigee`) et les
+lignes écartées (`ignoree`).
 
-Factures fournisseurs : pas d'OCR. Les 6 factures scann├®es sont transcrites ├á la main dans
-`data/manual/factures_saisies.csv` et `data/manual/lignes_facture_saisies.csv` (s├®parateur `;`,
-point d├®cimal), puis charg├®es dans `factures` et `lignes_facture` avec `confiance_ocr` = 1.0
-(saisie v├®rifi├®e). Les r├®fs lues sur les factures (`FENPVC2V`, `PF PVC`ÔÇª) sont ajout├®es ├á
+Factures fournisseurs : pas d'OCR. Les 6 factures scannées sont transcrites à la main dans
+`data/manual/factures_saisies.csv` et `data/manual/lignes_facture_saisies.csv` (séparateur `;`,
+point décimal), puis chargées dans `factures` et `lignes_facture` avec `confiance_ocr` = 1.0
+(saisie vérifiée). Les réfs lues sur les factures (`FENPVC2V`, `PF PVC`…) sont ajoutées à
 `produits_alias` (source `facture`).
 
-Chaque source peut aussi ├¬tre lanc├®e seule pour contr├┤le :
+Chaque source peut aussi être lancée seule pour contrôle :
 `python -m src.ingest.devis` (ou `poses`, `compta`, `referentiel`, `devis_pdf`, `factures`).
 
-### R├®sum├® des anomalies
+### Résumé des anomalies
 
-279 anomalies : 216 ├á v├®rifier, 57 corrig├®es par hypoth├¿se, 6 lignes ├®cart├®es.
-Le d├®tail est dans `data/clean/rapport_qualite.md`.
+279 anomalies : 216 à vérifier, 57 corrigées par hypothèse, 6 lignes écartées.
+Le détail est dans `data/clean/rapport_qualite.md`.
 
-| Source | ├Ç v├®rifier | Principaux probl├¿mes |
+| Source | À vérifier | Principaux problèmes |
 |---|---:|---|
-| Suivi des devis | 90 | statut vide (22), TVA 5,5 % sans mention RGE (20), TVA absente ou ┬½ ? ┬╗ (20), lignes ┬½ doublon ? ┬╗ et doublons possibles (18), jour et mois peut-├¬tre invers├®s (6), relances contradictoires (4) |
-| Export compta | 69 | avoirs fournisseurs pass├®s au d├®bit (28), sens bancaire inhabituel (14), d├®bit et cr├®dit sur la m├¬me ├®criture (10), ├®critures sans montant (9), virements sans client (8) |
-| Planning des poses | 29 | heures r├®elles absentes (17), poseur sur deux chantiers le m├¬me jour (12) |
-| Vieux devis PDF | 14 | aucun des 5 PDF ne correspond au suivi (num├®ro absent, au format `DVÔÇª`, ou attribu├® ├á un autre client) : rien n'est rattach├® et `lignes_devis` reste vide ; nom de fichier diff├®rent du client (5), TVA r├®duite sans attestation (2), TTC faux d'un centime (1), pose sans montant (1) |
-| Factures fournisseurs | 11 | les 6 factures sont absentes de l'export compta (6), ┬½ voir avoir ┬╗ sur FA5369 et FA9615 (2), ┬½ pay├® chq 12/03 ┬╗ sur 2026/5758, dat├®e du 01/09 (1), nom de scan ├á l'accent ab├«m├® au d├®zippage (`NumeÔòá├╝risation`, 2 fichiers non renomm├®s ; `fichier_source` garde le nom exact) ; les totaux recalcul├®s tombent tous juste |
-| R├®f├®rentiel | 3 | r├¿gles de majoration qui portent un taux de TVA |
+| Suivi des devis | 90 | statut vide (22), TVA 5,5 % sans mention RGE (20), TVA absente ou « ? » (20), lignes « doublon ? » et doublons possibles (18), jour et mois peut-être inversés (6), relances contradictoires (4) |
+| Export compta | 69 | avoirs fournisseurs passés au débit (28), sens bancaire inhabituel (14), débit et crédit sur la même écriture (10), écritures sans montant (9), virements sans client (8) |
+| Planning des poses | 29 | heures réelles absentes (17), poseur sur deux chantiers le même jour (12) |
+| Vieux devis PDF | 14 | aucun des 5 PDF ne correspond au suivi (numéro absent, au format `DV…`, ou attribué à un autre client) : rien n'est rattaché et `lignes_devis` reste vide ; nom de fichier différent du client (5), TVA réduite sans attestation (2), TTC faux d'un centime (1), pose sans montant (1) |
+| Factures fournisseurs | 11 | les 6 factures sont absentes de l'export compta (6), « voir avoir » sur FA5369 et FA9615 (2), « payé chq 12/03 » sur 2026/5758, datée du 01/09 (1), nom de scan à l'accent abîmé au dézippage (`Nume╠ürisation`, 2 fichiers non renommés ; `fichier_source` garde le nom exact) ; les totaux recalculés tombent tous juste |
+| Référentiel | 3 | règles de majoration qui portent un taux de TVA |
 
-Corrig├®es par hypoth├¿se (57) : ann├®e 2026 ajout├®e aux dates (33), statut ┬½ ok ┬╗ pris pour sign├® (9),
-├®tage sans ascenseur d├®duit d'une remarque (9), prix ┬½ ~ ┬╗ pris tels quels (3), relances lues dans
-le statut (2), note retir├®e d'un nom de fournisseur (1).
-Lignes ├®cart├®es (6) : les 3 lignes marqu├®es `DOUBLON` et 3 lignes vides du suivi.
+Corrigées par hypothèse (57) : année 2026 ajoutée aux dates (33), statut « ok » pris pour signé (9),
+étage sans ascenseur déduit d'une remarque (9), prix « ~ » pris tels quels (3), relances lues dans
+le statut (2), note retirée d'un nom de fournisseur (1).
+Lignes écartées (6) : les 3 lignes marquées `DOUBLON` et 3 lignes vides du suivi.
