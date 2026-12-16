@@ -521,6 +521,10 @@ Sortie :
 }
 ```
 
+- `texte` : écrit par l'API à partir des vraies données (devis à valider, accords qui expirent, produits hors accord, devis à relancer), sans LLM.
+- `alertes` : seulement les alertes `urgent` et `attention` du jour, au format de `GET /api/alertes`.
+- `devis_a_valider` : les devis au statut `a_valider`, au format de `GET /api/devis`.
+
 ### Travail en parallèle
 
 P4 publie des réponses fictives conformes à ce contrat (routes qui renvoient les exemples ci-dessus). Saran branche le front dessus, et P4 remplace les fausses réponses par les vraies sans que le front change.

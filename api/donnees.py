@@ -318,6 +318,7 @@ def alertes_accords(jour: date) -> list[dict]:
                            f" (dans {jours} jour{'s' if jours > 1 else ''}).",
                 "cible": {"type": "accord", "id": acc["id"]},
                 "date_echeance": fin,
+                "fournisseur": fournisseur,  # pour le brief ; hors contrat, non renvoyé par l'API
             })
         elif not actif:
             # Accord inactif ou expiré : chaque produit de ce fournisseur est « hors accord ».
@@ -332,6 +333,8 @@ def alertes_accords(jour: date) -> list[dict]:
                                f"dont l'accord a expiré le {date_fr(fin)}.",
                     "cible": {"type": "accord", "id": acc["id"]},
                     "date_echeance": fin,
+                    "fournisseur": fournisseur,
+                    "produit_ref": p["ref"],
                 })
     return res
 
@@ -583,3 +586,81 @@ def valider_devis(devis_id: str, decision: str, corrections: list[dict], valide_
             raise ErreurAPI(409, "DEVIS_DEJA_TRAITE", f"Le devis {devis_id} vient d'être traité.")
         con.execute("UPDATE devis_ia SET duree_validation_ms = ?, date_validation = ? WHERE devis_id = ?",
                     (duree_validation_ms, maintenant_paris(), devis_id))
+
+
+# ---------------------------------------------------------------------------
+# GET /api/brief : le point du matin (ticket #54, bonus)
+# ---------------------------------------------------------------------------
+
+JOURS_SEMAINE = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+        "septembre", "octobre", "novembre", "décembre"]
+NB_DEVIS_A_RELANCER_CITES = 3
+
+
+def date_en_lettres(d: date) -> str:
+    return f"{JOURS_SEMAINE[d.weekday()]} {d.day}{'er' if d.day == 1 else ''} {MOIS[d.month - 1]} {d.year}"
+
+
+def pluriel(n: int, singulier: str, pluriel_: str | None = None) -> str:
+    return f"{n} {singulier if n == 1 else (pluriel_ or singulier + 's')}"
+
+
+def euros(valeur: Decimal | None) -> str:
+    if valeur is None:
+        return "montant inconnu"
+    entier, decimales = f"{valeur:.2f}".split(".")
+    return f"{int(entier):,}".replace(",", " ") + f",{decimales} €"
+
+
+def brief(jour: date | None = None) -> dict:
+    """Le point du jour, écrit par le code à partir des vraies données (pas de LLM :
+    gratuit, instantané, et rien d'inventé). Alertes : seulement celles qui demandent
+    d'agir (urgent, attention) ; les devis sans réponse sont résumés dans le texte."""
+    jour = jour or aujourd_hui()
+    a_valider = lister_devis("a_valider")
+    toutes = alertes(jour)
+    a_agir = [a for a in toutes if a["niveau"] in ("urgent", "attention")]
+    sans_reponse = [a for a in toutes if a["type"] == "devis_sans_reponse"]
+
+    phrases = [f"Bonjour Bruno, nous sommes le {date_en_lettres(jour)}."]
+
+    if a_valider:
+        cites = ", ".join(f"{d['id']} ({d['client'] or 'client inconnu'}, {euros(d['total_ht'])} HT)"
+                          for d in a_valider)
+        phrases.append(f"{pluriel(len(a_valider), 'devis', 'devis')} préparé"
+                       f"{'s' if len(a_valider) > 1 else ''} par le copilote "
+                       f"{'attendent' if len(a_valider) > 1 else 'attend'} votre validation : {cites}.")
+    else:
+        phrases.append("Aucun devis n'attend votre validation.")
+
+    expirent: dict[date, list[str]] = {}
+    for a in toutes:
+        if a["type"] == "accord_expire":
+            expirent.setdefault(a["date_echeance"], []).append(a["fournisseur"])
+    for fin, fournisseurs in sorted(expirent.items()):
+        jours = (fin - jour).days
+        quand = "aujourd'hui" if jours == 0 else f"dans {pluriel(jours, 'jour')}"
+        if len(fournisseurs) == 1:
+            phrases.append(f"L'accord avec {fournisseurs[0]} expire le {date_fr(fin)}, {quand} : "
+                           "pensez à le renégocier.")
+        else:
+            phrases.append(f"{len(fournisseurs)} accords fournisseurs expirent le {date_fr(fin)}, {quand} "
+                           f"({', '.join(fournisseurs)}) : pensez à les renégocier.")
+
+    hors_accord = [f"{a['produit_ref']} ({a['fournisseur']})" for a in toutes if a["type"] == "hors_accord"]
+    if hors_accord:
+        phrases.append(f"Hors accord, prix d'achat sans remise : {', '.join(hors_accord)}.")
+
+    if sans_reponse:
+        recents = sorted(sans_reponse, key=lambda a: a["date_envoi"], reverse=True)[:NB_DEVIS_A_RELANCER_CITES]
+        cites = ", ".join(f"{a['cible']['id']} (envoyé le {date_fr(date.fromisoformat(a['date_envoi']))})"
+                          for a in recents)
+        phrases.append(f"{pluriel(len(sans_reponse), 'devis', 'devis')} envoyé{'s' if len(sans_reponse) > 1 else ''} "
+                       f"{'attendent' if len(sans_reponse) > 1 else 'attend'} une réponse depuis plus de "
+                       f"{JOURS_SANS_REPONSE} jours : à relancer, en commençant par les plus récents : {cites}.")
+
+    if len(phrases) == 2 and not a_valider:
+        phrases.append("Rien d'urgent aujourd'hui.")
+
+    return {"date": jour, "texte": " ".join(phrases), "alertes": a_agir, "devis_a_valider": a_valider}

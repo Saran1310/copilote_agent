@@ -10,7 +10,7 @@ from typing import Optional
 from fastapi import APIRouter, FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from api import appels_ia, config, donnees, erreurs, fictif, graphe
+from api import appels_ia, config, donnees, erreurs, graphe
 from api.schemas import (
     Alerte, Brief, DevisDetail, DevisResume, Erreur, PreDevisEntree, QuestionEntree,
     Reponse, Sante, StatutDevis, TableauDeBord, ValidationEntree,
@@ -20,7 +20,7 @@ app = FastAPI(
     title="Copilote des Ateliers Michel",
     description="API du copilote de Bruno. Tableau de bord, devis, alertes, pré-devis et "
                 "validation passent par la base ; pré-devis et questions appellent l'IA de P3 "
-                "(exemple du contrat tant qu'elle n'est pas fusionnée) ; le brief reste fictif.",
+                "(exemple du contrat si elle est absente) ; le brief est écrit à partir des vraies données.",
     version="0.2.0",
 )
 app.add_middleware(
@@ -38,9 +38,11 @@ ERREURS_IA = {**ERREURS, 502: {"model": Erreur}, 504: {"model": Erreur}}
 
 @router.get("/sante", response_model=Sante, tags=["déploiement"])
 def sante():
-    return {"statut": "ok", "mode": "partiel",
-            "base": "ok" if donnees.base_disponible() else "indisponible",
-            "graphe": graphe.etat(), "llm": appels_ia.etat()}
+    base = "ok" if donnees.base_disponible() else "indisponible"
+    etat_graphe, llm = graphe.etat(), appels_ia.etat()
+    complet = base == "ok" and etat_graphe == "ok" and llm == "branche"
+    return {"statut": "ok", "mode": "complet" if complet else "partiel",
+            "base": base, "graphe": etat_graphe, "llm": llm}
 
 
 @router.get("/tableau-de-bord", response_model=TableauDeBord, responses=ERREURS,
@@ -90,9 +92,9 @@ def alertes():
     return donnees.alertes()
 
 
-@router.get("/brief", response_model=Brief, tags=["5 · brief du matin"])
+@router.get("/brief", response_model=Brief, responses=ERREURS, tags=["5 · brief du matin"])
 def brief():
-    return fictif.copie(fictif.BRIEF)
+    return donnees.brief()
 
 
 app.include_router(router)

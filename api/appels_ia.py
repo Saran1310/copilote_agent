@@ -15,6 +15,7 @@ Erreurs (contrat §4) :
 from __future__ import annotations
 
 import importlib
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as DelaiFutur
@@ -86,5 +87,15 @@ def repondre(question: str) -> dict:
 
 
 def etat() -> str:
-    """Pour /api/sante : `fictif` (P3 pas encore livré) ou `branche`."""
-    return "branche" if module_ia("ia.agent") or module_ia("ia.rag") else "fictif"
+    """Pour /api/sante, sans appeler le LLM (ce serait payant à chaque visite) :
+    - `fictif` : l'IA de P3 est absente, l'API renvoie l'exemple du contrat ;
+    - `non_configure` : l'IA est là mais LLM_PROVIDER est inconnu ou LLM_API_KEY vide
+      (pré-devis et questions répondraient 503) ;
+    - `branche` : l'IA est là et configurée."""
+    if not (module_ia("ia.agent") or module_ia("ia.rag")):
+        return "fictif"
+    llm = module_ia("ia.llm")
+    fournisseur = (os.getenv("LLM_PROVIDER") or "claude").strip().lower()
+    if llm is None or fournisseur not in getattr(llm, "FOURNISSEURS", {}) or not (os.getenv("LLM_API_KEY") or "").strip():
+        return "non_configure"
+    return "branche"
