@@ -192,6 +192,7 @@ def detail_devis(devis_id: str) -> dict:
         },
         "lignes": [
             {
+                "id": l["id"],
                 "type_ligne": l["type_ligne"],
                 "produit_ref": l["produit_ref"],
                 "designation": l["designation"],
@@ -284,5 +285,6 @@ def alertes_devis_sans_reponse(jour: date) -> list[dict]:
             "message": f"Devis {d['id']} envoyé il y a {jours} jours sans réponse.",
             "cible": {"type": "devis", "id": d["id"]},
             "date_echeance": None,
+            "date_envoi": d["date_envoi"],
         })
     return res

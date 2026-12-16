@@ -331,6 +331,18 @@ Définitions à respecter par P1 et P4 :
 - `inconnu` = devis dont le statut est vide dans le suivi.
 - Les montants du suivi sont pris comme HT (voir §2).
 
+### GET /api/devis et GET /api/devis/{id}
+
+`GET /api/devis` (filtre optionnel `?statut=envoye`), du plus récent au plus ancien :
+
+```json
+[
+  { "id": "D2026-001", "client": "Mme Pasquier", "statut": "signe", "total_ht": "7920.00", "date_envoi": "2026-11-28" }
+]
+```
+
+Même format que `derniers_devis` du tableau de bord. `GET /api/devis/{id}` renvoie le devis complet, au même format que la sortie de `POST /api/pre-devis` ; `404 DEVIS_INTROUVABLE` s'il n'existe pas.
+
 ### POST /api/pre-devis
 
 Entrée :
@@ -355,6 +367,7 @@ Sortie (`201`) :
   "chantier": { "id": "CHA-031", "ville": "Beaucouzé", "annee_construction": 1978, "logement_plus_2_ans": true, "depose_totale": true },
   "lignes": [
     {
+      "id": 1,
       "type_ligne": "produit",
       "produit_ref": "PVC-FEN-CONF-04",
       "designation": "Fenêtre PVC 2 vantaux profil Elegant ThermoFibra",
@@ -367,6 +380,7 @@ Sortie (`201`) :
       "total_ht": "435.00"
     },
     {
+      "id": 2,
       "type_ligne": "pose",
       "produit_ref": null,
       "designation": "Pose fenêtre PVC, dépose totale (+25 %)",
@@ -418,13 +432,16 @@ Entrée :
 ```json
 {
   "decision": "valide",
-  "lignes": [ { "produit_ref": "PVC-FEN-CONF-04", "quantite": "2" } ],
-  "valide_par": "Bruno"
+  "lignes": [ { "id": 1, "quantite": "2" } ],
+  "valide_par": "Bruno",
+  "duree_validation_ms": 100000
 }
 ```
 
 - `decision` : `valide` ou `rejete`.
 - `lignes` : optionnel ; seules les lignes corrigées. L'API recalcule les totaux.
+- Une ligne corrigée est désignée par son `id` (champ `id` des lignes du devis). `produit_ref` seul reste accepté, mais deux lignes du même produit ne se distinguent alors pas.
+- `duree_validation_ms` : optionnel ; temps de relecture de Bruno mesuré par le front (ouverture du devis → décision), enregistré avec le devis pour prouver le gain (§7).
 - Sortie : le devis complet, au même format que `POST /api/pre-devis`, avec `statut` à `envoye` (validé) ou `refuse` (rejeté).
 
 ### POST /api/questions
@@ -478,12 +495,14 @@ Sortie :
     "niveau": "info",
     "message": "Devis D2026-018 envoyé il y a 21 jours sans réponse.",
     "cible": { "type": "devis", "id": "D2026-018" },
-    "date_echeance": null
+    "date_echeance": null,
+    "date_envoi": "2026-10-20"
   }
 ]
 ```
 
 - `type` : `accord_expire`, `hors_accord` ou `devis_sans_reponse`.
+- `date_envoi` : seulement pour `devis_sans_reponse` (date d'envoi du devis) ; absent ou `null` sinon.
 - `niveau` : `info`, `attention`, `urgent`.
 - Seuils proposés : accord qui expire dans 30 jours (urgent sous 7 jours) ; devis `envoye` sans réponse depuis 15 jours ; `hors_accord` quand un produit vient d'un fournisseur dont l'accord est inactif.
 - Les 4 accords actifs finissent le 31/12/2026 : ils remontent tous pendant la semaine de démo.

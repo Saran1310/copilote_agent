@@ -15,6 +15,7 @@ PRE_DEVIS = {
                  "logement_plus_2_ans": True, "depose_totale": True},
     "lignes": [
         {
+            "id": 1,
             "type_ligne": "produit",
             "produit_ref": "PVC-FEN-CONF-04",
             "designation": "Fenêtre PVC 2 vantaux profil Elegant ThermoFibra",
@@ -27,6 +28,7 @@ PRE_DEVIS = {
             "total_ht": "435.00",
         },
         {
+            "id": 2,
             "type_ligne": "pose",
             "produit_ref": None,
             "designation": "Pose fenêtre PVC, dépose totale (+25 %)",

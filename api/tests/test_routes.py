@@ -252,3 +252,49 @@ def test_cors_front_local():
     r = client.options("/api/sante", headers={"Origin": "http://localhost:5173",
                                               "Access-Control-Request-Method": "GET"})
     assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+# --- Écarts du front (docs/front-ecarts-contrat.md, n° 6, 8, 13, 14) -----------------------
+
+def test_lignes_du_pre_devis_ont_un_id(sans_ia):
+    lignes = client.post("/api/pre-devis", json={"notes": "visite Gaudin"}).json()["lignes"]
+    assert [l["id"] for l in lignes] == [1, 2]
+
+
+def test_validation_correction_par_id():
+    r = client.post("/api/devis/D2026-096/validation",
+                    json={"decision": "valide", "lignes": [{"id": 1, "quantite": "2"}], "valide_par": "Bruno"})
+    assert r.status_code == 200
+
+
+def test_validation_correction_par_produit_ref_toujours_acceptee():
+    """Le front actuel envoie produit_ref : il ne doit pas casser."""
+    r = client.post("/api/devis/D2026-096/validation",
+                    json={"decision": "valide", "valide_par": "Bruno",
+                          "lignes": [{"produit_ref": "PVC-FEN-CONF-04", "quantite": "2"}]})
+    assert r.status_code == 200
+
+
+def test_validation_correction_sans_id_ni_produit_ref_refusee():
+    r = client.post("/api/devis/D2026-096/validation",
+                    json={"decision": "valide", "lignes": [{"quantite": "2"}], "valide_par": "Bruno"})
+    assert r.status_code == 422
+    assert r.json()["erreur"]["code"] == "ENTREE_INVALIDE"
+
+
+def test_validation_duree_de_relecture():
+    ok = client.post("/api/devis/D2026-096/validation",
+                     json={"decision": "valide", "valide_par": "Bruno", "duree_validation_ms": 100000})
+    assert ok.status_code == 200
+    negative = client.post("/api/devis/D2026-096/validation",
+                           json={"decision": "valide", "valide_par": "Bruno", "duree_validation_ms": -5})
+    assert negative.status_code == 422
+
+
+def test_alerte_devis_sans_reponse_donne_la_date_d_envoi(jour_fixe, devis_csv):
+    alertes = client.get("/api/alertes").json()
+    d018 = next(a for a in alertes if a["cible"]["id"] == "D2026-018")
+    attendu = next(d["date_envoi"] for d in devis_csv if d["id"] == "D2026-018")
+    assert d018["date_envoi"] == attendu == "2026-10-20"
+    kline = next(a for a in alertes if a["id"] == "ALR-ACC-KLINE")
+    assert kline["date_envoi"] is None
