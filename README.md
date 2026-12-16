@@ -110,4 +110,60 @@ Les autres limites sont détaillées par partie dans `api/README.md`, `ia/LISEZM
 | P4 | Pouth Iris | API |
 | P5 | Diabagate Saran | front, déploiement, Git, gestion de projet |
 
-Pour contribuer, voir `CONTRIBUTING.md` : une branche par ticket, et une PR avec une approbation pour entrer dans `main`.
+Pour contribuer, voir `CONTRIBUTING.md` : une branche par ticket, et une PR avec une approbation pour entrer dans `main`.## Pipeline donn├®es (axe Donn├®es & SQL)
+
+Nettoie les fichiers bruts de `data/raw/` et les saisies manuelles de `data/manual/` (jamais modifi├®s) et produit une base conforme
+au contrat du groupe (section 2).
+
+```bash
+pip install -r requirements.txt
+python -m src.ingest.run_all     # depuis la racine du d├®p├┤t
+python -m pytest                 # tests
+```
+
+Sorties dans `data/clean/` :
+
+- `ateliers_michel.db` : base SQLite locale, non commit├®e. Le sch├®ma `db/schema.sql` est en syntaxe
+  PostgreSQL ; pour SQLite, le pipeline applique seulement les traductions list├®es dans
+  `run_all.TRADUCTIONS_SQLITE` (`SERIAL`, arithm├®tique de dates des vues) ;
+- un CSV par table (UTF-8, s├®parateur `,`, d├®cimales `.`, dates ISO) ;
+- `graphe/` : produits (22 : 14 du r├®f├®rentiel, 8 de Bruno), fournisseurs, r├¿gles et accords
+  pour le graphe (contrat, section 3) ;
+- `devis_pdf/lignes_extraites.csv` : toutes les lignes lues dans les vieux devis PDF ;
+- `rapport_qualite.md` : r├¿gles appliqu├®es, doublons, anomalies ├á v├®rifier.
+
+Vues : `v_tableau_de_bord` (effectifs par statut, `taux_signature` = sign├®s / (sign├®s + refus├®s),
+`ca_prevu_ht` = somme des `total_ht` des devis envoy├®s) et `v_devis_sans_reponse` (devis envoy├®s
+sans r├®ponse depuis 15 jours ou plus, au jour de la requ├¬te).
+
+Chaque valeur nettoy├®e garde sa valeur brute dans `<colonne>_source`. La table `anomalies`
+trace les valeurs non nettoy├®es (`a_verifier`), corrig├®es par hypoth├¿se (`corrigee`) et les
+lignes ├®cart├®es (`ignoree`).
+
+Factures fournisseurs : pas d'OCR. Les 6 factures scann├®es sont transcrites ├á la main dans
+`data/manual/factures_saisies.csv` et `data/manual/lignes_facture_saisies.csv` (s├®parateur `;`,
+point d├®cimal), puis charg├®es dans `factures` et `lignes_facture` avec `confiance_ocr` = 1.0
+(saisie v├®rifi├®e). Les r├®fs lues sur les factures (`FENPVC2V`, `PF PVC`ÔÇª) sont ajout├®es ├á
+`produits_alias` (source `facture`).
+
+Chaque source peut aussi ├¬tre lanc├®e seule pour contr├┤le :
+`python -m src.ingest.devis` (ou `poses`, `compta`, `referentiel`, `devis_pdf`, `factures`).
+
+### R├®sum├® des anomalies
+
+279 anomalies : 216 ├á v├®rifier, 57 corrig├®es par hypoth├¿se, 6 lignes ├®cart├®es.
+Le d├®tail est dans `data/clean/rapport_qualite.md`.
+
+| Source | ├Ç v├®rifier | Principaux probl├¿mes |
+|---|---:|---|
+| Suivi des devis | 90 | statut vide (22), TVA 5,5 % sans mention RGE (20), TVA absente ou ┬½ ? ┬╗ (20), lignes ┬½ doublon ? ┬╗ et doublons possibles (18), jour et mois peut-├¬tre invers├®s (6), relances contradictoires (4) |
+| Export compta | 69 | avoirs fournisseurs pass├®s au d├®bit (28), sens bancaire inhabituel (14), d├®bit et cr├®dit sur la m├¬me ├®criture (10), ├®critures sans montant (9), virements sans client (8) |
+| Planning des poses | 29 | heures r├®elles absentes (17), poseur sur deux chantiers le m├¬me jour (12) |
+| Vieux devis PDF | 14 | aucun des 5 PDF ne correspond au suivi (num├®ro absent, au format `DVÔÇª`, ou attribu├® ├á un autre client) : rien n'est rattach├® et `lignes_devis` reste vide ; nom de fichier diff├®rent du client (5), TVA r├®duite sans attestation (2), TTC faux d'un centime (1), pose sans montant (1) |
+| Factures fournisseurs | 11 | les 6 factures sont absentes de l'export compta (6), ┬½ voir avoir ┬╗ sur FA5369 et FA9615 (2), ┬½ pay├® chq 12/03 ┬╗ sur 2026/5758, dat├®e du 01/09 (1), nom de scan ├á l'accent ab├«m├® au d├®zippage (`NumeÔòá├╝risation`, 2 fichiers non renomm├®s ; `fichier_source` garde le nom exact) ; les totaux recalcul├®s tombent tous juste |
+| R├®f├®rentiel | 3 | r├¿gles de majoration qui portent un taux de TVA |
+
+Corrig├®es par hypoth├¿se (57) : ann├®e 2026 ajout├®e aux dates (33), statut ┬½ ok ┬╗ pris pour sign├® (9),
+├®tage sans ascenseur d├®duit d'une remarque (9), prix ┬½ ~ ┬╗ pris tels quels (3), relances lues dans
+le statut (2), note retir├®e d'un nom de fournisseur (1).
+Lignes ├®cart├®es (6) : les 3 lignes marqu├®es `DOUBLON` et 3 lignes vides du suivi.
