@@ -23,3 +23,12 @@ def test_requetes_depuis_l_api():
     assert tva["taux"] == 5.5
     assert tva["regle"] == "RGE-BAIE-02"
     assert {a["accord_id"] for a in graphe.requetes.alertes(G)} >= {"ACC-KLINE"}
+
+
+def test_erreur_du_graphe_ecrite_dans_les_logs(monkeypatch, caplog):
+    def casse():
+        raise FileNotFoundError("data/clean/graphe/produits.csv")
+    monkeypatch.setattr(graphe, "graphe", casse)
+    assert graphe.etat() == "erreur"
+    assert "produits.csv" in caplog.text
+

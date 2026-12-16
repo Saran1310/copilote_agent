@@ -14,17 +14,15 @@ Utilisation (API ou agent de P3) :
     q.alertes(G)
 """
 
-import sys
+import logging
 from functools import lru_cache
-from pathlib import Path
 
-# Le dossier graphe/ n'est pas un paquet Python : on l'ajoute au chemin d'import.
-DOSSIER_GRAPHE = Path(__file__).resolve().parent.parent / "graphe"
-if str(DOSSIER_GRAPHE) not in sys.path:
-    sys.path.insert(0, str(DOSSIER_GRAPHE))
+# graphe/ est un paquet : on l'importe par son nom complet, sans toucher à
+# sys.path (pas de risque de prendre un autre requetes.py).
+from graphe import requetes
+from graphe.construire_graphe import construire_graphe
 
-import requetes  # noqa: E402  (graphe/requetes.py)
-from construire_graphe import construire_graphe  # noqa: E402
+log = logging.getLogger(__name__)
 
 
 @lru_cache(maxsize=1)
@@ -38,5 +36,6 @@ def etat():
     try:
         G = graphe()
     except Exception:  # CSV absent ou illisible : l'API reste debout
+        log.exception("Le graphe de connaissances ne se construit pas")
         return "erreur"
     return "ok" if G.number_of_nodes() else "erreur"
