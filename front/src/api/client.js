@@ -3,8 +3,10 @@
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
 
-// Délais côté navigateur. Le pré-devis peut prendre jusqu'à 60 s côté API.
-const DELAI_COURT_MS = 15000
+// Délais côté navigateur. Le serveur gratuit (Render) met jusqu'à ~50 s à se
+// réveiller après une pause : on attend 60 s avant d'abandonner un appel simple.
+// Le pré-devis peut prendre jusqu'à 60 s côté API : 65 s avec la marge réseau.
+const DELAI_COURT_MS = 60000
 const DELAI_LLM_MS = 65000
 
 // Messages pour Bruno, sans jargon. Le détail technique part dans la console.
@@ -14,6 +16,9 @@ const MESSAGES = {
   LLM_DELAI_DEPASSE: "Le copilote a mis plus d'une minute à répondre. Vos notes sont conservées : vous pouvez réessayer.",
   ENTREE_INVALIDE: "Certaines informations sont manquantes ou mal écrites. Vérifiez la saisie, puis réessayez.",
   ROUTE_INTROUVABLE: "Cette fonction n'est pas encore disponible.",
+  BASE_INDISPONIBLE: "Vos données (devis, clients) sont momentanément inaccessibles. Réessayez dans quelques minutes.",
+  LLM_NON_CONFIGURE: "L'assistant de rédaction n'est pas encore activé. Prévenez la personne qui s'occupe de l'application.",
+  LLM_ERREUR: "L'assistant n'a pas pu traiter votre demande. Vos notes sont conservées : réessayez dans un instant.",
   REPONSE_ILLISIBLE: "Le copilote a renvoyé une réponse incomplète. Réessayez dans un instant.",
 }
 // Codes dont le message de l'API est déjà écrit pour Bruno (ex. « Le devis D2026-999 n'existe pas. »).
