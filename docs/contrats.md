@@ -286,7 +286,8 @@ Le graphe doit savoir répondre à ces cinq questions :
 ```
 
   Codes : `DEVIS_INTROUVABLE` (404), `ENTREE_INVALIDE` (422, entrée qui ne respecte pas le format),
-  `ROUTE_INTROUVABLE` (404), `BASE_INDISPONIBLE` (503, base non générée), `LLM_DELAI_DEPASSE` (504, voir `POST /api/pre-devis`).
+  `ROUTE_INTROUVABLE` (404), `BASE_INDISPONIBLE` (503, base non générée), `LLM_DELAI_DEPASSE` (504, voir `POST /api/pre-devis`),
+  `LLM_NON_CONFIGURE` (503, clé du LLM absente ou refusée), `LLM_ERREUR` (502, autre erreur du LLM).
 
 - Le front ne calcule aucun montant : il affiche ce que l'API renvoie.
 - Données manquantes : pour les devis repris du suivi, `lignes` est vide. `total_ht`, `total_tva` et `total_ttc` peuvent être `null` si l'info manque (TVA inconnue pour 20 devis). Dans une ligne, `quantite`, `unite`, `prix_unitaire_ht`, `taux_tva` et `total_ht` peuvent être `null`. `taux_signature` est `null` si aucun devis n'est signé ni refusé.
