@@ -72,7 +72,7 @@ Sous Windows (PowerShell), utilisez `Copy-Item .env.example .env`, puis `py -m v
 
 | Commande | Périmètre | Résultat au 16/12 |
 |---|---|---|
-| `python -m pytest` | pipeline de données | 288 OK |
+| `python -m pytest` | pipeline de données | 289 OK |
 | `python -m pytest api/tests` | les 9 routes, validation, erreurs, brief | 80 OK |
 | `python -m pytest ia/tests` | lecture des notes, agent, RAG (LLM simulé) | 65 OK |
 | `python -m pytest graphe/tests` | graphe et requêtes | 31 OK |
