@@ -45,7 +45,7 @@ front P5 (front/) : React, seul client de l'API, ne calcule aucun montant
 | `front/` | interface Vite + React | `front/README.md` |
 | `docs/` | contrat d'API du groupe, écarts entre le front et le contrat | `docs/contrats.md` |
 
-Stack : Python 3.13, SQLite (PostgreSQL possible), networkx pour le graphe (avec une version Cypher pour Neo4j dans `graphe/graphe_neo4j.cypher`), Groq (`openai/gpt-oss-120b`) pour le LLM, FastAPI, React 19 avec Vite.
+Stack : Python 3.13, PostgreSQL (Supabase) en ligne, SQLite en local, networkx pour le graphe (avec une version Cypher pour Neo4j dans `graphe/graphe_neo4j.cypher`), Groq (`openai/gpt-oss-120b`) pour le LLM, FastAPI, React 19 avec Vite.
 
 ## Lancer en local
 
@@ -72,7 +72,7 @@ Sous Windows (PowerShell), utilisez `Copy-Item .env.example .env`, puis `py -m v
 
 | Commande | Périmètre | Résultat au 16/12 |
 |---|---|---|
-| `python -m pytest` | pipeline de données | 288 OK |
+| `python -m pytest` | pipeline de données | 289 OK |
 | `python -m pytest api/tests` | les 9 routes, validation, erreurs, brief | 80 OK |
 | `python -m pytest ia/tests` | lecture des notes, agent, RAG (LLM simulé) | 65 OK |
 | `python -m pytest graphe/tests` | graphe et requêtes | 31 OK |
@@ -91,7 +91,7 @@ Mesures du 16/12/2026 sur la version en ligne, avec Groq :
 
 ## Limites
 
-- Render recrée la base à chaque redéploiement, donc les pré-devis créés depuis l'application sont perdus. Pour la démo, c'est acceptable. La suite serait de les stocker dans Supabase (PostgreSQL).
+- La base en ligne est PostgreSQL chez Supabase (offre gratuite) : les pré-devis restent après un redéploiement de Render. Un projet Supabase gratuit se met en pause après une semaine sans activité ; il faut alors le relancer depuis le tableau de bord. En local et dans les tests, l'API utilise SQLite quand DATABASE_URL est vide.
 - Le premier chargement est lent après 15 minutes d'inactivité, le temps que Render réveille l'API.
 - Les devis repris du suivi de Bruno n'ont pas de lignes, puisque le suivi ne donne que le total, et 20 d'entre eux n'ont pas de taux de TVA.
 - Un ouvrage sans produit fiable dans le référentiel n'est pas chiffré. Il apparaît alors dans les points à vérifier.
