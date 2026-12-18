@@ -9,6 +9,7 @@ Application web pour Bruno, menuisier RGE près d'Angers. Il y colle ses notes d
 | Application (Vercel) | https://copilote-agent.vercel.app |
 | API (Render) | https://copilote-agent.onrender.com/api/sante |
 | Documentation de l'API | https://copilote-agent.onrender.com/docs |
+| Vidéo de présentation (Google Drive, 8 min) | https://drive.google.com/file/d/1CdA6TdDt-8cHaq_yh55lDKRkyfFZERHt/view?usp=sharing |
 
 L'hébergement est gratuit. Après 15 minutes sans visite, l'API s'endort et le premier écran peut mettre jusqu'à une minute à charger. L'application affiche un message pendant ce temps.
 
